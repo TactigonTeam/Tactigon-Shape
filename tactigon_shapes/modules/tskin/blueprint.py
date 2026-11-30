@@ -26,14 +26,14 @@ from tactigon_shapes.interfaces.interface import get_interface
 from tactigon_shapes.modules.tskin.extension import DEFAULT_SCORER_CONFIG, DEFAULT_SOCKET_CONFIG, TSkinInterface
 from tactigon_shapes.modules.tskin.models import Hand, SocketConfig
 
-from tactigon_shapes.utils.extensions import stop_apps
+from tactigon_shapes.utils.extensions import stop_extensions
 from tactigon_shapes.utils.request_utils import get_from_request
 
 bp = Blueprint('tskin', __name__, url_prefix="/tskin", template_folder="templates")
 
 @bp.before_request
 def manage():
-    stop_apps()
+    stop_extensions()
 
 @bp.route("add", methods=["GET"])
 def add():

@@ -49,7 +49,7 @@ from tactigon_shapes.modules.ros2.extension import Ros2Interface
 from tactigon_shapes.modules.file_manager.extension import FileManager
 from tactigon_shapes.modules.chords.extension import ChordLLMInterface, ChordMLInterface
 
-from tactigon_shapes.utils.extensions import force_stop_apps
+from tactigon_shapes.utils.extensions import stop_extensions
 
 class TactigonShapes:
     url: str
@@ -214,7 +214,7 @@ class TactigonShapes:
     def stop(self):
         try:
             with self._app.app_context():
-                force_stop_apps()
+                stop_extensions()
                 tskin_interface = get_interface(TSkinInterface)
                 if tskin_interface and tskin_interface.running:
                     tskin_interface.stop()

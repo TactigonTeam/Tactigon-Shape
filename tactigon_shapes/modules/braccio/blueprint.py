@@ -24,14 +24,14 @@ from flask import Blueprint, render_template, redirect, url_for, flash
 from tactigon_shapes.interfaces.interface import get_interface
 from tactigon_shapes.modules.braccio.extension import BraccioConfig, BraccioInterface
 
-from tactigon_shapes.utils.extensions import stop_apps
+from tactigon_shapes.utils.extensions import stop_extensions
 from tactigon_shapes.utils.request_utils import get_from_request
 
 bp = Blueprint("braccio", __name__, url_prefix="/braccio", template_folder="templates")
 
 @bp.before_request
 def manage():
-    stop_apps(BraccioInterface.__name__)
+    stop_extensions(BraccioInterface.__name__)
 
 @bp.route("/")
 def index():

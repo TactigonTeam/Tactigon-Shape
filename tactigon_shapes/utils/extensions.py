@@ -6,7 +6,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 #
-# Project Name:
+# Project:
 # Tactigon Soul - Shape
 # 
 # Release date: 30/09/2025
@@ -20,42 +20,12 @@
 
 from flask import current_app
 
-from tactigon_shapes.modules.socketio import SocketApp
-from tactigon_shapes.modules.tskin.extension import TSkinInterface
-from tactigon_shapes.modules.braccio.extension import BraccioInterface
-from tactigon_shapes.modules.zion.extension import ZionInterface
-from tactigon_shapes.modules.ironboy.extension import IronBoyInterface
-from tactigon_shapes.modules.file_manager.extension import FileManager
-from tactigon_shapes.modules.chords.extension import ChordLLMInterface, ChordMLInterface
+from tactigon_shapes.interfaces.interface import StoppableInterface
 
-excluded_apps = [
-    "socketio", 
-    SocketApp.name, 
-    TSkinInterface.name, 
-    BraccioInterface.name, 
-    ZionInterface.name, 
-    IronBoyInterface.name, 
-    FileManager.name, 
-    ChordLLMInterface.name,
-    ChordMLInterface.name,
-]
+def stop_extensions(exclude: str | None = None):
+    for extension_name in current_app.extensions:
+        extension = current_app.extensions[extension_name]
 
-def stop_apps(exclude: str | None = None):
-    l = excluded_apps
-    if (exclude):
-        l.append(exclude)
-
-    for ext in current_app.extensions:
-        if ext in l:
-            current_app.logger.info(f"Skipping stopping extension: {ext}")
-            continue
-        current_app.logger.info(f"Stopping extension: {ext}")
-        current_app.extensions[ext].stop()
-
-def force_stop_apps():
-    for ext in current_app.extensions:
-        try:
-            current_app.logger.info(f"Force stopping extension: {ext}")
-            current_app.extensions[ext].stop()
-        except Exception as e:
-            current_app.logger.error(f"Cannot stop extension: {e}")
+        if isinstance(extension, StoppableInterface) and extension_name != exclude:
+            current_app.logger.info(f"Stopping extension: {extension_name}")
+            extension.stop()

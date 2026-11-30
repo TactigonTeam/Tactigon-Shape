@@ -27,14 +27,14 @@ from tactigon_shapes.interfaces.interface import get_interface
 from tactigon_shapes.modules.ironboy.extension import IronBoyInterface
 from tactigon_shapes.modules.ironboy.models import IronBoyConfigWrapper
 
-from tactigon_shapes.utils.extensions import stop_apps
+from tactigon_shapes.utils.extensions import stop_extensions
 from tactigon_shapes.utils.request_utils import get_from_request
 
 bp = Blueprint("ironboy", __name__, url_prefix="/ironboy", template_folder="templates")
 
 @bp.before_request
 def manage():
-    stop_apps(IronBoyInterface.__name__)
+    stop_extensions(IronBoyInterface.__name__)
 
 @bp.route("/")
 def index():

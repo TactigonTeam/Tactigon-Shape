@@ -20,11 +20,13 @@
 
 import logging
 import json
+import time
 
 from os import path, makedirs, remove
 from typing import Generic, TypeVar, get_args, get_origin
 from flask import Flask, current_app
 from abc import ABC, abstractmethod
+from threading import Thread, Event
 
 
 class InterfaceConfig(ABC):
@@ -44,7 +46,6 @@ class InterfaceConfig(ABC):
 
 C = TypeVar("C", bound=InterfaceConfig)
 
-
 class Interface(ABC, Generic[C]):
     """Abstract interface bound to a config type: `class MyInterface(Interface[MyConfig])`.
     `config_class` is resolved automatically from the generic argument.
@@ -58,8 +59,9 @@ class Interface(ABC, Generic[C]):
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
         for base in getattr(cls, "__orig_bases__", ()):
-            if get_origin(base) is Interface:
-                (config_type,) = get_args(base)
+            origin = get_origin(base)
+            if isinstance(origin, type) and issubclass(origin, Interface):
+                config_type = get_args(base)[0]
                 if isinstance(config_type, type):
                     cls._config_class = config_type
 
@@ -70,11 +72,6 @@ class Interface(ABC, Generic[C]):
         self.post_init()
         if app:
             self.init_app(app)
-
-    @property
-    @abstractmethod
-    def running(self) -> bool:
-        pass
 
     @property
     def config_file(self) -> str:
@@ -134,11 +131,80 @@ class Interface(ABC, Generic[C]):
         self.load_config()
 
 
+class InterfaceThread(ABC, Thread):
+    TICK: float = 0.02
+    _stop_event: Event
+    _logger: logging.Logger
+
+
+    def __init__(self):
+        Thread.__init__(self, daemon=False)
+        self._logger = logging.getLogger(self.name)
+        self._stop_event = Event()
+
+    def run(self):
+        while not self._stop_event.is_set():
+            self.main()
+            time.sleep(self.TICK)
+
+    @abstractmethod
+    def main(self):
+        pass
+
+    @property
+    def name(self) -> str:
+        return type(self).__name__
+
+    @property
+    def is_running(self) -> bool:
+        return not self._stop_event.is_set() and self.is_alive()
+
+    def start(self):
+        self._stop_event.clear()
+        Thread.start(self)
+
+    def stop(self):
+        self._stop_event.set()
+        Thread.join(self)
+
+
+TH = TypeVar("TH", bound=InterfaceThread)
+
+class StoppableInterface(Interface[C], Generic[C, TH]):
+    """Interface that runs a thread: `class MyInterface(StoppableInterface[MyConfig, MyThread])`."""
+    _thread: TH | None = None
+
+    @property
+    def thread(self) -> TH | None:
+        return self._thread
+
+    @thread.setter
+    def thread(self, thread: TH | None):
+        self._thread = thread
+
+    @property
+    def running(self) -> bool:
+        if self._thread:
+            return self._thread.is_running
+
+        return False
+
+    def stop(self):
+        if self.running and self.thread:
+            self.thread.stop()
+            if self.thread.is_alive():
+                self.thread.join(0.5)
+
+        self.thread = None
+
+
 T = TypeVar("T", bound=Interface)
 
-
 def get_interface(interface: type[T], app: Flask = current_app) -> T | None:
-    ext = app.extensions.get(interface.__name__)
+    ext = app.extensions.get(get_interface_name(interface))
     if isinstance(ext, interface):
         return ext
     return None
+
+def get_interface_name(interface: type[Interface]) -> str:
+    return interface.__name__

@@ -25,6 +25,7 @@ from datetime import datetime
 
 from typing import Any
 
+from tactigon_shapes.interfaces.interface import InterfaceConfig
 from tactigon_shapes.modules.ollama.models import OllamaConfig
 from tactigon_shapes.modules.mqtt.models import MQTTConfig
 from tactigon_shapes.modules.ros2.models import Ros2ShapeConfig
@@ -39,9 +40,6 @@ class Severity(Enum):
 class MessageType(Enum):
     MESSAGE = "string"
     PROMPT = "prompt"
-
-class ShapesPostAction(Enum):
-    READ_TOUCH = 1
 
 @dataclass
 class Program:
@@ -114,6 +112,24 @@ class ShapeConfig:
             ollama_config=self.ollama_config.toJSON() if self.ollama_config else None,
             ros2_config=self.ros2_config.toJSON() if self.ros2_config else None,
             mqtt_config=self.mqtt_config.toJSON() if self.mqtt_config else None
+        )
+
+
+@dataclass
+class ShapeConfigWrapper(InterfaceConfig):
+    shapes: list[ShapeConfig]
+
+    @classmethod
+    def FromJSON(cls, data: dict | list):
+        # legacy format: config.json was a plain list of shapes
+        items = data if isinstance(data, list) else data.get("shapes", [])
+        return cls(
+            shapes=[ShapeConfig.FromJSON(item) for item in items]
+        )
+
+    def toJSON(self) -> dict:
+        return dict(
+            shapes=[shape.toJSON() for shape in self.shapes]
         )
     
 @dataclass

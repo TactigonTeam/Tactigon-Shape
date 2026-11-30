@@ -25,7 +25,7 @@ from datetime import datetime
 from flask import Blueprint, render_template, flash, redirect, url_for,request, send_file
 
 from tactigon_shapes.config import allowed_extensions
-from tactigon_shapes.interfaces.extension import get_extension
+from tactigon_shapes.interfaces.interface import get_interface
 from tactigon_shapes.modules.shapes.extension import ShapesExtension
 
 
@@ -41,7 +41,7 @@ bp = Blueprint("shapes", __name__, url_prefix="/shapes", template_folder="templa
 @bp.route("/")
 @bp.route("/<string:program_id>")
 def index(program_id: str | None = None):
-    _shapes = get_extension(ShapesExtension)
+    _shapes = get_interface(ShapesExtension)
 
     if not _shapes:
         flash("Shapes app not found", category="danger")
@@ -61,16 +61,16 @@ def index(program_id: str | None = None):
     return render_template("shapes/index.jinja",
         current_config=current_config,
         current_running_program=_shapes.current_id,
-        is_running=_shapes.is_running,
+        is_running=_shapes.running,
         state=json.dumps(state),
-        shapes_config=_shapes.config,
+        shapes_config=_shapes.shapes,
         blocks_config=_shapes.get_blocks(),
     )
 
 
 @bp.route("/add", methods=["POST"])
 def add():
-    _shapes = get_extension(ShapesExtension)
+    _shapes = get_interface(ShapesExtension)
 
     if not _shapes:
         flash("Shapes app not found", category="danger")
@@ -151,7 +151,7 @@ def add():
 
 @bp.route("/<string:program_id>/edit")
 def edit(program_id: str):
-    _shapes = get_extension(ShapesExtension)
+    _shapes = get_interface(ShapesExtension)
 
     if not _shapes:
         flash("Shapes app not found", category="danger")
@@ -180,7 +180,7 @@ def edit(program_id: str):
 
 @bp.route("/<string:program_id>/save/config", methods=["POST"])
 def save_config(program_id: str):
-    _shapes = get_extension(ShapesExtension)
+    _shapes = get_interface(ShapesExtension)
 
     if not _shapes:
         flash(f"Shapes app not found!", category="danger")
@@ -270,7 +270,7 @@ def save_config(program_id: str):
     config.prompt = chords_llm_prompt or ""
     config.knowledge_base = chords_llm_knowledge_base or ""
 
-    _shapes.save_config(config=config)
+    _shapes.save_shape(config)
 
     flash(f"Shape updated.", category="success")
     return redirect(url_for("shapes.index", program_id=program_id))
@@ -278,7 +278,7 @@ def save_config(program_id: str):
 
 @bp.route("/<string:program_id>/clone/config", methods=["POST"])
 def clone_config(program_id: str):
-    _shapes = get_extension(ShapesExtension)
+    _shapes = get_interface(ShapesExtension)
 
     if not _shapes:
         flash(f"Shapes app not found!", category="danger")
@@ -335,7 +335,7 @@ def clone_config(program_id: str):
 
 @bp.route("/<string:program_id>/save/program", methods=["POST"])
 def save_program(program_id: str):
-    _shapes = get_extension(ShapesExtension)
+    _shapes = get_interface(ShapesExtension)
 
     if not _shapes:
         flash(f"Shapes app not found!", category="danger")
@@ -386,7 +386,7 @@ def save_program(program_id: str):
 
 @bp.route("/<string:program_id>/start")
 def start(program_id: str):
-    _shapes = get_extension(ShapesExtension)
+    _shapes = get_interface(ShapesExtension)
 
     if not _shapes:
         flash(f"Shapes app not found!", category="danger")
@@ -410,7 +410,7 @@ def start(program_id: str):
 
 @bp.route("/<string:program_id>/stop")
 def stop(program_id: str):
-    _shapes = get_extension(ShapesExtension)
+    _shapes = get_interface(ShapesExtension)
 
     if not _shapes:
         flash(f"Shapes app not found!", category="danger")
@@ -432,7 +432,7 @@ def stop(program_id: str):
 
 @bp.route("/<string:program_id>/delete")
 def delete(program_id: str):
-    _shapes = get_extension(ShapesExtension)
+    _shapes = get_interface(ShapesExtension)
 
     if not _shapes:
         flash(f"Shapes app not found!", category="danger")
@@ -452,7 +452,7 @@ def delete(program_id: str):
 @bp.route("/import", methods=["POST"])
 
 def import_shape():
-    _shapes = get_extension(ShapesExtension)
+    _shapes = get_interface(ShapesExtension)
 
     if not _shapes:
         flash(f"Shapes app not found!", category="danger")
@@ -479,7 +479,7 @@ def import_shape():
 
 @bp.route("/<string:program_id>/export")
 def export_shape(program_id: str):
-    _shapes = get_extension(ShapesExtension)
+    _shapes = get_interface(ShapesExtension)
 
     if not _shapes:
         flash("Shapes app not found!", category="danger")
@@ -503,7 +503,7 @@ def export_shape(program_id: str):
     
 @bp.route("/<string:program_id>/autostart/<int:enabled>")
 def autostart(program_id: str, enabled: int):
-    _shapes = get_extension(ShapesExtension)
+    _shapes = get_interface(ShapesExtension)
 
     if not _shapes:
         flash("Shapes app not found!", category="danger")
@@ -518,10 +518,10 @@ def autostart(program_id: str, enabled: int):
         flash("The selected Shape must be saved first", category="warning")
         return redirect(url_for("shapes.index"))
     
-    previous = next((c for c in _shapes.config if c.autostart and c.id != config.id), None)
+    previous = next((c for c in _shapes.shapes if c.autostart and c.id != config.id), None)
 
     config.autostart = bool(enabled)
-    _shapes.save_config(config=config)
+    _shapes.save_shape(config)
 
     if config.autostart:
         if previous:

@@ -75,9 +75,7 @@ class SocketApp(SocketIO):
         Stop reading Tactigon Skin's data from the socket
         """
         self._stop_event.set()
-        if self.socket_thread:
-            self.socket_thread.join()
-            self.socket_thread = None
+        self.socket_thread = None
 
     def socket_emit_function(self):
         logging.info("Starting SocketIO Tactigon Skin thread")

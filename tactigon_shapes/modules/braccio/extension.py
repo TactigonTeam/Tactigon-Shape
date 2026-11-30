@@ -29,12 +29,12 @@ from queue import Queue
 
 from typing import Tuple
 
-from tactigon_shapes.interfaces.interface import Interface
+from tactigon_shapes.interfaces.interface import StoppableInterface, InterfaceThread
 from tactigon_shapes.modules.braccio.middleware import Solver
 from tactigon_shapes.modules.braccio.models import BraccioConfig, BraccioCommand, BraccioPosition, CommandStatus, Wrist, Gripper
 
-class Braccio(Thread):
-    _TICK: float = 0.1
+class Braccio(InterfaceThread):
+    TICK: float = 0.1
     CMD: str = "6E400002-B5A3-F393-E0A9-E50E24DCCA9E"
     STATUS: str = "6E400003-B5A3-F393-E0A9-E50E24DCCA9E"
 
@@ -56,12 +56,11 @@ class Braccio(Thread):
     gripper_position: Gripper = Gripper.CLOSE
 
     def __init__(self, config: BraccioConfig):
-        Thread.__init__(self, daemon=True)
+        InterfaceThread.__init__(self)
 
         self.config = config
         self.command_queue = Queue()
         self.solver = Solver()
-        self._stop_event = Event()
         self._cmd_status = None
         self.client = None
 
@@ -128,9 +127,9 @@ class Braccio(Thread):
                             payload
                         )
 
-                await asyncio.sleep(self._TICK)
+                await asyncio.sleep(self.TICK)
 
-            await asyncio.sleep(self._TICK)
+            await asyncio.sleep(self.TICK)
 
         if self.client:
             await self.client.disconnect()
@@ -154,8 +153,8 @@ class Braccio(Thread):
                 self._cmd_status = None
                 return (cmd_status is CommandStatus.OK, cmd_status, t)
                 
-            t += self._TICK
-            time.sleep(self._TICK) 
+            t += self.TICK
+            time.sleep(self.TICK) 
         
         self._cmd_status = None
         return (False, CommandStatus.TIMEOUT, t)
@@ -229,7 +228,7 @@ class Braccio(Thread):
     def off(self) -> Tuple[bool, CommandStatus, float]:
         return self.send_command(BraccioCommand.Off())
 
-class BraccioInterface(Interface[BraccioConfig]):
+class BraccioInterface(StoppableInterface[BraccioConfig, Braccio]):
     _thread: Braccio | None = None
 
     @property

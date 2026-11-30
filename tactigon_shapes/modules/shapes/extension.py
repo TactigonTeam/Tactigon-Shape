@@ -36,8 +36,8 @@ from flask import Flask
 from werkzeug.datastructures import FileStorage
 from pynput.keyboard import Controller as KeyboardController
 
-from tactigon_shapes.interfaces.interface import get_interface
-from tactigon_shapes.modules.shapes.models import ShapeConfig, DebugMessage, Program
+from tactigon_shapes.interfaces.interface import StoppableInterface, InterfaceThread, get_interface
+from tactigon_shapes.modules.shapes.models import ShapeConfig, DebugMessage, Program, ShapeConfigWrapper
 from tactigon_shapes.modules.braccio.extension import BraccioInterface
 from tactigon_shapes.modules.zion.extension import ZionInterface
 from tactigon_shapes.modules.tskin.extension import TSkinInterface
@@ -49,7 +49,6 @@ from tactigon_shapes.modules.ros2.extension import Ros2Interface
 from tactigon_shapes.modules.ros2.models import Ros2Subscription, RosMessage, get_message_data
 from tactigon_shapes.modules.file_manager.extension import FileManager
 from tactigon_shapes.modules.chords.extension import ChordLLMInterface, ChordMLInterface
-from tactigon_shapes.interfaces.extension import ExtensionThread, Extension
 
 IMPORT_FOLDER_NAME = 'import'
 IMPORT_DESCRIPTION = "Please click 'edit code' button and click save to generate the python code."
@@ -70,12 +69,11 @@ class LoggingQueue(Queue):
     def prompt(self, msg: Any):
         self.put_nowait(DebugMessage.Prompt(msg))
 
-class ShapeThread(ExtensionThread):
+class ShapeThread(InterfaceThread):
     MODULE_NAME: str = "ShapeThreadModule"
     # TOUCH_DEBOUCE_TIME: float = 0.05
     TOUCH_DEBOUNCE_TIMEOUT: float = 0.2
 
-    _logger: logging.Logger
     _tskin_interface: TSkinInterface | None
     _keyboard: KeyboardController
     _logging_queue: LoggingQueue
@@ -93,7 +91,7 @@ class ShapeThread(ExtensionThread):
 
     def __init__(
             self, 
-            base_path: str, 
+            code_path: str, 
             app: ShapeConfig, 
             tskin: TSkinInterface | None,
             keyboard: KeyboardController, 
@@ -130,11 +128,9 @@ class ShapeThread(ExtensionThread):
         if self._chords_llm:
             self._chords_llm.init(app.prompt, app.knowledge_base)
 
-        self._logger = logging.getLogger(ShapeThread.__name__)
+        InterfaceThread.__init__(self)
 
-        ExtensionThread.__init__(self)
-
-        self.load_module(path.join(base_path, "programs", app.id.hex, "program.py"))
+        self.load_module(code_path)
 
     # @staticmethod
     # def debouce(tskin: TSkin | None) -> bool:
@@ -291,10 +287,7 @@ class ShapeThread(ExtensionThread):
         spec.loader.exec_module(self.module)  # type: ignore
 
 
-class ShapesExtension(Extension):
-    config_file_path: str
-    config: list[ShapeConfig]
-    shapes_file_path: str
+class ShapesExtension(StoppableInterface[ShapeConfigWrapper, ShapeThread]):
     keyboard: KeyboardController
     current_id: UUID | None = None
     logging_queue: LoggingQueue
@@ -310,20 +303,27 @@ class ShapesExtension(Extension):
     _chords_llm :  ChordLLMInterface | None = None
     _chords_ml: ChordMLInterface | None = None
 
-    def __init__(self, config_path: str, flask_app: Flask | None = None):
-        self.config_file_path = path.join(config_path, "config.json")
-        self.shapes_file_path = config_path
+    @property
+    def init_state_path(self) -> str:
+        return path.join(self._config_path, "init_state.json")
+
+    @property
+    def shapes_file_path(self) -> str:
+        return path.join(self._config_path, "programs")
+
+    @property
+    def can_run(self) -> bool:
+        return True
+
+    @property
+    def shapes(self) -> list[ShapeConfig]:
+        return self._config.shapes if self._config else []
+
+    def post_init(self):
         self.keyboard = KeyboardController()
         self.logging_queue = LoggingQueue()
-        self._logger = logging.getLogger(ShapesExtension.__name__)
-
         self.hotkey_list = [("<ctrl>+", "ctrl"), ("<shift>+", "shift"), ("<alt>+", "alt"), ("<ctrl>+<alt>+", "ctrl+alt"), ("<ctrl>+<shift>+", "ctrl+shift")]        
         self.function_list = [("Left arrow", "<left>"), ("Right arrow", "<right>"), ("Up arrow", "<up>"), ("Down arrow", "<down>"), ("Del", "<delete>"), ("Esc", "<esc>"), ("Enter", "<enter>")] + [(F"f{k+1}", F"<f{k+1}>") for k in range(12)]
-
-        with open(self.config_file_path) as cfg:
-            self.config = [ShapeConfig.FromJSON(c) for c in json.load(cfg)]
-
-        Extension.__init__(self, flask_app)
 
     def load_interfaces(self, app: Flask):
         self._tskin_interface = get_interface(TSkinInterface, app)
@@ -349,87 +349,78 @@ class ShapesExtension(Extension):
         self._logger.debug("Logging read acknowledged")
         self.in_flight_log = None
 
-    def get_state(self, program_id: UUID) -> dict:
-        try:
-            folder_path = path.join(self.shapes_file_path, "programs", program_id.hex)
-            state_file_path = path.join(folder_path, "state.json")
+    def get_shape_path(self, program_id: UUID) -> str:
+        return path.join(self.shapes_file_path, program_id.hex)
 
-            with open(state_file_path) as state_json_file:
-                return json.load(state_json_file)
+    def get_shape_state_path(self, program_id: UUID) -> str:
+        return path.join(self.get_shape_path(program_id), "state.json")
 
-        except FileNotFoundError:
-            self._logger.error("Error: The file %s does not exist.", state_file_path)
+    def get_shape_code_path(self, program_id: UUID) -> str:
+        return path.join(self.get_shape_path(program_id), "program.py")
 
-        except json.JSONDecodeError:
-            self._logger.error("Error: The file is not a valid JSON document.")
+    def get_state(self, program_id: UUID | None) -> dict:
+        if program_id:
+            try:
+                state_file_path = self.get_shape_state_path(program_id)
 
-        return {}
+                with open(state_file_path) as state_json_file:
+                    return json.load(state_json_file)
+
+            except FileNotFoundError:
+                self._logger.error("Error: The file %s does not exist.", state_file_path)
+
+            except json.JSONDecodeError:
+                self._logger.error("Error: The file is not a valid JSON document.")
+
+        with open(self.init_state_path) as state_json_file:
+            return json.load(state_json_file)
     
-    def get_code(self, program_id: UUID) -> str | None:   
-        try:
-            folder_path = path.join(self.shapes_file_path, "programs", program_id.hex)
-            code_file_path = path.join(folder_path, "program.py")
+    def get_code(self, program_id: UUID | None) -> str | None:
+        if program_id:
+            try:
+                code_file_path = self.get_shape_code_path(program_id)
 
-            with open(code_file_path) as state_json_file:
-                return state_json_file.read()
+                with open(code_file_path) as state_json_file:
+                    return state_json_file.read()
 
-        except FileNotFoundError:
-            self._logger.error("Error: The file %s does not exist.", code_file_path)
+            except FileNotFoundError:
+                self._logger.error("Error: The file %s does not exist.", code_file_path)
 
         return None
 
     def add(self, config: ShapeConfig, program: Program | None = None) -> bool:
-        self.save_config(config)
+        self.save_shape(config)
 
         if not program:
             program = self.get_shape()
 
         return self._save_files(config.id, program)
-    
-    def save_config(self, config: ShapeConfig | None = None):
-        if config:
-            found = False
 
-            for cfg in self.config:
-                if cfg.id == config.id:
-                    cfg.name = config.name
-                    cfg.description = config.description
-                    cfg.readonly = config.readonly
-                    cfg.app_file = config.app_file
-                    cfg.created_on = config.created_on
-                    cfg.modified_on = config.modified_on
-                    cfg.autostart = config.autostart
-                    found = True
-                    break
+    def save_shape(self, config: ShapeConfig):
+        """Inserts or replaces a shape in the configuration and persists it."""
+        shapes = [config if s.id == config.id else s for s in self.shapes]
 
-            if not found:
-                self.config.append(config)
-                
-            if config.autostart:
-                for cfg in self.config:
-                    if cfg.id != config.id:
-                        cfg.autostart = False
+        if not any(s.id == config.id for s in shapes):
+            shapes.append(config)
 
-        with open(self.config_file_path, "w") as config_file:
-            json.dump([cfg.toJSON() for cfg in self.config], config_file, indent=2)
+        if config.autostart:
+            for s in shapes:
+                if s.id != config.id:
+                    s.autostart = False
+
+        self.save_config(ShapeConfigWrapper(shapes=shapes))
 
     def update(self, config: ShapeConfig, program: Program) -> bool:
         if config.description == IMPORT_DESCRIPTION:
             config.description = ""
 
-        self.save_config(config)
+        self.save_shape(config)
         return self._save_files(config.id, program)
 
     def remove(self, program_id: UUID):
-        filtered_programs = [c for c in self.config if c.id != program_id]
+        self.save_config(ShapeConfigWrapper(shapes=[c for c in self.shapes if c.id != program_id]))
 
-        self.config = filtered_programs
-
-        with open(self.config_file_path, "w") as config_file:
-            json.dump([cfg.toJSON() for cfg in self.config], config_file, indent=2)
-
-        folder_path = path.join(self.shapes_file_path, "programs", program_id.hex)
-        shutil.rmtree(folder_path)
+        shutil.rmtree(self.get_shape_path(program_id), ignore_errors=True)
         
     def create_export_folder(self, config: ShapeConfig, export_file_path: str) -> bool:
         try:
@@ -439,8 +430,8 @@ class ShapesExtension(Extension):
             if not path.exists(export_file_path):
                 makedirs(export_file_path)
 
-            # source_python_file = path.join(self.shapes_file_path, "programs", config.id.hex, "program.py")
-            source_state_file = path.join(self.shapes_file_path, "programs", config.id.hex, "state.json")
+            # source_python_file = path.join(self.get_shape_path(config.id), "program.py")
+            source_state_file = path.join(self.get_shape_path(config.id), "state.json")
 
             with open(config_output_path, "w") as config_file:
                 json.dump(config.toJSON(), config_file, indent=2)
@@ -456,7 +447,7 @@ class ShapesExtension(Extension):
         memory_file = BytesIO()
 
         with zipfile.ZipFile(memory_file, 'w', zipfile.ZIP_DEFLATED) as zf:
-            with open(path.join(self.shapes_file_path, "programs", config.id.hex, "state.json")) as state:
+            with open(path.join(self.get_shape_path(config.id), "state.json")) as state:
                 zf.writestr("state.json", state.read())
             
             zf.writestr("config.json", json.dumps(config.toJSON(), indent=2))
@@ -508,13 +499,13 @@ class ShapesExtension(Extension):
             return None, f"Error importing shape: {e}"
 
     def find_shape_by_id(self, config_id: UUID) -> ShapeConfig | None:
-        return next(filter(lambda x: x.id == config_id, self.config), None)
+        return next(filter(lambda x: x.id == config_id, self.shapes), None)
 
     def find_shape_by_name(self, name: str) -> ShapeConfig | None:
-        return next((c for c in self.config if c.name.strip().lower() == name.strip().lower()), None)
+        return next((c for c in self.shapes if c.name.strip().lower() == name.strip().lower()), None)
 
     def find_shape_by_name_and_not_id(self, name: str, config_id: UUID) -> ShapeConfig | None:
-        return next((c for c in self.config if c.id != config_id and c.name.strip().lower() == name.strip().lower()), None)
+        return next((c for c in self.shapes if c.id != config_id and c.name.strip().lower() == name.strip().lower()), None)
 
     def get_blocks(self) -> dict:
         return {
@@ -544,29 +535,22 @@ class ShapesExtension(Extension):
         return args
 
     def get_shape_config(self, config_id: UUID) -> ShapeConfig | None:
-        return next((c for c in self.config if c.id == config_id), None)
+        return next((c for c in self.shapes if c.id == config_id), None)
 
     def get_first_or_default_config(self) -> ShapeConfig:
-        return self.config[0] if self.config else ShapeConfig.Default()
+        return self.shapes[0] if self.shapes else ShapeConfig.Default()
     
     def get_shape(self, uuid: UUID | None = None) -> Program:
-        code = None
-
-        if uuid:
-            state = self.get_state(uuid)
-            code = self.get_code(uuid)
-        else:
-            state_file = path.join(self.shapes_file_path, "init_state.json")
-            with open(state_file) as state_json_file:
-                state = json.load(state_json_file)
-
-        return Program(state, code)
+        return Program(
+            state=self.get_state(uuid), 
+            code=self.get_code(uuid)
+        )
 
     def start(self, config_id: UUID) -> Tuple[bool, str]:
-        if self.is_running:
+        if self.running:
             self.stop()
 
-        _config = next((c for c in self.config if c.id == config_id), None)
+        _config = next((c for c in self.shapes if c.id == config_id), None)
 
         if not _config:
             return (False, "Config not found")
@@ -579,7 +563,7 @@ class ShapesExtension(Extension):
         self.current_id = _config.id
         try:
             self.thread = ShapeThread(
-                base_path=self.shapes_file_path, 
+                code_path=self.get_shape_code_path(_config.id), 
                 app=_config, 
                 tskin=self._tskin_interface, 
                 keyboard=self.keyboard,
@@ -607,7 +591,7 @@ class ShapesExtension(Extension):
         return (True, "")
     
     def stop(self):
-        Extension.stop(self)
+        StoppableInterface.stop(self)
         # resettare il nome qui spegne lo shape, la shapeapp è gia spenta dal before_request
         self.current_id = None
         self.in_flight_log = None
@@ -619,9 +603,10 @@ class ShapesExtension(Extension):
                 break
 
     def _save_files(self, config_id: UUID, program: Program) -> bool:
-        folder_path = path.join(self.shapes_file_path, "programs", config_id.hex)
-        python_file_path = path.join(folder_path, 'program.py')
-        state_file_path = path.join(folder_path, 'state.json')
+        
+        folder_path = self.get_shape_path(config_id)
+        python_file_path = self.get_shape_code_path(config_id)
+        state_file_path = self.get_shape_state_path(config_id)
 
         if not path.exists(folder_path):
             makedirs(folder_path)
