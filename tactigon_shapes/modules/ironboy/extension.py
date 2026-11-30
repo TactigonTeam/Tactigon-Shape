@@ -22,9 +22,9 @@ import time
 from tactigon_ironboy import IronBoy, IronBoyCommand
 
 from tactigon_shapes.modules.ironboy.models import IronBoyConfigWrapper
-from tactigon_shapes.interfaces.interface import Interface
+from tactigon_shapes.interfaces.interface import ConfigurableInterface
 
-class IronBoyInterface(Interface[IronBoyConfigWrapper]):
+class IronBoyInterface(ConfigurableInterface[IronBoyConfigWrapper]):
     _thread: IronBoy | None = None
 
     @property

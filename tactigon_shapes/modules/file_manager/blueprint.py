@@ -230,9 +230,7 @@ def download_file_from_directory(directory_name: str):
         return FileManager.build_error_response(
             "Must specify a list of item to download"
         )
-    
-    print(items_to_download)
-    
+        
     if len(items_to_download) == 1:
         result = app.download_item(ItemBuilder.fromJSON(items_to_download[0]))
     else:

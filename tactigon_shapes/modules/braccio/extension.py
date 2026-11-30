@@ -29,7 +29,7 @@ from queue import Queue
 
 from typing import Tuple
 
-from tactigon_shapes.interfaces.interface import StoppableInterface, InterfaceThread
+from tactigon_shapes.interfaces.interface import ThreadedInterface, InterfaceThread
 from tactigon_shapes.modules.braccio.middleware import Solver
 from tactigon_shapes.modules.braccio.models import BraccioConfig, BraccioCommand, BraccioPosition, CommandStatus, Wrist, Gripper
 
@@ -228,7 +228,7 @@ class Braccio(InterfaceThread):
     def off(self) -> Tuple[bool, CommandStatus, float]:
         return self.send_command(BraccioCommand.Off())
 
-class BraccioInterface(StoppableInterface[BraccioConfig, Braccio]):
+class BraccioInterface(ThreadedInterface[BraccioConfig, Braccio]):
     _thread: Braccio | None = None
 
     @property

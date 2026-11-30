@@ -64,7 +64,7 @@ def index(program_id: str | None = None):
         is_running=_shapes.running,
         state=json.dumps(state),
         shapes_config=_shapes.shapes,
-        blocks_config=_shapes.get_blocks(),
+        blocks_config=_shapes.get_shape_blocks(),
     )
 
 
@@ -174,7 +174,7 @@ def edit(program_id: str):
         "shapes/edit.jinja",
         current_config=current_config,
         state=json.dumps(state),
-        blocks_config=_shapes.get_blocks()
+        blocks_config=_shapes.get_shape_blocks()
     )
 
 

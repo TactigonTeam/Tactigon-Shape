@@ -26,7 +26,7 @@ from tactigon_gear import GestureConfig, Hand, OneFingerGesture, SocketConfig, T
 from tactigon_gear.tskin import TSkin
 from tactigon_gear.tskin_socket import TSkinSocket
 
-from tactigon_shapes.interfaces.interface import Interface
+from tactigon_shapes.interfaces.interface import ConfigurableInterface
 from tactigon_shapes.modules.tskin.models import Scorer, TSkinConfigWrapper, TSkinModel
 
 
@@ -34,7 +34,7 @@ DEFAULT_SCORER_CONFIG = Scorer("shapes", "shapes.scorer", "shapes.json")
 DEFAULT_SOCKET_CONFIG = SocketConfig("0.0.0.0")
 
 
-class TSkinInterface(Interface[TSkinConfigWrapper]):
+class TSkinInterface(ConfigurableInterface[TSkinConfigWrapper]):
     _tskin: TSkin | None = None
 
     @staticmethod

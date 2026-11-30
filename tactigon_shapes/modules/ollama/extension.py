@@ -26,7 +26,9 @@ import time
 
 from typing import Generator, Any
 
+from tactigon_shapes.interfaces.interface import Interface
 from tactigon_shapes.modules.ollama.models import (
+    OllamaConfig,
     LLMChatResponse, LLMModelPullRequest, 
     LLMModelPullResponse, LLMModelRequest, LLMModelShowRequest,
     LLMPromptRequest, LLMChatRequest, LLMPromptResponse, LLMMessageRole
@@ -38,17 +40,25 @@ HEADERS = {
     "accept": APPLICATION_JSON,
 }
 
-class OllamaInterface:
-    _url: str
-    _model: str
-
+class OllamaInterface(Interface[OllamaConfig]):
+    """Ollama interface. Configured per Shape through `configure`, cleaned with `reset`."""
+    _config: OllamaConfig | None
     _version: str | None
     _model_list: list[LLMModelRequest]
 
-    def __init__(self, url: str, model: str):
-        self._url = url if url[-1] == "/" else f"{url}/"
-        self._model = model
-        self._logger = logging.getLogger(OllamaInterface.__name__)
+    def __init__(self, config: OllamaConfig | None = None):
+        self._config = None
+        self._version = None
+        self._model_list = []
+        super().__init__(config)
+
+    def configure(self, config: OllamaConfig | None = None):
+        if config is None:
+            return
+
+        self._config = config
+        self._version = None
+        self._model_list = []
 
         retries = 0
         while retries < 6:
@@ -62,9 +72,19 @@ class OllamaInterface:
 
         self.get_models()
 
+    def reset(self):
+        self._config = None
+        self._version = None
+        self._model_list = []
+
+    @property
+    def config(self) -> OllamaConfig | None:
+        return self._config
+
     @property
     def url(self):
-        return f"{self._url}api"
+        base = self._config.url if self._config else ""
+        return f"{base if base.endswith('/') else base + '/'}api"
     
     @property
     def connected(self) -> bool:
@@ -76,7 +96,7 @@ class OllamaInterface:
     
     @property
     def model(self) -> str:
-        return self._model
+        return self._config.model if self._config else ""
 
     @staticmethod
     def get_shape_blocks():

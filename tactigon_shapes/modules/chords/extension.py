@@ -9,7 +9,7 @@ from typing import Generator, Any
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-from tactigon_shapes.interfaces.interface import Interface
+from tactigon_shapes.interfaces.interface import ConfigurableInterface
 from tactigon_shapes.modules.chords.models import (
     ChordLLMApiResponseStatusEnum, 
     ChordLLMChatStatus, 
@@ -32,7 +32,7 @@ from tactigon_shapes.modules.file_manager.extension import FileManager
 
 APPLICATION_JSON = 'application/json'
 
-class ChordLLMInterface(Interface[ChordLLMConfig]):
+class ChordLLMInterface(ConfigurableInterface[ChordLLMConfig]):
     prompts: list[ChordLLMPromptSchema] = []
     knowledge_bases: list[ChordLLMKnowledgeBaseSchema] = []
     chat: ChordLLMChat | None = None
@@ -366,7 +366,7 @@ class ChordLLMInterface(Interface[ChordLLMConfig]):
     def _get_base_url(self, url: str) -> str:
         return url.rstrip("/")
 
-class ChordMLInterface(Interface[ChordsMLConfig]):
+class ChordMLInterface(ConfigurableInterface[ChordsMLConfig]):
 
     models: list[ChordsMLModelInfo] | None = None
 

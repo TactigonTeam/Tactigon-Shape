@@ -19,14 +19,14 @@ import logging
 from rclpy.node import Node, QoSProfile
 from std_msgs.msg import String
 from threading import Thread, Event as ThreadEvent
-from multiprocessing import Process, Queue, Event, Pipe
+from multiprocessing import Pipe
 from functools import wraps
 from werkzeug.datastructures import FileStorage
 import time
 
 from typing import Callable, Any
 
-from tactigon_shapes.interfaces.interface import Interface
+from tactigon_shapes.interfaces.interface import InterfaceProcess, ProcessInterface
 from tactigon_shapes.modules.ros2.models import Ros2Config, Ros2Command, Ros2ShapeConfig, RosMessage, NodeAction, NodeActions, RosMessageTypes, get_message_name
 
 class ShapeNode(Node):
@@ -78,20 +78,18 @@ class ShapeNode(Node):
             return result
         return wrapper
 
-class Ros2Process(Process):
+class Ros2Process(InterfaceProcess):
     _thread: None | Thread = None
     _thread_stop_event: ThreadEvent
-    _logger: logging.Logger
 
     DISCOVERY_TTL: float = 0.02
 
     def __init__(self, config: Ros2ShapeConfig, fn: Callable[[RosMessage], None] | None = None):
-        Process.__init__(self, daemon=True)
+        InterfaceProcess.__init__(self)
+        self.daemon = True
         self._config = config
         self._callback = fn
-        self._stop_event = Event()
         self._in, self._out = Pipe()
-        self._logger = logging.getLogger(Ros2Process.__name__)
 
         # Discovery cache: written by wrap_callback, read instantly by get_topics/get_nodes.
         # Holds the most recent snapshot; starts empty and fills after the first background refresh.
@@ -157,7 +155,7 @@ class Ros2Process(Process):
             self._thread = Thread(target=self.wrap_callback, args=(self._callback, ), daemon=True)
             self._thread.start()
 
-        Process.start(self)
+        InterfaceProcess.start(self)
 
     def stop(self):
         self._stop_event.set()
@@ -366,13 +364,12 @@ class ProcessManager:
             process.wait(timeout=5)
             self._processes.remove(process)
 
-class Ros2Interface(Interface[Ros2Config]):
-    _process: Ros2Process | None
+class Ros2Interface(ProcessInterface[Ros2Config, Ros2Process]):
     _process_manager: ProcessManager
 
     def post_init(self):
         self._process_manager = ProcessManager()
-        self._process = None
+        self.process = None
 
     def get_shape_blocks(self):
         return {
@@ -385,10 +382,6 @@ class Ros2Interface(Interface[Ros2Config]):
     @property
     def can_run(self) -> bool:
         return True
-    
-    @property
-    def running(self) -> bool:
-        return self._process.is_alive() if self._process else False
     
     @property
     def nodes_config_folder(self) -> str:
@@ -446,18 +439,15 @@ class Ros2Interface(Interface[Ros2Config]):
         return True
 
     def start(self, config: Ros2ShapeConfig, fn: Callable[[RosMessage], None] | None = None):
-        if self._process:
-            self.stop()
+        if self.process:
+            self.reset()
 
-        self._process = Ros2Process(config, fn)
-        self._process.start()
+        self.process = Ros2Process(config, fn)
+        self.process.start()
     
     def stop(self):
-        if self._process:
-            self._process.stop()
-            
+        ProcessInterface.stop(self)
         self._process_manager.stop_all()
-        self._process = None
 
     def run(self, command: str):
         c = next((c for c in self._get_commands() if c.identifier == command), None)
@@ -465,8 +455,8 @@ class Ros2Interface(Interface[Ros2Config]):
             self._process_manager.run(c.get_command())
 
     def publish(self, topic: str, msg: RosMessageTypes) -> bool:
-        if self._process:
-            return self._process.publish(
+        if self.process:
+            return self.process.publish(
                 topic,
                 msg,        
             )
@@ -475,21 +465,21 @@ class Ros2Interface(Interface[Ros2Config]):
 
     def is_ros2_node_ready(self) -> bool:
         """Wrapper for the boolean block in Shape. Defaults to 5 seconds timeout."""
-        if self._process and self.running:
-            return self._process.is_ros2_node_ready(timeout=5.0)
+        if self.process and self.running:
+            return self.process.is_ros2_node_ready(timeout=5.0)
         # If ROS 2 process is completely dead, return True to prevent Shape from freezing forever
         return True
     
     def get_topics(self) -> list[str]:
         """Discovery wrapper for Topics in Shape."""
-        if self._process and self.running:
-            return self._process.get_topics()
+        if self.process and self.running:
+            return self.process.get_topics()
         return []
 
     def get_nodes(self) -> list[str]:
         """Discovery wrapper for Nodes in Shape."""
-        if self._process and self.running:
-            return self._process.get_nodes()
+        if self.process and self.running:
+            return self.process.get_nodes()
         return []
 
     def _get_commands(self) -> list[Ros2Command]:

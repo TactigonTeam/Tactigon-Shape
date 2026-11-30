@@ -7,7 +7,31 @@
         "id": "IF_ns$#kpTri@{7N^GR%",
         "x": 30,
         "y": 30,
-        "deletable": false
+        "deletable": false,
+        "inputs": {
+          "setup_code": {
+            "block": {
+              "type": "variables_set",
+              "id": "H6b~%|kIJ94jTv{XYRs.",
+              "fields": {
+                "VAR": {
+                  "id": "[}b?$6jw]XE*1P90)*C)"
+                }
+              },
+              "inputs": {
+                "VALUE": {
+                  "block": {
+                    "type": "text",
+                    "id": "ny3W_p+O;0%EfjBne)Eg",
+                    "fields": {
+                      "TEXT": ""
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       },
       {
         "type": "tactigon_shape_function",
@@ -18,15 +42,103 @@
         "inputs": {
           "BODY": {
             "block": {
-              "type": "tactigon_shape_debug",
-              "id": "b.Nj1!H9Xru-ejNRTXvb",
+              "type": "controls_if",
+              "id": "Y%GqgO*]#=_WfY[DH#gS",
               "inputs": {
-                "TEXT": {
-                  "shadow": {
-                    "type": "text",
-                    "id": "3{Upx%RZ)%qMpQnE%4Ql",
+                "IF0": {
+                  "block": {
+                    "type": "logic_compare",
+                    "id": "J1|sg[tKK2vL(xt^VcUN",
                     "fields": {
-                      "TEXT": "Tactigon"
+                      "OP": "NEQ"
+                    },
+                    "inputs": {
+                      "A": {
+                        "block": {
+                          "type": "variables_get",
+                          "id": "$(~$1SYgy!C;$;w:[1g]",
+                          "fields": {
+                            "VAR": {
+                              "id": "[}b?$6jw]XE*1P90)*C)"
+                            }
+                          }
+                        }
+                      },
+                      "B": {
+                        "block": {
+                          "type": "text",
+                          "id": "A={BGsD?MZWAF?H,bHUy",
+                          "fields": {
+                            "TEXT": ""
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "DO0": {
+                  "block": {
+                    "type": "tactigon_shape_debug",
+                    "id": "b.Nj1!H9Xru-ejNRTXvb",
+                    "inputs": {
+                      "TEXT": {
+                        "shadow": {
+                          "type": "text",
+                          "id": "3{Upx%RZ)%qMpQnE%4Ql",
+                          "fields": {
+                            "TEXT": "Tactigon"
+                          }
+                        },
+                        "block": {
+                          "type": "variables_get",
+                          "id": "_E=#cZ}#W-+oA@h@Vy}f",
+                          "fields": {
+                            "VAR": {
+                              "id": "[}b?$6jw]XE*1P90)*C)"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "variables_set",
+                        "id": "05}apEnP_2n.|)ss2{s}",
+                        "fields": {
+                          "VAR": {
+                            "id": "[}b?$6jw]XE*1P90)*C)"
+                          }
+                        },
+                        "inputs": {
+                          "VALUE": {
+                            "block": {
+                              "type": "text",
+                              "id": "=!%Pwao3V~6=D$A2wW%C",
+                              "fields": {
+                                "TEXT": ""
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "braccio_gripper",
+                            "id": "8P3jEfy7([_Y)a%1]s1h",
+                            "fields": {
+                              "gripper": "OPEN"
+                            },
+                            "next": {
+                              "block": {
+                                "type": "braccio_gripper",
+                                "id": "4~1Vx[}i^}]WytDatsxx",
+                                "fields": {
+                                  "gripper": "CLOSE"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -39,9 +151,65 @@
         "type": "tactigon_shape_close",
         "id": "spKI.6+Yj,b5wj9h}Y78",
         "x": 30,
-        "y": 300,
+        "y": 330,
         "deletable": false
+      },
+      {
+        "type": "mqtt_subscribe",
+        "id": "m30%?ZJ(*R4t[1s^Ccxf",
+        "x": 470,
+        "y": 30,
+        "fields": {
+          "var_name": {
+            "id": "D.8CoGplvACC,lBoVz*G"
+          }
+        },
+        "inputs": {
+          "topic": {
+            "shadow": {
+              "type": "text",
+              "id": "2Jy])pYx19iHeDP+eT]A",
+              "fields": {
+                "TEXT": "factory/line/senors/errors"
+              }
+            }
+          },
+          "function": {
+            "block": {
+              "type": "variables_set",
+              "id": "ybWeb{UspU+{0|{B:#/%",
+              "fields": {
+                "VAR": {
+                  "id": "[}b?$6jw]XE*1P90)*C)"
+                }
+              },
+              "inputs": {
+                "VALUE": {
+                  "block": {
+                    "type": "variables_get",
+                    "id": "/k;wqWD26[2{o(GD^@px",
+                    "fields": {
+                      "VAR": {
+                        "id": "D.8CoGplvACC,lBoVz*G"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     ]
-  }
+  },
+  "variables": [
+    {
+      "name": "payload",
+      "id": "D.8CoGplvACC,lBoVz*G"
+    },
+    {
+      "name": "ggg",
+      "id": "[}b?$6jw]XE*1P90)*C)"
+    }
+  ]
 }

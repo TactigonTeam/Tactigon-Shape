@@ -30,13 +30,13 @@ from flask import Flask
 from pathlib import Path
 from werkzeug.datastructures import FileStorage
 
-from tactigon_shapes.interfaces.interface import Interface
+from tactigon_shapes.interfaces.interface import ConfigurableInterface
 from tactigon_shapes.modules.file_manager.models import FileManagerConfig, ContentItem, DirectoryItem, FolderItem, FileItem, ItemAlreadyExists
 from tactigon_shapes.models import BASE_PATH
 
 EXCLUDED_FILES = [".gitkeep"]
 
-class FileManager(Interface[FileManagerConfig]):
+class FileManager(ConfigurableInterface[FileManagerConfig]):
     @property
     def running(self) -> bool:
         return self._config is not None

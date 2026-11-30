@@ -28,15 +28,19 @@ import zipfile
 
 from io import BytesIO
 from uuid import UUID, uuid4
-from queue import Queue
 from os import path, makedirs
-from typing import Tuple, Any
-from pathlib import Path
+from typing import Tuple, Any, Callable
+from types import ModuleType
 from flask import Flask
 from werkzeug.datastructures import FileStorage
 from pynput.keyboard import Controller as KeyboardController
 
-from tactigon_shapes.interfaces.interface import StoppableInterface, InterfaceThread, get_interface
+
+from tactigon_shapes.modules.shapes.context import ShapeContext
+from tactigon_shapes.modules.shapes.module import ShapeModule
+from tactigon_shapes.modules.shapes.queue import LoggingQueue
+
+from tactigon_shapes.interfaces.interface import ThreadedInterface, InterfaceThread, get_interface
 from tactigon_shapes.modules.shapes.models import ShapeConfig, DebugMessage, Program, ShapeConfigWrapper
 from tactigon_shapes.modules.braccio.extension import BraccioInterface
 from tactigon_shapes.modules.zion.extension import ZionInterface
@@ -53,225 +57,106 @@ from tactigon_shapes.modules.chords.extension import ChordLLMInterface, ChordMLI
 IMPORT_FOLDER_NAME = 'import'
 IMPORT_DESCRIPTION = "Please click 'edit code' button and click save to generate the python code."
 
-class LoggingQueue(Queue):
-    def debug(self, msg: str):
-        self.put_nowait(DebugMessage.Debug(msg))
+ShapeFunction = Callable[..., Any]
 
-    def info(self, msg: str):
-        self.put_nowait(DebugMessage.Info(msg))
-
-    def warning(self, msg: str):
-        self.put_nowait(DebugMessage.Warning(msg))
-
-    def error(self, msg: str):
-        self.put_nowait(DebugMessage.Error(msg))
-
-    def prompt(self, msg: Any):
-        self.put_nowait(DebugMessage.Prompt(msg))
 
 class ShapeThread(InterfaceThread):
+    _context: ShapeContext
+
     MODULE_NAME: str = "ShapeThreadModule"
     # TOUCH_DEBOUCE_TIME: float = 0.05
     TOUCH_DEBOUNCE_TIMEOUT: float = 0.2
-
-    _tskin_interface: TSkinInterface | None
-    _keyboard: KeyboardController
-    _logging_queue: LoggingQueue
-    _braccio_interface: BraccioInterface | None = None
-    _zion_interface: ZionInterface | None = None
-    _ironboy_interface: IronBoyInterface | None = None
-    _ollama_interface: OllamaInterface | None = None
-    _mqtt_interface: MQTTClient | None = None
-    _ros2_interface: Ros2Interface | None = None
-    _ros2_subscription: list[Ros2Subscription] = []
-    _file_manager: FileManager | None = None
-    _chords_llm : ChordLLMInterface | None = None
-    _chords_ml: ChordMLInterface | None = None
-    module: Any = None
+    module: ModuleType
 
     def __init__(
             self, 
-            code_path: str, 
-            app: ShapeConfig, 
-            tskin: TSkinInterface | None,
-            keyboard: KeyboardController, 
-            braccio: BraccioInterface | None, 
-            zion: ZionInterface | None, 
-            ros2: Ros2Interface | None,
-            ironboy: IronBoyInterface | None,
-            file_manager: FileManager | None,
-            chords_llm: ChordLLMInterface | None,
-            chords_ml: ChordMLInterface | None, 
-            logging_queue: LoggingQueue,
+            app: ShapeConfig,
+            code_path: str,
         ):
-        self._keyboard = keyboard
-        self._tskin = tskin
-        self._logging_queue = logging_queue
-        self._braccio_interface = braccio
-        self._zion_interface = zion
-        self._ros2_interface = ros2
-        self._ironboy_interface = ironboy
-        self._file_manager = file_manager
-        self._chords_llm = chords_llm
-        self._chords_ml = chords_ml
 
-        if app.ollama_config:
-            self._ollama_interface = OllamaInterface(app.ollama_config.url, app.ollama_config.model)
+        ShapeContext.load(app)
 
-        if app.mqtt_config:
-            self._mqtt_interface = MQTTClient(app.mqtt_config, self.on_message)
+        mqtt = ShapeContext.get_extension(MQTTClient)
+        if app.mqtt_config and mqtt:
+            mqtt.set_callback(self.on_message)
 
-        if self._ros2_interface and app.ros2_config:
+        ros2 = ShapeContext.get_extension(Ros2Interface)
+        if ros2 and app.ros2_config:
             self._ros2_subscription = app.ros2_config.subscriptions
-            self._ros2_interface.start(app.ros2_config, self.on_ros2_message)
+            ros2.start(app.ros2_config, self.on_ros2_message)
 
-        if self._chords_llm:
-            self._chords_llm.init(app.prompt, app.knowledge_base)
+        chords_llm = ShapeContext.get_extension(ChordLLMInterface)
+        if chords_llm:
+            chords_llm.init(app.prompt, app.knowledge_base)
 
         InterfaceThread.__init__(self)
 
+        ShapeModule.reset()
         self.load_module(code_path)
-
-    # @staticmethod
-    # def debouce(tskin: TSkin | None) -> bool:
-    #     debouce_time = 0
-    #     timeout = 0
-    #     while tskin and timeout <= ShapeThread.TOUCH_DEBOUNCE_TIMEOUT:
-    #         if tskin.touch is None:
-    #             debouce_time += ShapeThread.TICK
-    #         else:
-    #             debouce_time = 0
-
-    #         if debouce_time >= ShapeThread.TOUCH_DEBOUCE_TIME:
-    #             return True
-            
-    #         time.sleep(ShapeThread.TICK)
-    #         timeout += ShapeThread.TICK
-            
-    #     return False
     
     def on_ros2_message(self, message: RosMessage):
-        if not self._ros2_interface or not self.module:
+        if not ShapeContext.get_extension(Ros2Interface) or not self.module:
             return
         
         subscription = next((s for s in self._ros2_subscription if s.topic == message.topic), None)
 
         if not subscription:
-            return  
+            return
         
-        # Set the payload reference first
         setattr(self.module, subscription.payload_reference, get_message_data(message.msg))
-        # Execute the function
-        getattr(self.module, subscription.function)(self._logging_queue)
-        # Clear the payload
+        ShapeContext.call_ros2_callbacks(subscription.function)
         setattr(self.module, subscription.payload_reference, None)
     
     def on_message(self, client: mqtt_client.Client, userdata: dict, message: mqtt_client.MQTTMessage):
-        if not self._mqtt_interface or not self.module:
+        mqtt = ShapeContext.get_extension(MQTTClient)
+        if not mqtt or not self.module:
             return
         
-        subscription = next((s for s in self._mqtt_interface.config.subscriptions if s.topic == message.topic), None)
+        config = mqtt.config
+        subscription = next((s for s in config.subscriptions if s.topic == message.topic), None) if config else None
 
         if not subscription:
             return
         
-        # Set the payload reference first
         setattr(self.module, subscription.payload_reference, json.loads(message.payload))
-        # Execute the function
-        getattr(self.module, subscription.function)(self._logging_queue)
-        # Clear the payload
+        ShapeContext.call_mqtt_callbacks(subscription.function)
         setattr(self.module, subscription.payload_reference, None)
 
     def run(self):
+        self._logger.info("Setup")
+        self.setup()
 
-        self.setUp()
-
-        should_run = True
-        
-        while not self._stop_event.is_set() and should_run:
-            try:
-                should_run = self.main()
-            except Exception as e:
-                self._logger.error(e)
-                self._logging_queue.error(str(e.with_traceback))
+        while not self._stop_event.is_set():
+            if self.main() is False:
+                break
 
             time.sleep(self.TICK)
 
         self.close()
 
-    def setUp(self):
-
-        shape_setup_fn = getattr(self.module, "tactigon_shape_setup", None)
-
-        if shape_setup_fn:
-            try:
-                self.module.tactigon_shape_setup(
-                    self._tskin, 
-                    self._keyboard, 
-                    self._braccio_interface, 
-                    self._zion_interface, 
-                    self._ros2_interface,
-                    self._ironboy_interface, 
-                    self._ollama_interface,
-                    self._mqtt_interface,
-                    self._chords_llm,
-                    self._chords_ml,
-                    self._logging_queue
-                )
-            except Exception as e:
-                self._logger.error(e)
-                self._logging_queue.error(str(e))
-
     def main(self):
-        return self.module.tactigon_shape_function(
-            self._tskin, 
-            self._keyboard, 
-            self._braccio_interface, 
-            self._zion_interface, 
-            self._ros2_interface,
-            self._ironboy_interface, 
-            self._ollama_interface,
-            self._mqtt_interface,
-            self._chords_llm,
-            self._chords_ml,
-            self._logging_queue
-        )
+        try:
+            return ShapeModule.run_function()
+        except Exception as e:
+            self._logger.error(e)
+            ShapeContext.logging.error(str(e.with_traceback))
+
+        return False
+
+    def setup(self):
+        try:
+            ShapeModule.run_setup()
+        except Exception as e:
+            self._logger.error(e)
+            ShapeContext.logging.error(str(e))
     
     def close(self):
-        
-        shape_close_fn = getattr(self.module, "tactigon_shape_close", None)
+        try:
+            ShapeModule.run_close()
+        except Exception as e:
+            self._logger.error(e)
 
-        if shape_close_fn:
-            try:
-                self.module.tactigon_shape_close(
-                    self._tskin, 
-                    self._keyboard, 
-                    self._braccio_interface, 
-                    self._zion_interface, 
-                    self._ros2_interface,
-                    self._ironboy_interface, 
-                    self._ollama_interface,
-                    self._mqtt_interface,
-                    self._chords_llm,
-                    self._chords_ml,
-                    self._logging_queue
-                )
-            except Exception as e:
-                self._logger.error(e)
-
-        if self._ros2_interface:
-            self._ros2_interface.stop()
-
-        if self._ollama_interface:
-            self._ollama_interface = None
-            
-        if self._mqtt_interface:
-            self._mqtt_interface.disconnect()
-            self._mqtt_interface = None
-        
-        if self._chords_llm and self._chords_llm.configured:
-            self._chords_llm.deinit()
-
+        ShapeContext.clear()
 
     def load_module(self, source: str):
         """
@@ -287,21 +172,12 @@ class ShapeThread(InterfaceThread):
         spec.loader.exec_module(self.module)  # type: ignore
 
 
-class ShapesExtension(StoppableInterface[ShapeConfigWrapper, ShapeThread]):
+class ShapesExtension(ThreadedInterface[ShapeConfigWrapper, ShapeThread]):
     keyboard: KeyboardController
     current_id: UUID | None = None
-    logging_queue: LoggingQueue
     in_flight_log: DebugMessage | None = None
 
     _logger: logging.Logger
-    _tskin_interface: TSkinInterface | None = None
-    _ironboy_interface: IronBoyInterface | None = None
-    _braccio_interface: BraccioInterface | None = None
-    _zion_interface: ZionInterface | None = None
-    _ros2_interface: Ros2Interface | None = None
-    _file_manager: FileManager | None = None
-    _chords_llm :  ChordLLMInterface | None = None
-    _chords_ml: ChordMLInterface | None = None
 
     @property
     def init_state_path(self) -> str:
@@ -320,34 +196,36 @@ class ShapesExtension(StoppableInterface[ShapeConfigWrapper, ShapeThread]):
         return self._config.shapes if self._config else []
 
     def post_init(self):
-        self.keyboard = KeyboardController()
-        self.logging_queue = LoggingQueue()
         self.hotkey_list = [("<ctrl>+", "ctrl"), ("<shift>+", "shift"), ("<alt>+", "alt"), ("<ctrl>+<alt>+", "ctrl+alt"), ("<ctrl>+<shift>+", "ctrl+shift")]        
         self.function_list = [("Left arrow", "<left>"), ("Right arrow", "<right>"), ("Up arrow", "<up>"), ("Down arrow", "<down>"), ("Del", "<delete>"), ("Esc", "<esc>"), ("Enter", "<enter>")] + [(F"f{k+1}", F"<f{k+1}>") for k in range(12)]
 
-    def load_interfaces(self, app: Flask):
-        self._tskin_interface = get_interface(TSkinInterface, app)
-        self._braccio_interface = get_interface(BraccioInterface, app)
-        self._zion_interface = get_interface(ZionInterface, app)
-        self._ros2_interface = get_interface(Ros2Interface, app)
-        self._ironboy_interface = get_interface(IronBoyInterface, app)
-        self._file_manager = get_interface(FileManager, app)
-        self._chords_llm = get_interface(ChordLLMInterface, app)
-        self._chords_ml = get_interface(ChordMLInterface, app)
+    def load_context(self, app: Flask):
+        ShapeContext.set_extension(TSkinInterface.__name__, get_interface(TSkinInterface, app))
+        ShapeContext.set_extension(BraccioInterface.__name__, get_interface(BraccioInterface, app))
+        ShapeContext.set_extension(ZionInterface.__name__, get_interface(ZionInterface, app))
+        ShapeContext.set_extension(Ros2Interface.__name__, get_interface(Ros2Interface, app))
+        ShapeContext.set_extension(IronBoyInterface.__name__, get_interface(IronBoyInterface, app))
+        ShapeContext.set_extension(FileManager.__name__, get_interface(FileManager, app))
+        ShapeContext.set_extension(ChordLLMInterface.__name__, get_interface(ChordLLMInterface, app))
+        ShapeContext.set_extension(ChordMLInterface.__name__, get_interface(ChordMLInterface, app))
 
     def get_log(self) -> DebugMessage | None:
         if self.in_flight_log:
             return self.in_flight_log
         
         try:
-            self.in_flight_log = self.logging_queue.get_nowait()
+            self.in_flight_log = ShapeContext.logging.get_nowait()
             return self.in_flight_log
         except:
             return None
         
     def logging_read(self):
         self._logger.debug("Logging read acknowledged")
+        if self.in_flight_log is None:
+            return
+
         self.in_flight_log = None
+        ShapeContext.logging.task_done()
 
     def get_shape_path(self, program_id: UUID) -> str:
         return path.join(self.shapes_file_path, program_id.hex)
@@ -507,22 +385,29 @@ class ShapesExtension(StoppableInterface[ShapeConfigWrapper, ShapeThread]):
     def find_shape_by_name_and_not_id(self, name: str, config_id: UUID) -> ShapeConfig | None:
         return next((c for c in self.shapes if c.id != config_id and c.name.strip().lower() == name.strip().lower()), None)
 
-    def get_blocks(self) -> dict:
+    def get_shape_blocks(self) -> dict:
+        tskin_interface = ShapeContext().get_extension(TSkinInterface)
+        braccio_interface = ShapeContext().get_extension(BraccioInterface)
+        zion_interface = ShapeContext().get_extension(ZionInterface)
+        ros2_interface = ShapeContext().get_extension(Ros2Interface)
+        ironboy_interface = ShapeContext().get_extension(IronBoyInterface)
+        file_manager = ShapeContext().get_extension(FileManager)
+        chords_llm = ShapeContext().get_extension(ChordLLMInterface)
+        chords_ml = ShapeContext().get_extension(ChordMLInterface)
+
         return {
-            "modKeys": self.hotkey_list,
-            "funckeys": self.function_list,
             "keyboard": {
                 "mod_keys": self.hotkey_list,
                 "func_keys": self.function_list,
             },
-            "tskin": self._tskin_interface.get_shape_blocks() if self._tskin_interface else None,
-            "zion": self._zion_interface.get_shape_blocks() if self._zion_interface else None,
-            "braccio": self._braccio_interface.get_shape_blocks() if self._braccio_interface else None,
-            "ironboy": self._ironboy_interface.get_shape_blocks() if self._ironboy_interface else None,
-            "ros2": self._ros2_interface.get_shape_blocks() if self._ros2_interface else None,
-            "file_manager": self._file_manager.get_shape_blocks() if self._file_manager else None,
-            "chords_llm": self._chords_llm.get_shape_blocks() if self._chords_llm else None,
-            "chords_ml": self._chords_ml.get_shape_blocks() if self._chords_ml else None,
+            "tskin": tskin_interface.get_shape_blocks() if tskin_interface else None,
+            "zion": zion_interface.get_shape_blocks() if zion_interface else None,
+            "braccio": braccio_interface.get_shape_blocks() if braccio_interface else None,
+            "ironboy": ironboy_interface.get_shape_blocks() if ironboy_interface else None,
+            "ros2": ros2_interface.get_shape_blocks() if ros2_interface else None,
+            "file_manager": file_manager.get_shape_blocks() if file_manager else None,
+            "chords_llm": chords_llm.get_shape_blocks() if chords_llm else None,
+            "chords_ml": chords_ml.get_shape_blocks() if chords_ml else None,
             "ollama": OllamaInterface.get_shape_blocks()
         }
     
@@ -564,22 +449,13 @@ class ShapesExtension(StoppableInterface[ShapeConfigWrapper, ShapeThread]):
         try:
             self.thread = ShapeThread(
                 code_path=self.get_shape_code_path(_config.id), 
-                app=_config, 
-                tskin=self._tskin_interface, 
-                keyboard=self.keyboard,
-                braccio=self._braccio_interface, 
-                zion=self._zion_interface, 
-                ros2=self._ros2_interface,
-                ironboy=self._ironboy_interface, 
-                file_manager=self._file_manager,
-                chords_llm=self._chords_llm,
-                chords_ml=self._chords_ml,
-                logging_queue=self.logging_queue,
+                app=_config,
             ) 
             self._logger.warning("Starting Shape %s, Autostart: %s", _config.name, _config.autostart)
             self.thread.start()
         except Exception as e:
             self._logger.error("Cannot start Shape %s", e)
+            ShapeContext.clear()
             self.current_id = None
             if self.thread:
                 try:
@@ -591,16 +467,10 @@ class ShapesExtension(StoppableInterface[ShapeConfigWrapper, ShapeThread]):
         return (True, "")
     
     def stop(self):
-        StoppableInterface.stop(self)
+        ThreadedInterface.stop(self)
         # resettare il nome qui spegne lo shape, la shapeapp è gia spenta dal before_request
         self.current_id = None
         self.in_flight_log = None
-
-        while True:
-            try:
-                _ = self.logging_queue.get_nowait()
-            except:
-                break
 
     def _save_files(self, config_id: UUID, program: Program) -> bool:
         

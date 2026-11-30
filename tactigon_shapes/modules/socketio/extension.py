@@ -66,6 +66,7 @@ class SocketApp(SocketIO):
         return SocketApp.__name__
 
     def load_interfaces(self, app: Flask):
+        self._shapes_app = get_interface(ShapesExtension, app)
         self._braccio_interface = get_interface(BraccioInterface, app)
         self._ironboy_interface = get_interface(IronBoyInterface, app)
         self._tskin_interface = get_interface(TSkinInterface, app)
@@ -106,7 +107,7 @@ class SocketApp(SocketIO):
                 "ironboy_connection": ironboy_connection,
                 **tskin_data
             }
-
+            
             self.emit("state", payload)
 
             if self._shapes_app:

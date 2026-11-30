@@ -20,6 +20,8 @@
 
 from platform import system
 
+from tactigon_shapes.modules.ollama.extension import OllamaInterface
+
 platform_name = system()
 __version__ = f"5.5.0.3"
 
@@ -173,7 +175,7 @@ class TactigonShapes:
             ChordMLInterface(path.join(BASE_PATH, "config", "chords"), flask_app)
 
             shapes_app = ShapesExtension(path.join(BASE_PATH, "config", "shapes"), flask_app)
-            shapes_app.load_interfaces(flask_app)
+            shapes_app.load_context(flask_app)
 
             socket_app = SocketApp(flask_app)
             socket_app.load_interfaces(flask_app)

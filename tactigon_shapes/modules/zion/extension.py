@@ -24,12 +24,12 @@ import requests
 
 from flask import Flask
 
-from tactigon_shapes.interfaces.interface import Interface
+from tactigon_shapes.interfaces.interface import ConfigurableInterface
 from tactigon_shapes.modules.zion.models import AlarmStatus, ZionConfig, Device, Scope, AlarmSearchStatus, AlarmSeverity, DeviceAlarm
 
 APPLICATION_JSON = 'application/json'
 
-class ZionInterface(Interface[ZionConfig]):
+class ZionInterface(ConfigurableInterface[ZionConfig]):
     devices: list[Device] = []
 
     @property
