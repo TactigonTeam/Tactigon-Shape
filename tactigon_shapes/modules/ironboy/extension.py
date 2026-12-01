@@ -22,56 +22,62 @@ import time
 from tactigon_ironboy import IronBoy, IronBoyCommand
 
 from tactigon_shapes.modules.ironboy.models import IronBoyConfigWrapper
-from tactigon_shapes.interfaces.interface import ConfigurableInterface
+from tactigon_shapes.interfaces.worker_interface import WorkerInterface
+from tactigon_shapes.interfaces.workers import ABCWorker
 
-class IronBoyInterface(ConfigurableInterface[IronBoyConfigWrapper]):
-    _thread: IronBoy | None = None
 
-    @property
-    def can_run(self) -> bool:
-        return self._config is not None
-    
+class IronBoyWorker(ABCWorker):
+    """Adapter exposing the IronBoy thread through the worker API."""
+    ironboy: IronBoy
+
+    def __init__(self, config: IronBoyConfigWrapper):
+        super().__init__()
+        self.ironboy = IronBoy(config)
+
     @property
     def running(self) -> bool:
-        return self._thread.running if self._thread else False
-    
+        return self.ironboy.is_alive()
+
+    def run(self):
+        # the IronBoy thread runs itself once started
+        pass
+
+    def start(self):
+        self.ironboy.start()
+
+    def stop(self, timeout: float | None = None):
+        if timeout is None:
+            self.ironboy.stop()
+        else:
+            self.ironboy.stop(timeout)
+
+
+class IronBoyInterface(WorkerInterface[IronBoyConfigWrapper, IronBoyWorker]):
     @property
     def executing(self) -> bool:
-        if not self._thread:
-            return False
-
-        return self._thread.executing
+        return self._worker.ironboy.executing if self._worker else False
     
     @property
     def connected(self) -> bool:
-        return bool(self._thread.connected) if self._thread else False
+        return bool(self._worker.ironboy.connected) if self._worker else False
 
-    def start(self):
-        if self._thread:
-            self.stop()
-
-        if self._config:
-            self._thread = IronBoy(self._config)
-            self._thread.start()
-
-            
-    def stop(self):
-        if self._thread:
-            self._thread.stop()
-            self._thread = None
+    def create_worker(self, config: IronBoyConfigWrapper) -> IronBoyWorker:
+        return IronBoyWorker(config)
 
     def command(self, command: IronBoyCommand, reps: int = 1) -> bool:
-        if not self._thread:
+        if not self._worker:
             return False
 
-        if not self._thread.send_command(command=command, iterations=reps):
+        ironboy = self._worker.ironboy
+
+        if not ironboy.send_command(command=command, iterations=reps):
             return False
         while True:
-            if not self._thread.executing:
+            if not ironboy.executing:
                 return True
-            if not self._thread._current_command:
+            if not ironboy._current_command:
                 return False
-            if self._thread._current_command.is_timeout:
+            if ironboy._current_command.is_timeout:
                 return False
             time.sleep(0.01)  
     

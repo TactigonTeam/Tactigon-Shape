@@ -36,7 +36,6 @@ from tactigon_shapes.modules.ollama.models import LLMPromptRequest
 from tactigon_shapes.modules.zion.models import Scope, AlarmSeverity, AlarmSearchStatus
 
 
-
 ShapeFunction = Callable[..., Any]
 
 
@@ -137,27 +136,19 @@ class ShapeModule:
 
     @staticmethod
     def get_tskin():
-        return ShapeContext.tskin().tskin if ShapeContext.tskin() else None
+        tskin_interface = ShapeContext.tskin_safe()
+        return tskin_interface.tskin if tskin_interface else None
 
     @staticmethod
     def zion_device_last_telemetry(device_id: str, keys: str = "") -> dict:
-        if not ShapeContext.zion():
-            return {}
-
         return ShapeContext.zion().device_last_telemetry(device_id, keys) or {}
 
     @staticmethod
     def zion_device_attr(device_id: str, scope: Scope, keys: str = "") -> dict:
-        if not ShapeContext.zion():
-            return {}
-
         return ShapeContext.zion().device_attr(device_id, scope, keys) or {}
 
     @staticmethod
     def zion_send_device_last_telemetry(device_id: str, key: str, data) -> bool:
-        if not ShapeContext.zion():
-            return False
-
         payload = {}
         payload[key] = data
 
@@ -165,25 +156,16 @@ class ShapeModule:
 
     @staticmethod
     def zion_device_alarm(device_id: str, severity: AlarmSeverity, search_status: AlarmSearchStatus) -> list[dict]:
-        if not ShapeContext.zion():
-            return []
-        
         data = ShapeContext.zion().device_alarm(device_id, severity, search_status)
 
         return [alarm.toJSON() for alarm in data]
 
     @staticmethod
     def zion_delete_device_attr(device_id: str, scope: Scope, keys: str) -> bool:
-        if not ShapeContext.zion():
-            return False
-
         return ShapeContext.zion().delete_device_attr(device_id, scope, keys)
 
     @staticmethod
     def zion_send_device_attr(device_id: str, scope: Scope, key: str, data) -> bool:
-        if not ShapeContext.zion():
-            return False
-
         payload = {}
         payload[key] = data
 
@@ -192,33 +174,21 @@ class ShapeModule:
     
     @staticmethod
     def zion_send_device_alarm(device_id: str, name: str) -> bool:
-        if not ShapeContext.zion():
-            return False
-
         return ShapeContext.zion().upsert_device_alarm(device_id, name, name) 
 
     @staticmethod
-    def mqtt_publish(topic: str, payload: Any):
-        if not ShapeContext.mqtt():
-            return
-        
+    def mqtt_publish(topic: str, payload: Any):     
         ShapeContext.mqtt().publish(topic, payload)
 
     @staticmethod
     def iron_boy_command(cmd: IronBoyCommand, reps: int = 1):
-        if not ShapeContext.ironboy():
-            return
-
         command = ShapeContext.ironboy().command(cmd, reps)
 
         if not command:
-            ShapeContext.logging.debug("command error")
+            ShapeContext.logging.debug("Ironboy command failed")
 
     @staticmethod
     def ollama_prompt(prompt: str, context: str = ""):
-        if not ShapeContext.ollama():
-            return
-
         prompt_object = LLMPromptRequest(
             model=ShapeContext.ollama().model,
             prompt=prompt,
@@ -228,66 +198,41 @@ class ShapeModule:
 
     @staticmethod
     def mqtt_register_callback(name: str, callback: Callable):
-        if not ShapeContext.mqtt():
-            return
         ShapeContext.register_mqtt_callback(name, callback)
 
 
     @staticmethod
     def mqtt_register():
-        if not ShapeContext.mqtt():
-            return
-        
         ShapeContext.mqtt().register()
 
     @staticmethod
     def mqtt_unregister():
-        if not ShapeContext.mqtt():
-            return
-        
         ShapeContext.mqtt().unregister()
 
     @staticmethod
     def ros2_run(command: str):
-        if not ShapeContext.ros2():
-            return
-
         ShapeContext.ros2().run(command)
 
     @staticmethod
     def ros2_publish(topic: str, message) -> bool:
-        if not ShapeContext.ros2():
-            return False
-
         return ShapeContext.ros2().publish(topic, message)
 
     @staticmethod
     def ros2_get_topics() -> list:
-        if not ShapeContext.ros2():
-            return []
-        
         result = ShapeContext.ros2().get_topics()
         return result if result is not None else []
 
     @staticmethod
     def ros2_get_nodes():
-        if not ShapeContext.ros2():
-            return []
-        
         result = ShapeContext.ros2().get_nodes()
         return result if result is not None else []
 
     @staticmethod
     def ros2_is_ready() -> bool:
-        if not ShapeContext.ros2():
-            return True # Avoid blocking if ros2 is not configured
         return ShapeContext.ros2().is_ros2_node_ready()
 
     @staticmethod
     def ros2_register_callback(name: str, callback: Callable):
-        if not ShapeContext.ros2():
-            return
-
         ShapeContext.register_ros2_callback(name, callback)
 
     @staticmethod
@@ -301,9 +246,6 @@ class ShapeModule:
 
     @staticmethod
     def chords_ml_train(description: str, data: Any, features: list, targets: list):
-        if not ShapeContext.chords_ml():
-            return {}
-
         if data is None:
             return {}
 
@@ -311,9 +253,6 @@ class ShapeModule:
 
     @staticmethod
     def chords_ml_retrain(model_desc: str, new_description: str, data: Any, features: list, targets: list):
-        if not ShapeContext.chords_ml():
-            return {}
-
         if data is None:
             return {}
 
@@ -321,9 +260,6 @@ class ShapeModule:
 
     @staticmethod
     def chords_ml_predict(model_desc: str, data: Any) -> dict:
-        if not ShapeContext.chords_ml():
-            return {}
-
         if data is None:
             return {}
 
@@ -331,102 +267,83 @@ class ShapeModule:
 
     @staticmethod
     def chords_ml_get_model_state(model_id: str):
-        if not ShapeContext.chords_ml():
-            return None
-
         return ShapeContext.chords_ml().get_model_state(model_id)
 
     @staticmethod
     def chords_ml_get_models_info():
-        if not ShapeContext.chords_ml():
-            return []
-
         return ShapeContext.chords_ml().get_models_info()
 
     @staticmethod
     def chords_ml_log(model_id: str):
-        if not ShapeContext.chords_ml():
-            return None
-
         return ShapeContext.chords_ml().get_log(model_id)
 
     @staticmethod
     def chords_llm_load_dataframe(directory: str, file_path: str):
-        if not ShapeContext.chords_ml():
-            return None
-
         return ShapeContext.chords_ml().get_dataframe(file_path)
 
     @staticmethod
     def chords_llm_stream(user_input: str):
-        if not ShapeContext.chords_llm():
-            return None
-
         return ShapeContext.chords_llm().stream(user_input)
 
     @staticmethod
     def chords_llm_parse_json(llm_output):
-        if not ShapeContext.chords_llm():
-            return None
-
         return ShapeContext.chords_llm().parse_json(llm_output)
 
     @staticmethod
     def chords_llm_upload(file_path: str) -> bool:
-        if not ShapeContext.chords_llm():
-            return False
-
         return ShapeContext.chords_llm().upload(file_path)
 
     @staticmethod
     def chords_llm_rag() -> bool:
-        if not ShapeContext.chords_llm():
-            return False
-        
         return ShapeContext.chords_llm().rag()
 
     @staticmethod
     def chords_llm_get_chat_status() -> ChordLLMAgentStateEnum | None:
-        if not ShapeContext.chords_llm():
-            return None
-
         status = ShapeContext.chords_llm().chat_status()
 
         return status.status if status else None
 
     @staticmethod
     def tskin_angle(angle: str) -> float:
-        tskin = ShapeContext.tskin().tskin if ShapeContext.tskin() else None
+        tskin_interface = ShapeContext.tskin()
+        tskin = tskin_interface.tskin if tskin_interface else None
         data = tskin.angle if tskin else None
         return getattr(data, angle, 0) if data else 0
 
     @staticmethod
     def tskin_gyro(gyro: str) -> float:
-        tskin = ShapeContext.tskin().tskin if ShapeContext.tskin() else None
+        tskin_interface = ShapeContext.tskin()
+        tskin = tskin_interface.tskin if tskin_interface else None
         data = tskin.gyro if tskin else None
         return getattr(data, gyro, 0) if data else 0
 
     @staticmethod
-    def check_gesture(gesture: Gesture | None, gesture_to_find: str) -> bool:
-        if not gesture:
+    def check_gesture(gesture: str) -> bool:
+        tskin_interface = ShapeContext.tskin()
+        tskin = tskin_interface.tskin if tskin_interface else None
+        data = tskin.gesture if tskin else None
+        if not data:
             return False
-        return gesture.gesture == gesture_to_find
+        return data.gesture == gesture
 
     @staticmethod
-    def check_touch(touch: Touch | None, finger_gesture: str) -> bool:
-        if not touch:
+    def check_touch(touch: str) -> bool:
+        tskin_interface = ShapeContext.tskin()
+        tskin = tskin_interface.tskin if tskin_interface else None
+        data = tskin.touch if tskin else None
+        if not data:
             return False
         _g_one = None
         try:
-            _g_one = OneFingerGesture[finger_gesture]
-            if touch.one_finger == _g_one:
+            _g_one = OneFingerGesture[touch]
+            if data.one_finger == _g_one:
                 return True
         except:
             pass
         _g_two = None
         try:
-            _g_two = TwoFingerGesture[finger_gesture]
-            if touch.two_finger == _g_two:
+            _g_two = TwoFingerGesture[touch]
+            if data.two_finger == _g_two:
                 return True
         except:
             pass

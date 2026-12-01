@@ -26,7 +26,8 @@ from tactigon_gear import GestureConfig, Hand, OneFingerGesture, SocketConfig, T
 from tactigon_gear.tskin import TSkin
 from tactigon_gear.tskin_socket import TSkinSocket
 
-from tactigon_shapes.interfaces.interface import ConfigurableInterface
+from tactigon_shapes.interfaces.worker_interface import WorkerInterface
+from tactigon_shapes.interfaces.workers import ABCWorker
 from tactigon_shapes.modules.tskin.models import Scorer, TSkinConfigWrapper, TSkinModel
 
 
@@ -34,9 +35,34 @@ DEFAULT_SCORER_CONFIG = Scorer("shapes", "shapes.scorer", "shapes.json")
 DEFAULT_SOCKET_CONFIG = SocketConfig("0.0.0.0")
 
 
-class TSkinInterface(ConfigurableInterface[TSkinConfigWrapper]):
-    _tskin: TSkin | None = None
+class TSkinWorker(ABCWorker):
+    """Adapter exposing the TSkin (or TSkinSocket) thread through the worker API."""
+    tskin: TSkin
 
+    def __init__(self, config: TSkinConfigWrapper):
+        super().__init__()
+
+        if not config.config:
+            raise ValueError("TSkin configuration incomplete.")
+
+        self.tskin = TSkinSocket(config.config, config.socket) if config.socket else TSkin(config.config)
+
+    @property
+    def running(self) -> bool:
+        return self.tskin.is_alive()
+
+    def run(self):
+        # the TSkin thread runs itself once started
+        pass
+
+    def start(self):
+        self.tskin.start()
+
+    def stop(self, timeout: float | None = None):
+        self.tskin.join(timeout)
+
+
+class TSkinInterface(WorkerInterface[TSkinConfigWrapper, TSkinWorker]):
     @staticmethod
     def walk(args, s: TSpeech, level: int = 0, parent: str = "_init_"):
         if level > len(args) - 1:
@@ -53,20 +79,12 @@ class TSkinInterface(ConfigurableInterface[TSkinConfigWrapper]):
                     TSkinInterface.walk(args, child, level + 1, hw.word)
 
     @property
-    def can_run(self) -> bool:
-        return self._config is not None and self._config.config is not None
-
-    @property
-    def running(self) -> bool:
-        return self._tskin is not None
-
-    @property
     def connected(self) -> bool:
-        return self._tskin is not None and self._tskin.connected
+        return self.tskin is not None and self.tskin.connected
 
     @property
     def tskin(self) -> TSkin | None:
-        return self._tskin
+        return self._worker.tskin if self._worker else None
 
     @property
     def tskin_config(self) -> TSkinConfig | None:
@@ -87,30 +105,19 @@ class TSkinInterface(ConfigurableInterface[TSkinConfigWrapper]):
             "speech": self._get_speech_block_config()
         }
 
-    def start(self) -> bool:
+    def create_worker(self, config: TSkinConfigWrapper) -> TSkinWorker:
+        return TSkinWorker(config)
+
+    def start(self):
         if not self._config:
             self._logger.error("TSkin configuration missing.")
-            return False
+            return
 
         if not self._config.config:
             self._logger.error("TSkin configuration incomplete.")
-            return False
-        
-        if not self._tskin:
-            if self._config.socket:
-                self._tskin = TSkinSocket(self._config.config, self._config.socket)
-            else:
-                self._tskin = TSkin(self._config.config)
+            return
 
-        self._tskin.start()
-
-        return True
-
-    def stop(self):
-        if self._tskin:
-            self._tskin.terminate()
-
-        self._tskin = None
+        super().start()
 
     def restart(self):
         self.stop()
@@ -195,10 +202,10 @@ class TSkinInterface(ConfigurableInterface[TSkinConfigWrapper]):
         tskin_connected = None
         tskin_battery = None
 
-        if self._tskin:
-            tskin_selector = self._tskin.selector.value if self._tskin.selector else None
-            tskin_connected = self._tskin.connected
-            tskin_battery = self._tskin.battery
+        if self.tskin:
+            tskin_selector = self.tskin.selector.value if self.tskin.selector else None
+            tskin_connected = self.tskin.connected
+            tskin_battery = self.tskin.battery
 
         return {
             "selector": tskin_selector,

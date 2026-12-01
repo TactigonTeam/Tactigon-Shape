@@ -40,7 +40,9 @@ from tactigon_shapes.modules.shapes.context import ShapeContext
 from tactigon_shapes.modules.shapes.module import ShapeModule
 from tactigon_shapes.modules.shapes.queue import LoggingQueue
 
-from tactigon_shapes.interfaces.interface import ThreadedInterface, InterfaceThread, get_interface
+from tactigon_shapes.interfaces.interface import get_interface
+from tactigon_shapes.interfaces.workers import ThreadWorker
+from tactigon_shapes.interfaces.worker_interface import WorkerInterface
 from tactigon_shapes.modules.shapes.models import ShapeConfig, DebugMessage, Program, ShapeConfigWrapper
 from tactigon_shapes.modules.braccio.extension import BraccioInterface
 from tactigon_shapes.modules.zion.extension import ZionInterface
@@ -60,7 +62,7 @@ IMPORT_DESCRIPTION = "Please click 'edit code' button and click save to generate
 ShapeFunction = Callable[..., Any]
 
 
-class ShapeThread(InterfaceThread):
+class ShapeThread(ThreadWorker):
     _context: ShapeContext
 
     MODULE_NAME: str = "ShapeThreadModule"
@@ -89,7 +91,7 @@ class ShapeThread(InterfaceThread):
         if chords_llm:
             chords_llm.init(app.prompt, app.knowledge_base)
 
-        InterfaceThread.__init__(self)
+        ThreadWorker.__init__(self)
 
         ShapeModule.reset()
         self.load_module(code_path)
@@ -139,7 +141,7 @@ class ShapeThread(InterfaceThread):
             return ShapeModule.run_function()
         except Exception as e:
             self._logger.error(e)
-            ShapeContext.logging.error(str(e.with_traceback))
+            ShapeContext.logging.error(str(e))
 
         return False
 
@@ -172,12 +174,10 @@ class ShapeThread(InterfaceThread):
         spec.loader.exec_module(self.module)  # type: ignore
 
 
-class ShapesExtension(ThreadedInterface[ShapeConfigWrapper, ShapeThread]):
+class ShapesExtension(WorkerInterface[ShapeConfigWrapper, ShapeThread]):
     keyboard: KeyboardController
     current_id: UUID | None = None
     in_flight_log: DebugMessage | None = None
-
-    _logger: logging.Logger
 
     @property
     def init_state_path(self) -> str:
@@ -186,10 +186,6 @@ class ShapesExtension(ThreadedInterface[ShapeConfigWrapper, ShapeThread]):
     @property
     def shapes_file_path(self) -> str:
         return path.join(self._config_path, "programs")
-
-    @property
-    def can_run(self) -> bool:
-        return True
 
     @property
     def shapes(self) -> list[ShapeConfig]:
@@ -431,43 +427,41 @@ class ShapesExtension(ThreadedInterface[ShapeConfigWrapper, ShapeThread]):
             code=self.get_code(uuid)
         )
 
-    def start(self, config_id: UUID) -> Tuple[bool, str]:
+    def create_worker(self, config: ShapeConfigWrapper) -> ShapeThread:
+        shape = self.find_shape_by_id(self.current_id) if self.current_id else None
+
+        if not shape:
+            raise ValueError("Config not found")
+
+        self._logger.info("Starting Shape %s, Autostart: %s", shape.name, shape.autostart)
+        return ShapeThread(
+            app=shape,
+            code_path=self.get_shape_code_path(shape.id),
+        )
+
+    def start_shape(self, config_id: UUID) -> Tuple[bool, str]:
         if self.running:
             self.stop()
 
-        _config = next((c for c in self.shapes if c.id == config_id), None)
-
-        if not _config:
+        if not self.find_shape_by_id(config_id):
             return (False, "Config not found")
 
-        current_program = self.get_shape(_config.id)
-        
-        if current_program.code is None:
+        if self.get_code(config_id) is None:
             return (False, "Code not found")
 
-        self.current_id = _config.id
+        self.current_id = config_id
         try:
-            self.thread = ShapeThread(
-                code_path=self.get_shape_code_path(_config.id), 
-                app=_config,
-            ) 
-            self._logger.warning("Starting Shape %s, Autostart: %s", _config.name, _config.autostart)
-            self.thread.start()
+            self.start()
         except Exception as e:
             self._logger.error("Cannot start Shape %s", e)
             ShapeContext.clear()
-            self.current_id = None
-            if self.thread:
-                try:
-                    self.thread.stop()
-                except:
-                    pass
-            self.thread = None
+            self.stop()
             return (False, str(e))
+
         return (True, "")
-    
+
     def stop(self):
-        ThreadedInterface.stop(self)
+        super().stop()
         # resettare il nome qui spegne lo shape, la shapeapp è gia spenta dal before_request
         self.current_id = None
         self.in_flight_log = None

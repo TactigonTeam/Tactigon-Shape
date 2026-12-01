@@ -398,7 +398,7 @@ def start(program_id: str):
         flash(f"Shape not found!", category="danger")
         return redirect(url_for("shapes.index"))
     
-    status, error = _shapes.start(program.id)
+    status, error = _shapes.start_shape(program.id)
 
     if status is False:
         flash(f"Failed to start {program.name}. {error}", category="danger")

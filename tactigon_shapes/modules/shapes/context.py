@@ -55,44 +55,82 @@ class ShapeContext:
         return cls._instance
 
     @staticmethod
-    def tskin() -> TSkinInterface | None:
+    def tskin_safe() -> TSkinInterface | None:
         return ShapeContext.get_extension(TSkinInterface)
 
     @staticmethod
-    def braccio() -> BraccioInterface | None:
-        return ShapeContext.get_extension(BraccioInterface)
-
-    @staticmethod
-    def zion() -> ZionInterface | None:
-        return ShapeContext.get_extension(ZionInterface)
-
-    @staticmethod
-    def ros2() -> Ros2Interface | None:
+    def ros2_safe() -> Ros2Interface | None:
         return ShapeContext.get_extension(Ros2Interface)
 
     @staticmethod
-    def ironboy() -> IronBoyInterface | None:
-        return ShapeContext.get_extension(IronBoyInterface)
+    def tskin() -> TSkinInterface:
+        tskin = ShapeContext.get_extension(TSkinInterface)
+        if not tskin:
+            raise RuntimeError("TSkin interface not available")
+        return tskin
 
     @staticmethod
-    def file_manager() -> FileManager | None:
-        return ShapeContext.get_extension(FileManager)
+    def braccio() -> BraccioInterface:
+        braccio = ShapeContext.get_extension(BraccioInterface)
+        if not braccio:
+            raise RuntimeError("Braccio interface not available")
+        return braccio
 
     @staticmethod
-    def chords_llm() -> ChordLLMInterface | None:
-        return ShapeContext.get_extension(ChordLLMInterface)
+    def zion() -> ZionInterface:
+        zion = ShapeContext.get_extension(ZionInterface)
+        if not zion:
+            raise RuntimeError("Zion interface not available")
+        return zion
 
     @staticmethod
-    def chords_ml() -> ChordMLInterface | None:
-        return ShapeContext.get_extension(ChordMLInterface)
+    def ros2() -> Ros2Interface:
+        ros2 = ShapeContext.get_extension(Ros2Interface)
+        if not ros2:
+            raise RuntimeError("Ros2 interface not available")
+        return ros2
 
     @staticmethod
-    def ollama() -> OllamaInterface | None:
-        return ShapeContext.get_extension(OllamaInterface)
+    def ironboy() -> IronBoyInterface:
+        ironboy = ShapeContext.get_extension(IronBoyInterface)
+        if not ironboy:
+            raise RuntimeError("IronBoy interface not available")
+        return ironboy
 
     @staticmethod
-    def mqtt() -> MQTTClient | None:
-        return ShapeContext.get_extension(MQTTClient)
+    def file_manager() -> FileManager:
+        file_manager = ShapeContext.get_extension(FileManager)
+        if not file_manager:
+            raise RuntimeError("FileManager interface not available")
+        return file_manager
+
+    @staticmethod
+    def chords_llm() -> ChordLLMInterface:
+        chords_llm = ShapeContext.get_extension(ChordLLMInterface)
+        if not chords_llm:
+            raise RuntimeError("ChordLLM interface not available")
+        return chords_llm
+
+    @staticmethod
+    def chords_ml() -> ChordMLInterface:
+        chords_ml = ShapeContext.get_extension(ChordMLInterface)
+        if not chords_ml:
+            raise RuntimeError("ChordML interface not available")
+        return chords_ml
+
+    @staticmethod
+    def ollama() -> OllamaInterface:
+        ollama = ShapeContext.get_extension(OllamaInterface)
+        if not ollama:
+            raise RuntimeError("Ollama interface not available")
+        return ollama
+
+    @staticmethod
+    def mqtt() -> MQTTClient:
+        mqtt = ShapeContext.get_extension(MQTTClient)
+        if not mqtt:
+            raise RuntimeError("MQTTClient interface not available")
+        return mqtt
 
     @staticmethod
     def set_extension(name: str, ext: Interface | None):

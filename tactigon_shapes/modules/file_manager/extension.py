@@ -30,7 +30,7 @@ from flask import Flask
 from pathlib import Path
 from werkzeug.datastructures import FileStorage
 
-from tactigon_shapes.interfaces.interface import ConfigurableInterface
+from tactigon_shapes.interfaces.configurable_interface import ConfigurableInterface
 from tactigon_shapes.modules.file_manager.models import FileManagerConfig, ContentItem, DirectoryItem, FolderItem, FileItem, ItemAlreadyExists
 from tactigon_shapes.models import BASE_PATH
 

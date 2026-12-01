@@ -19,7 +19,7 @@
 
 from tactigon_ironboy import IronBoyConfig
 
-from tactigon_shapes.interfaces.interface import InterfaceConfig
+from tactigon_shapes.interfaces.interface_config import InterfaceConfig
 
 class IronBoyConfigWrapper(IronBoyConfig, InterfaceConfig):
     pass

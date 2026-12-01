@@ -24,7 +24,7 @@ import requests
 
 from flask import Flask
 
-from tactigon_shapes.interfaces.interface import ConfigurableInterface
+from tactigon_shapes.interfaces.configurable_interface import ConfigurableInterface
 from tactigon_shapes.modules.zion.models import AlarmStatus, ZionConfig, Device, Scope, AlarmSearchStatus, AlarmSeverity, DeviceAlarm
 
 APPLICATION_JSON = 'application/json'
@@ -34,10 +34,6 @@ class ZionInterface(ConfigurableInterface[ZionConfig]):
 
     @property
     def can_run(self) -> bool:
-        return bool(self._config and self._config.is_valid())
-    
-    @property
-    def running(self) -> bool:
         return bool(self._config and self._config.is_valid())
 
     @property

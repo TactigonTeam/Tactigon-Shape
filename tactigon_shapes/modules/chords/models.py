@@ -4,7 +4,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
-from tactigon_shapes.interfaces.interface import InterfaceConfig
+from tactigon_shapes.interfaces.interface_config import InterfaceConfig
 
 # Chords LLM
 
@@ -177,6 +177,9 @@ class ChordsMLConfig(BaseModel, InterfaceConfig):
         return cls(
             url=data.get("url", ""),
         )
+
+    def toJSON(self) -> dict:
+        return {"url": self.url}
 
     @property
     def is_valid(self) -> bool:

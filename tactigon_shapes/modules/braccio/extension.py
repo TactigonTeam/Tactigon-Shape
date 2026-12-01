@@ -29,11 +29,12 @@ from queue import Queue
 
 from typing import Tuple
 
-from tactigon_shapes.interfaces.interface import ThreadedInterface, InterfaceThread
+from tactigon_shapes.interfaces.worker_interface import WorkerInterface
+from tactigon_shapes.interfaces.workers import ThreadWorker
 from tactigon_shapes.modules.braccio.middleware import Solver
 from tactigon_shapes.modules.braccio.models import BraccioConfig, BraccioCommand, BraccioPosition, CommandStatus, Wrist, Gripper
 
-class Braccio(InterfaceThread):
+class Braccio(ThreadWorker):
     TICK: float = 0.1
     CMD: str = "6E400002-B5A3-F393-E0A9-E50E24DCCA9E"
     STATUS: str = "6E400003-B5A3-F393-E0A9-E50E24DCCA9E"
@@ -41,7 +42,6 @@ class Braccio(InterfaceThread):
     config: BraccioConfig
 
     solver: Solver
-    _stop_event: Event
     _cmd_status: CommandStatus | None
     client: BleakClient | None
     _running: bool = False
@@ -56,7 +56,7 @@ class Braccio(InterfaceThread):
     gripper_position: Gripper = Gripper.CLOSE
 
     def __init__(self, config: BraccioConfig):
-        InterfaceThread.__init__(self)
+        ThreadWorker.__init__(self)
 
         self.config = config
         self.command_queue = Queue()
@@ -64,20 +64,9 @@ class Braccio(InterfaceThread):
         self._cmd_status = None
         self.client = None
 
-    def __enter__(self):
-        self.start()
-        return self
-    
-    def __exit__(self, exception_type, exception_value, exception_traceback):
-        self.stop()
-
     @property
     def connected(self) -> bool:
         return self.client.is_connected if self.client else False
-    
-    @property
-    def running(self) -> bool:
-        return self._running
     
     @staticmethod
     def get_cmd_string(command: BraccioCommand):
@@ -88,14 +77,8 @@ class Braccio(InterfaceThread):
         return Braccio.get_cmd_string(command).encode()
 
     def run(self):
-        self._running = True
         self.loop = asyncio.new_event_loop()
         self.loop.run_until_complete(self.loop.create_task(self.main()))
-        self._running = False
-
-    def stop(self, timeout: float = 5):
-        self._stop_event.set()
-        self.join(timeout)
 
     def update(self, char, data: bytearray):
         recv = data.decode()
@@ -228,16 +211,11 @@ class Braccio(InterfaceThread):
     def off(self) -> Tuple[bool, CommandStatus, float]:
         return self.send_command(BraccioCommand.Off())
 
-class BraccioInterface(ThreadedInterface[BraccioConfig, Braccio]):
-    _thread: Braccio | None = None
 
-    @property
-    def running(self) -> bool:
-        return self._thread.running if self._thread else False
-    
+class BraccioInterface(WorkerInterface[BraccioConfig, Braccio]):    
     @property
     def connected(self) -> bool:
-        return bool(self._thread.connected) if self._thread else False
+        return bool(self._worker.connected) if self._worker else False
 
     def find_devices(self) -> list[dict]:
         async def find_devices():
@@ -252,52 +230,46 @@ class BraccioInterface(ThreadedInterface[BraccioConfig, Braccio]):
             "gripper": [[e.name.capitalize(), e.name] for e in Gripper]
         }
 
-    def start(self):
-        if self._thread:
-            self.stop()
+    def create_worker(self, config: BraccioConfig) -> Braccio:
+        return Braccio(config)
 
-        if self._config:
-            self._thread = Braccio(self._config)
-            self._thread.start()
+    def start(self):
+        super().start()
+        if self._worker:
             self.move(0, 100, 100)
             
     def wrist(self, wrist: Wrist):
-        if self._thread:
-            return self._thread.wrist(wrist)
+        if self._worker:
+            return self._worker.wrist(wrist)
 
         return None
     
     def gripper(self, gripper: Gripper):
-        if self._thread:
-            return self._thread.gripper(gripper)
+        if self._worker:
+            return self._worker.gripper(gripper)
         
         return None
     
     def move(self, x: float, y: float, z: float, timeout: float = 10):
-        if self._thread:
-            return self._thread.move(x, y, z, self._thread.wrist_position, self._thread.gripper_position, timeout)
+        if self._worker:
+            return self._worker.move(x, y, z, self._worker.wrist_position, self._worker.gripper_position, timeout)
         
         return None
         
     def home(self):
-        if self._thread:
-            return self._thread.home()
+        if self._worker:
+            return self._worker.home()
         
         return None
 
     def on(self):
-        if self._thread:
-            return self._thread.on()
+        if self._worker:
+            return self._worker.on()
         
         return None
 
     def off(self):
-        if self._thread:
-            return self._thread.off()
+        if self._worker:
+            return self._worker.off()
         
         return None
-
-    def stop(self):
-        if self._thread:
-            self._thread.stop()
-            self._thread = None

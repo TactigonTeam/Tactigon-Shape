@@ -1822,7 +1822,7 @@ function defineShapesGenerators() {
 function defineTSkinGenerators() {
     python.pythonGenerator.forBlock['tskin_gesture_list'] = function (block) {
         var gesture = block.getFieldValue('gesture');
-        var code = `ShapeModule.check_gesture(gesture, "${gesture}")`;
+        var code = `ShapeModule.check_gesture("${gesture}")`;
         return [code, Blockly.Python.ORDER_ATOMIC];
     };
 
@@ -1841,7 +1841,7 @@ function defineTSkinGenerators() {
     python.pythonGenerator.forBlock['tskin_touch_list'] = function (block, generator) {
         var touchType = block.getFieldValue('touch');
 
-        var code = `ShapeModule.check_touch(touch, "${touchType}")`
+        var code = `ShapeModule.check_touch("${touchType}")`
 
         return [code, Blockly.Python.ORDER_ATOMIC];
     };

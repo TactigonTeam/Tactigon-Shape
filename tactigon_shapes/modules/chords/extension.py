@@ -9,7 +9,7 @@ from typing import Generator, Any
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-from tactigon_shapes.interfaces.interface import ConfigurableInterface
+from tactigon_shapes.interfaces.configurable_interface import ConfigurableInterface
 from tactigon_shapes.modules.chords.models import (
     ChordLLMApiResponseStatusEnum, 
     ChordLLMChatStatus, 
@@ -456,7 +456,7 @@ class ChordMLInterface(ConfigurableInterface[ChordsMLConfig]):
         
     def retrain(self, model_id: str, description: str, data: pd.DataFrame, features: list[str], targets: list[str]):
         return self._train(
-            url=f"/models{model_id}/retrain",
+            url=f"/models/{model_id}/retrain",
             description=description,
             data=data,
             features=features,
@@ -520,7 +520,7 @@ class ChordMLInterface(ConfigurableInterface[ChordsMLConfig]):
                 df = pd.read_json(file_path)
             
         except Exception as e:
-            self._logger.error("Cannot read file %s into dataframe. %s", file_path, e.with_traceback)
+            self._logger.error("Cannot read file %s into dataframe. %s", file_path, e)
             
         return df
     
