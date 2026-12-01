@@ -131,6 +131,9 @@ class ShapeConfigWrapper(InterfaceConfig):
         return dict(
             shapes=[shape.toJSON() for shape in self.shapes]
         )
+
+    def valid(self) -> bool:
+        return True
     
 @dataclass
 class DebugMessage:

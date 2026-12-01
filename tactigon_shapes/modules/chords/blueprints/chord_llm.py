@@ -40,7 +40,7 @@ def index(edit: bool = False):
         return redirect(url_for("main.index"))
 
     config = app.config or ChordLLMConfig.Default()
-    edit = not config.is_valid
+    edit = not config.valid()
         
     return render_template("chord_llm/index.jinja", configured=app.configured, config=config, edit=edit, prompts=app.prompts)
 
@@ -98,7 +98,7 @@ def remove():
         flash("Chords interface not running", category="danger")
         return redirect(url_for("main.index"))
        
-    app.reset_config()
+    app.reset()
 
     flash("Chords configuration removed", category="success")
     return redirect(url_for("chord_llm.edit"))

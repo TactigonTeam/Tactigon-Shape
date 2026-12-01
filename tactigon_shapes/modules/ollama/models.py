@@ -63,6 +63,9 @@ class OllamaConfig(InterfaceConfig):
             model=self.model
         )
 
+    def valid(self) -> bool:
+        return bool(self.url and self.model)
+
 @dataclass
 class LLMModelPullRequest:
     model: str

@@ -63,6 +63,9 @@ class BraccioConfig(InterfaceConfig):
             "address": self.address
         }
 
+    def valid(self) -> bool:
+        return bool(self.name and self.address)
+
 @dataclass
 class BraccioPosition:
     base: float

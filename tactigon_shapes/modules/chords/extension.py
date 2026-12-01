@@ -45,7 +45,7 @@ class ChordLLMInterface(ConfigurableInterface[ChordLLMConfig]):
 
     @property
     def configured(self) -> bool:
-        return self._config is not None and self._config.is_valid
+        return self._config is not None and self._config.valid()
 
     @property
     def config_file(self) -> str:
@@ -69,7 +69,7 @@ class ChordLLMInterface(ConfigurableInterface[ChordLLMConfig]):
         if not self._config:
             return self.save_config(ChordLLMConfig())
 
-        if self._config.is_valid:
+        if self._config.valid():
             self.login(self.base_url, self._config.username, self._config.password)
             self.prompts = self.get_prompts()
             self.knowledge_bases = self.get_knowledge_bases()

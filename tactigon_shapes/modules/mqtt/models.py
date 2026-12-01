@@ -94,3 +94,6 @@ class MQTTConfig(InterfaceConfig):
             subscriptions=[s.toJSON() for s in self.subscriptions]
         )
 
+    def valid(self) -> bool:
+        return bool(self.broker_url and self.broker_port)
+

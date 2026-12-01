@@ -487,7 +487,7 @@
             <block type="chords_ml_get_models_info"></block>
             <block type="chords_ml_log"></block>
         </category>
-        {% if chord_llm_config and chord_llm_config.is_valid %}
+        {% if chord_llm_config and chord_llm_config.valid() %}
             <category name="Chords LLM" colour="#8f6329">
                 <block type="chords_llm_stream">
                     <value name="user_input">
@@ -558,7 +558,7 @@
                 <block type="command_list"></block>
             </category>
         {% endif %}
-        {% if zion_config and zion_config.is_valid() %}
+        {% if zion_config and zion_config.valid() %}
             <sep></sep>
             <category name="Zion API" colour="#6665DD">
                 <block type="device_list">

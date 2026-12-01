@@ -194,8 +194,8 @@ class TSkinInterface(WorkerInterface[TSkinConfigWrapper, TSkinWorker]):
     def get_selected_scorer(self) -> str | None:
         return self._config.selected_scorer if self._config else None
 
-    def get_scores(self) -> list[str]:
-        return [s.name for s in self._config.scorers] if self._config else []
+    def get_scores(self) -> list[Scorer]:
+        return [s for s in self._config.scorers] if self._config else []
     
     def get_socket_data(self) -> dict:
         tskin_selector = None

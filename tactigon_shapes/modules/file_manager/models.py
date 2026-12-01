@@ -164,6 +164,9 @@ class FileManagerConfig(InterfaceConfig):
             "base_path": self.base_path,
             "directories": [dir_item.toJSON() for dir_item in self.directories],
         }
+
+    def valid(self) -> bool:
+        return True
     
 class ItemAlreadyExists(Exception):
     def __init__(self, message: str):

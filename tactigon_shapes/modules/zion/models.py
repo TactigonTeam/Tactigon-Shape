@@ -166,5 +166,5 @@ class ZionConfig(InterfaceConfig):
             "url": self.url
         }
     
-    def is_valid(self) -> bool:
+    def valid(self) -> bool:
         return self.username != "" and self.password != "" and self.url != ""

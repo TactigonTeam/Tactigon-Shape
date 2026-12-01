@@ -27,6 +27,10 @@ class InterfaceConfig(ABC):
     def toJSON(self) -> dict:
         pass
 
+    @abstractmethod
+    def valid(self) -> bool:
+        pass
+
     @classmethod
     @abstractmethod
     def FromJSON(cls, data: dict):

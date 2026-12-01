@@ -230,3 +230,6 @@ class Ros2Config(InterfaceConfig):
         return dict(
             ros2_commands=[c.toJSON() for c in self.ros2_commands]
         )
+
+    def valid(self) -> bool:
+        return True

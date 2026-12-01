@@ -134,7 +134,7 @@
                                     <label for="program-description" class="form-label">Description</label>
                                     <textarea class="form-control" id="program-description" rows="3" name="description"></textarea>
                                 </div>
-                                {% if chord_llm_config.is_valid %}
+                                {% if chord_llm_config.valid() %}
                                     <h6>Chords AI</h6>
                                     <div class="row">
                                         <div class="col">
@@ -310,7 +310,7 @@
                                     <label for="programDescription" class="form-label">Description</label>
                                     <textarea class="form-control" id="programDescription" name="description">{{current_config.description}}</textarea>
                                 </div>
-                                {% if chord_llm_config.is_valid %}
+                                {% if chord_llm_config.valid() %}
                                     <h6>Chords AI</h6>
                                     <div class="row">
                                         <div class="col">

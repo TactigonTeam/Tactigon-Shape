@@ -126,9 +126,8 @@ class ChordLLMConfig(BaseModel, InterfaceConfig):
             "username": self.username,
             "password": self.password,
         }
-    
-    @property
-    def is_valid(self) -> bool:
+
+    def valid(self) -> bool:
         return self.username != "" and self.password != "" and self.url != ""
 
 
@@ -170,7 +169,7 @@ class ChordsMLModelInfo(BaseModel):
        )
 
 class ChordsMLConfig(BaseModel, InterfaceConfig):
-    url: str = "http://localhost:8000"
+    url: str = ""
 
     @classmethod
     def FromJSON(cls, data: dict):
@@ -181,6 +180,5 @@ class ChordsMLConfig(BaseModel, InterfaceConfig):
     def toJSON(self) -> dict:
         return {"url": self.url}
 
-    @property
-    def is_valid(self) -> bool:
+    def valid(self) -> bool:
         return self.url != ""

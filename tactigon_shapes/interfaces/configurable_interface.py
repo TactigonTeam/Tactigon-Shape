@@ -30,7 +30,7 @@ from threading import Thread, Event as ThreadEvent
 from multiprocessing import Process, Event as MPEvent
 
 
-from tactigon_shapes.interfaces.interface_config import InterfaceConfig, C
+from tactigon_shapes.interfaces.interface_config import C
 from tactigon_shapes.interfaces.interface import Interface
 
 
@@ -55,7 +55,7 @@ class ConfigurableInterface(Interface[C]):
 
     @property
     def configured(self) -> bool:
-        return False if self._config is None else True
+        return self._config.valid() if self._config is not None else False
 
     @property
     def config(self) -> C | None:
@@ -82,7 +82,7 @@ class ConfigurableInterface(Interface[C]):
             makedirs(self._config_path)
 
         with open(self.config_file, "w") as f:
-            json.dump(config.toJSON(), f)
+            json.dump(config.toJSON(), f, indent=4)
 
         self._logger.info("%s configuration saved.", self.name)
         self.configure()

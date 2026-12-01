@@ -34,7 +34,7 @@ class ZionInterface(ConfigurableInterface[ZionConfig]):
 
     @property
     def can_run(self) -> bool:
-        return bool(self._config and self._config.is_valid())
+        return bool(self._config and self._config.valid())
 
     @property
     def token(self) -> str:
@@ -46,7 +46,7 @@ class ZionInterface(ConfigurableInterface[ZionConfig]):
             self._config.token = token
 
     def get_config_or_default(self) -> ZionConfig:
-        if self._config and self._config.is_valid():
+        if self._config and self._config.valid():
             return self._config
         return ZionConfig.Default()
 
@@ -81,7 +81,7 @@ class ZionInterface(ConfigurableInterface[ZionConfig]):
         Returns:
             requests.Response | None:request response
         """
-        if not self._config or not self._config.is_valid():
+        if not self._config or not self._config.valid():
             return None
 
         headers = {
@@ -120,7 +120,7 @@ class ZionInterface(ConfigurableInterface[ZionConfig]):
         Returns:
             dict | None: JSON of the response
         """
-        if not self._config or not self._config.is_valid():
+        if not self._config or not self._config.valid():
             return None
 
         headers = {
@@ -156,7 +156,7 @@ class ZionInterface(ConfigurableInterface[ZionConfig]):
             dict | None: response status code
         """
 
-        if not self._config or not self._config.is_valid():
+        if not self._config or not self._config.valid():
             return None
 
         headers = {
@@ -226,7 +226,7 @@ class ZionInterface(ConfigurableInterface[ZionConfig]):
 
         device_list = []
 
-        if not self._config or not self._config.is_valid():
+        if not self._config or not self._config.valid():
             return device_list
         
         hasNext = True
@@ -262,7 +262,7 @@ class ZionInterface(ConfigurableInterface[ZionConfig]):
         Returns:
             dict | None: dictionary
         """
-        if not self._config or not self._config.is_valid():
+        if not self._config or not self._config.valid():
             return None
         
         url = f"{self._config.url}api/plugins/telemetry/DEVICE/{device_id}/values/timeseries?useStrictDataTypes=true"
@@ -296,7 +296,7 @@ class ZionInterface(ConfigurableInterface[ZionConfig]):
         Returns:
             dict | None: dict of device attributes
         """
-        if not self._config or not self._config.is_valid():
+        if not self._config or not self._config.valid():
             return None
         
         url = f"{self._config.url}api/plugins/telemetry/DEVICE/{device_id}/values/attributes/{scope.value}"
@@ -334,7 +334,7 @@ class ZionInterface(ConfigurableInterface[ZionConfig]):
 
         alarms: list[DeviceAlarm] = []
         
-        if not self._config or not self._config.is_valid():
+        if not self._config or not self._config.valid():
             return alarms
 
         hasNext = True
@@ -366,7 +366,7 @@ class ZionInterface(ConfigurableInterface[ZionConfig]):
         Returns:
             bool: response code is 200
         """
-        if not self._config or not self._config.is_valid():
+        if not self._config or not self._config.valid():
             return False
         
         url = f"{self._config.url}api/plugins/telemetry/DEVICE/{device_id}/timeseries/ANY?scope=ANY"
@@ -382,7 +382,7 @@ class ZionInterface(ConfigurableInterface[ZionConfig]):
         return True
     
     def send_device_attr(self, device_id: str, payload: dict, scope: Scope = Scope.SERVER) -> bool:
-        if not self._config or not self._config.is_valid():
+        if not self._config or not self._config.valid():
             return False
         
         url = f"{self._config.url}api/plugins/telemetry/{device_id}/{scope.value}"
@@ -409,7 +409,7 @@ class ZionInterface(ConfigurableInterface[ZionConfig]):
         Returns:
             bool: connection was successful
         """
-        if not self._config or not self._config.is_valid():
+        if not self._config or not self._config.valid():
             return False
         
         url = f"{self._config.url}api/alarm"
@@ -446,7 +446,7 @@ class ZionInterface(ConfigurableInterface[ZionConfig]):
         Returns:
             bool: operation result
         """      
-        if not self._config or not self._config.is_valid():
+        if not self._config or not self._config.valid():
             return False
         
         if not self.token:

@@ -207,3 +207,6 @@ class TSkinConfigWrapper(InterfaceConfig):
             "selected_scorer": self.selected_scorer,
             "speech": self.speech.toJSON() if self.speech else None
         }
+
+    def valid(self) -> bool:
+        return bool(self.config and self.socket and self.models and self.scorers and self.selected_scorer and self.speech)
