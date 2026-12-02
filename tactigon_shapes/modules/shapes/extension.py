@@ -63,7 +63,6 @@ ShapeFunction = Callable[..., Any]
 
 
 class ShapeThread(ThreadWorker):
-    _context: ShapeContext
     _app: ShapeConfig
 
     MODULE_NAME: str = "ShapeThreadModule"
@@ -77,12 +76,12 @@ class ShapeThread(ThreadWorker):
             code_path: str,
         ):
         self._app = app
-        ShapeContext.load(app, self.on_message, self.on_ros2_message)
-
-        ThreadWorker.__init__(self)
-
         ShapeModule.reset()
         self.load_module(code_path)
+
+        ShapeContext.load(self._app, self.on_message, self.on_ros2_message)
+
+        ThreadWorker.__init__(self)
     
     def on_ros2_message(self, message: RosMessage):      
         subscription = self._app.get_ros2_subscription(message.topic)
