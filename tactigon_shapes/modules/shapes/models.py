@@ -27,8 +27,8 @@ from typing import Any
 
 from tactigon_shapes.interfaces.interface import InterfaceConfig
 from tactigon_shapes.modules.ollama.models import OllamaConfig
-from tactigon_shapes.modules.mqtt.models import MQTTConfig
-from tactigon_shapes.modules.ros2.models import Ros2ShapeConfig
+from tactigon_shapes.modules.mqtt.models import MQTTConfig, MQTTSubscription
+from tactigon_shapes.modules.ros2.models import Ros2ShapeConfig, Ros2Subscription
 
 
 class Severity(Enum):
@@ -113,6 +113,12 @@ class ShapeConfig:
             ros2_config=self.ros2_config.toJSON() if self.ros2_config else None,
             mqtt_config=self.mqtt_config.toJSON() if self.mqtt_config else None
         )
+
+    def get_mqtt_subscription(self, topic: str) -> MQTTSubscription | None:
+        return next((s for s in (self.mqtt_config.subscriptions if self.mqtt_config else []) if s.topic == topic), None)
+
+    def get_ros2_subscription(self, topic: str) -> Ros2Subscription | None:
+        return next((s for s in (self.ros2_config.subscriptions if self.ros2_config else []) if s.topic == topic), None)
 
 
 @dataclass

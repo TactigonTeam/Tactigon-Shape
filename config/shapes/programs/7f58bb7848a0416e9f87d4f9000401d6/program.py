@@ -45,8 +45,11 @@ def tactigon_shape_function():
     if ggg != '':
         ShapeModule.debug(ggg)
         ggg = ''
-        ShapeModule.braccio_gripper(Gripper['OPEN'])
-        ShapeModule.braccio_gripper(Gripper['CLOSE'])
+    ShapeModule.braccio_gripper(Gripper['OPEN'])
+    ShapeModule.iron_boy_command(IronBoyCommand.WAVE, 1)
+    ShapeModule.braccio_gripper(Gripper['CLOSE'])
+    ShapeModule.iron_boy_command(IronBoyCommand.WAVE, 1)
+    time.sleep(5)
 
     return True
 

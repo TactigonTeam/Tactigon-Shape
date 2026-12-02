@@ -64,6 +64,7 @@ ShapeFunction = Callable[..., Any]
 
 class ShapeThread(ThreadWorker):
     _context: ShapeContext
+    _app: ShapeConfig
 
     MODULE_NAME: str = "ShapeThreadModule"
     # TOUCH_DEBOUCE_TIME: float = 0.05
@@ -75,33 +76,17 @@ class ShapeThread(ThreadWorker):
             app: ShapeConfig,
             code_path: str,
         ):
-
-        ShapeContext.load(app)
-
-        mqtt = ShapeContext.get_extension(MQTTClient)
-        if app.mqtt_config and mqtt:
-            mqtt.set_callback(self.on_message)
-
-        ros2 = ShapeContext.get_extension(Ros2Interface)
-        if ros2 and app.ros2_config:
-            self._ros2_subscription = app.ros2_config.subscriptions
-            ros2.start(app.ros2_config, self.on_ros2_message)
-
-        chords_llm = ShapeContext.get_extension(ChordLLMInterface)
-        if chords_llm:
-            chords_llm.init(app.prompt, app.knowledge_base)
+        self._app = app
+        ShapeContext.load(app, self.on_message, self.on_ros2_message)
 
         ThreadWorker.__init__(self)
 
         ShapeModule.reset()
         self.load_module(code_path)
     
-    def on_ros2_message(self, message: RosMessage):
-        if not ShapeContext.get_extension(Ros2Interface) or not self.module:
-            return
+    def on_ros2_message(self, message: RosMessage):      
+        subscription = self._app.get_ros2_subscription(message.topic)
         
-        subscription = next((s for s in self._ros2_subscription if s.topic == message.topic), None)
-
         if not subscription:
             return
         
@@ -110,12 +95,7 @@ class ShapeThread(ThreadWorker):
         setattr(self.module, subscription.payload_reference, None)
     
     def on_message(self, client: mqtt_client.Client, userdata: dict, message: mqtt_client.MQTTMessage):
-        mqtt = ShapeContext.get_extension(MQTTClient)
-        if not mqtt or not self.module:
-            return
-        
-        config = mqtt.config
-        subscription = next((s for s in config.subscriptions if s.topic == message.topic), None) if config else None
+        subscription = self._app.get_mqtt_subscription(message.topic)
 
         if not subscription:
             return
@@ -125,7 +105,6 @@ class ShapeThread(ThreadWorker):
         setattr(self.module, subscription.payload_reference, None)
 
     def run(self):
-        self._logger.info("Setup")
         self.setup()
 
         while not self._stop_event.is_set():
@@ -196,14 +175,14 @@ class ShapesExtension(WorkerInterface[ShapeConfigWrapper, ShapeThread]):
         self.function_list = [("Left arrow", "<left>"), ("Right arrow", "<right>"), ("Up arrow", "<up>"), ("Down arrow", "<down>"), ("Del", "<delete>"), ("Esc", "<esc>"), ("Enter", "<enter>")] + [(F"f{k+1}", F"<f{k+1}>") for k in range(12)]
 
     def load_context(self, app: Flask):
-        ShapeContext.set_extension(TSkinInterface.__name__, get_interface(TSkinInterface, app))
-        ShapeContext.set_extension(BraccioInterface.__name__, get_interface(BraccioInterface, app))
-        ShapeContext.set_extension(ZionInterface.__name__, get_interface(ZionInterface, app))
-        ShapeContext.set_extension(Ros2Interface.__name__, get_interface(Ros2Interface, app))
-        ShapeContext.set_extension(IronBoyInterface.__name__, get_interface(IronBoyInterface, app))
-        ShapeContext.set_extension(FileManager.__name__, get_interface(FileManager, app))
-        ShapeContext.set_extension(ChordLLMInterface.__name__, get_interface(ChordLLMInterface, app))
-        ShapeContext.set_extension(ChordMLInterface.__name__, get_interface(ChordMLInterface, app))
+        ShapeContext.set_extension_safe(TSkinInterface.__name__, get_interface(TSkinInterface, app))
+        ShapeContext.set_extension_safe(BraccioInterface.__name__, get_interface(BraccioInterface, app))
+        ShapeContext.set_extension_safe(ZionInterface.__name__, get_interface(ZionInterface, app))
+        ShapeContext.set_extension_safe(Ros2Interface.__name__, get_interface(Ros2Interface, app))
+        ShapeContext.set_extension_safe(IronBoyInterface.__name__, get_interface(IronBoyInterface, app))
+        ShapeContext.set_extension_safe(FileManager.__name__, get_interface(FileManager, app))
+        ShapeContext.set_extension_safe(ChordLLMInterface.__name__, get_interface(ChordLLMInterface, app))
+        ShapeContext.set_extension_safe(ChordMLInterface.__name__, get_interface(ChordMLInterface, app))
 
     def get_log(self) -> DebugMessage | None:
         if self.in_flight_log:
@@ -428,12 +407,12 @@ class ShapesExtension(WorkerInterface[ShapeConfigWrapper, ShapeThread]):
         )
 
     def create_worker(self, config: ShapeConfigWrapper) -> ShapeThread:
-        shape = self.find_shape_by_id(self.current_id) if self.current_id else None
+        shape = next((s for s in config.shapes if s.id == self.current_id), None)
 
         if not shape:
-            raise ValueError("Config not found")
+            raise ValueError(f"Configuration not found for {self.current_id}")
 
-        self._logger.info("Starting Shape %s, Autostart: %s", shape.name, shape.autostart)
+        self._logger.info(f"Starting Shape {shape.name}")
         return ShapeThread(
             app=shape,
             code_path=self.get_shape_code_path(shape.id),
@@ -485,22 +464,16 @@ class ShapesExtension(WorkerInterface[ShapeConfigWrapper, ShapeThread]):
         return True
 
     def autostart(self) -> bool:
-        return False
-        # config = next((c for c in self.config if c.autostart), None)
+        config = next((c for c in self.shapes if c.autostart), None)
 
-        # if not config:
-        #     return False
+        if not config:
+            return False
+
+        status, error = self.start_shape(config.id)
+
+        if not status:
+            self._logger.error("Autostart of '%s' failed: %s", config.name, error)
+        else:
+            self._logger.info("Shape '%s' autostarted", config.name)
         
-        # if self.ironboy_interface:
-        #     self.ironboy_interface.start()
-        # if self.braccio_interface:
-        #     self.braccio_interface.start()
-
-        # status, error = self.start(config.id)
-
-        # if not status:
-        #     self._logger.error("Autostart of '%s' failed: %s", config.name, error)
-        #     return False
-
-        # self._logger.info("Shape '%s' autostarted", config.name)
-        # return True
+        return status

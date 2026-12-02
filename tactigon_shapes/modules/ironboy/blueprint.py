@@ -95,7 +95,7 @@ def remove():
         flash("Iron Boy interface not running", category="danger")
         return redirect(url_for("main.index"))
 
-    app.reset_config()
+    app.reset()
 
     flash("Iron Boy configuration removed!", category="success")
     return redirect(url_for("ironboy.index"))

@@ -133,8 +133,14 @@ class ShapeContext:
         return mqtt
 
     @staticmethod
-    def set_extension(name: str, ext: Interface | None):
+    def set_extension_safe(name: str, ext: Interface | None):
+        if name not in ShapeContext()._extensions:
+            ShapeContext()._extensions[name] = ext
+
+    @staticmethod
+    def set_extension(name: str, ext: T) -> T:
         ShapeContext()._extensions[name] = ext
+        return ext
 
     @staticmethod
     def get_extension(interface: type[T]) -> T | None:
@@ -162,13 +168,29 @@ class ShapeContext:
             callback()
 
     @staticmethod
-    def load(app: ShapeConfig):
+    def load(app: ShapeConfig, on_message: Callable, on_ros2_message: Callable):
         if app.mqtt_config:
-            ShapeContext.set_extension(MQTTClient.__name__, MQTTClient(app.mqtt_config))
-
+            mqtt = ShapeContext.set_extension(MQTTClient.__name__, MQTTClient(app.mqtt_config))
+            mqtt.set_callback(on_message)
 
         if app.ollama_config:
             ShapeContext.set_extension(OllamaInterface.__name__, OllamaInterface(app.ollama_config))
+
+        ros2 = ShapeContext.get_extension(Ros2Interface)
+        if app.ros2_config and ros2 and ros2.configured:
+            ros2.start(app.ros2_config, on_ros2_message)
+
+        chords_llm = ShapeContext.get_extension(ChordLLMInterface)
+        if chords_llm and chords_llm.configured:
+            chords_llm.init(app.prompt, app.knowledge_base)
+
+        braccio = ShapeContext.get_extension(BraccioInterface)
+        if braccio and braccio.configured:
+            braccio.start()
+
+        ironboy = ShapeContext.get_extension(IronBoyInterface)
+        if ironboy and ironboy.configured:
+            ironboy.start()
 
     @staticmethod
     def clear():
@@ -185,8 +207,16 @@ class ShapeContext:
         ShapeContext._mqtt_callbacks.clear()
 
         chord_llm = ShapeContext.get_extension(ChordLLMInterface)
-        if chord_llm:
+        if chord_llm :
             chord_llm.deinit()
+
+        braccio = ShapeContext.get_extension(BraccioInterface)
+        if braccio and braccio.configured:
+            braccio.stop()
+
+        ironboy = ShapeContext.get_extension(IronBoyInterface)
+        if ironboy and ironboy.configured:
+            ironboy.stop()
 
         while True:
             try:

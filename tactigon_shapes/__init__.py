@@ -21,6 +21,7 @@
 from platform import system
 
 from tactigon_shapes.modules.ollama.extension import OllamaInterface
+from tactigon_shapes.modules.shapes.context import ShapeContext
 
 platform_name = system()
 __version__ = f"5.5.0.3"
@@ -216,14 +217,12 @@ class TactigonShapes:
     def stop(self):
         try:
             with self._app.app_context():
-                stop_extensions()
-                tskin_interface = get_interface(TSkinInterface)
-                if tskin_interface and tskin_interface.running:
+                ShapeContext.clear()
+                tskin_interface = ShapeContext.tskin_safe()
+                if tskin_interface:
                     tskin_interface.stop()
 
-                app = get_socket_app()
-                if app and app.running:
-                    app.stop()
+                get_socket_app().stop()
 
         except Exception as e:
             logging.error(e)

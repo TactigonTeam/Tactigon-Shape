@@ -119,20 +119,89 @@
                               }
                             }
                           }
-                        },
-                        "next": {
-                          "block": {
-                            "type": "braccio_gripper",
-                            "id": "8P3jEfy7([_Y)a%1]s1h",
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "next": {
+                "block": {
+                  "type": "braccio_gripper",
+                  "id": "8P3jEfy7([_Y)a%1]s1h",
+                  "fields": {
+                    "gripper": "OPEN"
+                  },
+                  "next": {
+                    "block": {
+                      "type": "ironboy_command",
+                      "id": "=(yNFn==6Dy$pSlr9CX6",
+                      "inputs": {
+                        "command": {
+                          "shadow": {
+                            "type": "command_list",
+                            "id": "u:9H_r6{r@0`8ih=A/!+",
                             "fields": {
-                              "gripper": "OPEN"
-                            },
-                            "next": {
-                              "block": {
-                                "type": "braccio_gripper",
-                                "id": "4~1Vx[}i^}]WytDatsxx",
-                                "fields": {
-                                  "gripper": "CLOSE"
+                              "command": "WAVE"
+                            }
+                          }
+                        },
+                        "reps": {
+                          "shadow": {
+                            "type": "math_number",
+                            "id": "dyl5x9f=5Lye?cZigndN",
+                            "fields": {
+                              "NUM": 1
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "braccio_gripper",
+                          "id": "4~1Vx[}i^}]WytDatsxx",
+                          "fields": {
+                            "gripper": "CLOSE"
+                          },
+                          "next": {
+                            "block": {
+                              "type": "ironboy_command",
+                              "id": "I764jH?FY:A;gF/2N%q!",
+                              "inputs": {
+                                "command": {
+                                  "shadow": {
+                                    "type": "command_list",
+                                    "id": "3g)CfoC_nok9NaG%4YO$",
+                                    "fields": {
+                                      "command": "WAVE"
+                                    }
+                                  }
+                                },
+                                "reps": {
+                                  "shadow": {
+                                    "type": "math_number",
+                                    "id": "_W/i{qMDc-4r{]9O|E73",
+                                    "fields": {
+                                      "NUM": 1
+                                    }
+                                  }
+                                }
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "shapes_sleep",
+                                  "id": "vn/E`rI?_aDnoTKL|tGu",
+                                  "inputs": {
+                                    "NUM": {
+                                      "shadow": {
+                                        "type": "math_number",
+                                        "id": "aofp`Cz)u~V#}@pcWroF",
+                                        "fields": {
+                                          "NUM": 5
+                                        }
+                                      }
+                                    }
+                                  }
                                 }
                               }
                             }
@@ -151,7 +220,7 @@
         "type": "tactigon_shape_close",
         "id": "spKI.6+Yj,b5wj9h}Y78",
         "x": 30,
-        "y": 370,
+        "y": 510,
         "deletable": false
       },
       {
