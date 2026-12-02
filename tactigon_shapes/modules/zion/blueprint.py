@@ -94,7 +94,7 @@ def remove():
         flash("Zion interface not running", category="danger")
         return redirect(url_for("main.index"))
        
-    app.reset_config()
+    app.reset()
 
     flash("Zion configuration removed", category="success")
     return redirect(url_for("zion.edit"))

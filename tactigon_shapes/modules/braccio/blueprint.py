@@ -85,7 +85,7 @@ def remove():
         flash("Braccio interface not running", category="danger")
         return redirect(url_for("main.index"))
 
-    app.reset_config()
+    app.reset()
 
     flash("Braccio configuration removed!", category="success")
     return redirect(url_for("braccio.index"))

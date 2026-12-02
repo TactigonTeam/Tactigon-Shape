@@ -83,7 +83,7 @@ class Ros2Process(ProcessWorker):
     _thread: None | Thread = None
     _thread_stop_event: ThreadEvent
 
-    DISCOVERY_TTL: float = 0.02
+    DISCOVERY_TTL: float = 0.5
 
     def __init__(self, config: Ros2ShapeConfig, fn: Callable[[RosMessage], None] | None = None):
         ProcessWorker.__init__(self)
@@ -170,7 +170,8 @@ class Ros2Process(ProcessWorker):
             last_discovery_refresh = time.monotonic()
 
             while rclpy.ok() and not self._stop_event.is_set():
-                rclpy.spin_once(node, timeout_sec=0)
+                # Blocks up to TICK waiting for work (returns early on incoming messages); timeout_sec=0 busy-loops at 100% CPU
+                rclpy.spin_once(node, timeout_sec=node.TICK)
                 if self._in.poll():
                     node_action: NodeAction = self._in.recv()
                     action = node_action.action
