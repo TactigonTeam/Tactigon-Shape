@@ -53,6 +53,7 @@ from tactigon_shapes.modules.file_manager.extension import FileManager
 from tactigon_shapes.modules.chords.extension import ChordLLMInterface, ChordMLInterface
 
 from tactigon_shapes.utils.extensions import stop_extensions
+from tactigon_shapes.utils.bluetooth import wait_for_bluetooth
 
 class TactigonShapes:
     url: str
@@ -161,6 +162,8 @@ class TactigonShapes:
     def create_app(self, debug: bool = False):
         flask_app = Flask(__name__, template_folder="templates", static_folder="static")
         flask_app.config.from_object(app_config)
+
+        wait_for_bluetooth()
 
         with flask_app.app_context():
             self.load_blueprints(flask_app)

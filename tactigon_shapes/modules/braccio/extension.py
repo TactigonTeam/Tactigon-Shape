@@ -91,7 +91,7 @@ class Braccio(ThreadWorker):
                 await self.client.connect()
                 await self.client.start_notify(Braccio.STATUS, self.update)
             except Exception as e:
-                pass
+                self._logger.error("Braccio %s connection error: %s", self.config.address, e)
 
             while self.client.is_connected:
                 if self._stop_event.is_set():

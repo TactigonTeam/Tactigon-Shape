@@ -56,9 +56,11 @@ class TSkinWorker(ABCWorker):
         pass
 
     def start(self):
+        self._logger.info("Starting TSkin %s", self.tskin.address)
         self.tskin.start()
 
     def stop(self, timeout: float | None = None):
+        self._logger.info("Stopping TSkin %s", self.tskin.address)
         self.tskin.join(timeout)
 
 
