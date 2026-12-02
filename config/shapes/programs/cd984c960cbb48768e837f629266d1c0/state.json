@@ -1,0 +1,292 @@
+{
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "tactigon_shape_setup",
+        "id": "Qy[}GX2euEJUQ(}q#%vW",
+        "x": 30,
+        "y": -290,
+        "deletable": false,
+        "inputs": {
+          "setup_code": {
+            "block": {
+              "type": "variables_set",
+              "id": "^}H2%oQJeO3K(AoGO$ef",
+              "fields": {
+                "VAR": {
+                  "id": "T4/I2_#9.f7Jo3Dq8g,`"
+                }
+              },
+              "inputs": {
+                "VALUE": {
+                  "block": {
+                    "type": "math_number",
+                    "id": ")1cp8l@Z_b92jdNk8C@Q",
+                    "fields": {
+                      "NUM": 5
+                    }
+                  }
+                }
+              },
+              "next": {
+                "block": {
+                  "type": "variables_set",
+                  "id": "2YzE[K-WnI}$f(saU`;Y",
+                  "fields": {
+                    "VAR": {
+                      "id": "V45RV:c`+%=,T#SNW84e"
+                    }
+                  },
+                  "inputs": {
+                    "VALUE": {
+                      "block": {
+                        "type": "math_number",
+                        "id": "`:AuL,dtmtT*Th)qg^*~",
+                        "fields": {
+                          "NUM": 10
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "tactigon_shape_debug",
+                      "id": "w8aUy$jd$;$xz8ESnAxI",
+                      "inputs": {
+                        "TEXT": {
+                          "shadow": {
+                            "type": "text",
+                            "id": "Or4h)9sc**VkN16+7:Ps",
+                            "fields": {
+                              "TEXT": "Message"
+                            }
+                          },
+                          "block": {
+                            "type": "text_join",
+                            "id": "W1$!YPhyZ[|9doBrJ|k@",
+                            "extraState": {
+                              "itemCount": 4
+                            },
+                            "inputs": {
+                              "ADD0": {
+                                "block": {
+                                  "type": "text",
+                                  "id": "[!BBj!Dq}|wIETk78J`.",
+                                  "fields": {
+                                    "TEXT": "Il Valore iniziale di X \u00e8: "
+                                  }
+                                }
+                              },
+                              "ADD1": {
+                                "block": {
+                                  "type": "variables_get",
+                                  "id": "hHNWyS^z0rK/t0Pq$;)`",
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "T4/I2_#9.f7Jo3Dq8g,`"
+                                    }
+                                  }
+                                }
+                              },
+                              "ADD2": {
+                                "block": {
+                                  "type": "text",
+                                  "id": "L5kOMmuJ6#Kj9Y@+^1q0",
+                                  "fields": {
+                                    "TEXT": "<br>Il Valore iniziale di Y \u00e8: "
+                                  }
+                                }
+                              },
+                              "ADD3": {
+                                "block": {
+                                  "type": "variables_get",
+                                  "id": "0ycL,1HTt~6B}B:S_L]!",
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "V45RV:c`+%=,T#SNW84e"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "variables_set",
+                          "id": "z65eBF}!V4^WaZmk(pzG",
+                          "fields": {
+                            "VAR": {
+                              "id": "YUczN0?n)Gvt#~Z-m7K?"
+                            }
+                          },
+                          "inputs": {
+                            "VALUE": {
+                              "block": {
+                                "type": "variables_get",
+                                "id": "_~~ow13F11o$o*g5f0f%",
+                                "fields": {
+                                  "VAR": {
+                                    "id": "T4/I2_#9.f7Jo3Dq8g,`"
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "variables_set",
+                              "id": "^}QXs9rO6am}H~#l1@nA",
+                              "fields": {
+                                "VAR": {
+                                  "id": "T4/I2_#9.f7Jo3Dq8g,`"
+                                }
+                              },
+                              "inputs": {
+                                "VALUE": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "fH)0;U8BLWy3.*mFjB-p",
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "V45RV:c`+%=,T#SNW84e"
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "variables_set",
+                                  "id": "Do^jbN3#43{oVC)WW*YP",
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "V45RV:c`+%=,T#SNW84e"
+                                    }
+                                  },
+                                  "inputs": {
+                                    "VALUE": {
+                                      "block": {
+                                        "type": "variables_get",
+                                        "id": "bl7=`m`L]m$ofz_#?|i?",
+                                        "fields": {
+                                          "VAR": {
+                                            "id": "YUczN0?n)Gvt#~Z-m7K?"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "next": {
+                                    "block": {
+                                      "type": "tactigon_shape_debug",
+                                      "id": "0U5O(pY!uPKczy2_Y(JE",
+                                      "inputs": {
+                                        "TEXT": {
+                                          "shadow": {
+                                            "type": "text",
+                                            "id": "Or4h)9sc**VkN16+7:Ps",
+                                            "fields": {
+                                              "TEXT": "Message"
+                                            }
+                                          },
+                                          "block": {
+                                            "type": "text_join",
+                                            "id": "Nf/~TNo-Ab1m~5WHZpmX",
+                                            "extraState": {
+                                              "itemCount": 4
+                                            },
+                                            "inputs": {
+                                              "ADD0": {
+                                                "block": {
+                                                  "type": "text",
+                                                  "id": "RG=nEnez`ceEG;/:Vd}=",
+                                                  "fields": {
+                                                    "TEXT": "Il Valore finale di X \u00e8: "
+                                                  }
+                                                }
+                                              },
+                                              "ADD1": {
+                                                "block": {
+                                                  "type": "variables_get",
+                                                  "id": "NJ13AF{*rdg1anTz82De",
+                                                  "fields": {
+                                                    "VAR": {
+                                                      "id": "T4/I2_#9.f7Jo3Dq8g,`"
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "ADD2": {
+                                                "block": {
+                                                  "type": "text",
+                                                  "id": "1m?:9Fsn/Yhmzkv2zIlR",
+                                                  "fields": {
+                                                    "TEXT": "<br>Il Valore finale di Y \u00e8: "
+                                                  }
+                                                }
+                                              },
+                                              "ADD3": {
+                                                "block": {
+                                                  "type": "variables_get",
+                                                  "id": "9qi49NSWv8.)2)[@h^qe",
+                                                  "fields": {
+                                                    "VAR": {
+                                                      "id": "V45RV:c`+%=,T#SNW84e"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "tactigon_shape_function",
+        "id": "*~o{De_yFBHi:m.*Yb^n",
+        "x": 30,
+        "y": 190,
+        "deletable": false
+      },
+      {
+        "type": "tactigon_shape_close",
+        "id": "9@WzAvjD]/_2]kq;5)m$",
+        "x": 30,
+        "y": 300,
+        "deletable": false
+      }
+    ]
+  },
+  "variables": [
+    {
+      "name": "X",
+      "id": "T4/I2_#9.f7Jo3Dq8g,`"
+    },
+    {
+      "name": "Y",
+      "id": "V45RV:c`+%=,T#SNW84e"
+    },
+    {
+      "name": "Temp",
+      "id": "YUczN0?n)Gvt#~Z-m7K?"
+    }
+  ]
+}

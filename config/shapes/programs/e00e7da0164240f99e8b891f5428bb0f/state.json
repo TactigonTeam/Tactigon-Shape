@@ -1,0 +1,102 @@
+{
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "tactigon_shape_setup",
+        "id": "0L+*^|7wp7m,xxc7XR@i",
+        "x": 30,
+        "y": 30,
+        "deletable": false
+      },
+      {
+        "type": "tactigon_shape_function",
+        "id": "_a9Of6eEBP#,;UR5/?pH",
+        "x": 30,
+        "y": 150,
+        "deletable": false,
+        "inputs": {
+          "BODY": {
+            "block": {
+              "type": "tactigon_shape_debug",
+              "id": "C(-pu5gql?z#q!L}H2qC",
+              "inputs": {
+                "TEXT": {
+                  "shadow": {
+                    "type": "text",
+                    "id": "dJgi?[L,Si#%/3nH2`yL",
+                    "fields": {
+                      "TEXT": "Begin"
+                    }
+                  }
+                }
+              },
+              "next": {
+                "block": {
+                  "type": "tactigon_shape_debug",
+                  "id": "_YY2}b17?mu;_+$/EF9H",
+                  "inputs": {
+                    "TEXT": {
+                      "shadow": {
+                        "type": "text",
+                        "id": "7,62,gBv/Izn2Jic{y*=",
+                        "fields": {
+                          "TEXT": "Tactigon"
+                        }
+                      },
+                      "block": {
+                        "type": "ollama_prompt",
+                        "id": "_,](pW36L?%PAR:4G){]",
+                        "inputs": {
+                          "prompt": {
+                            "shadow": {
+                              "type": "text",
+                              "id": "?r*?kn)`LsSV}]lNI-bQ",
+                              "fields": {
+                                "TEXT": "Write a recipe on how to make pizza in 3 lines."
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "tactigon_shape_debug",
+                      "id": "fLW.oEkh`O7^z/?{F?*J",
+                      "inputs": {
+                        "TEXT": {
+                          "shadow": {
+                            "type": "text",
+                            "id": "9^rZCjBK#`Gk(TjN,~#)",
+                            "fields": {
+                              "TEXT": "End"
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "shapes_stop",
+                          "id": "x!n[FCyMGin7A+#1P[@w"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "tactigon_shape_close",
+        "id": "*,fQ7lwB?9y5Fis2#Hyg",
+        "x": 30,
+        "y": 300,
+        "deletable": false
+      }
+    ]
+  }
+}

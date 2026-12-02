@@ -1,0 +1,489 @@
+{
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "tactigon_shape_setup",
+        "id": "R.g^bNv)#Y/k:Xb$h_MV",
+        "x": 30,
+        "y": 30,
+        "deletable": false,
+        "inputs": {
+          "setup_code": {
+            "block": {
+              "type": "variables_set",
+              "id": ";kd`w@Mcj9]*KY?LwJE|",
+              "fields": {
+                "VAR": {
+                  "id": "Wp_7UCR7+V9IM+]s{tsX"
+                }
+              },
+              "inputs": {
+                "VALUE": {
+                  "block": {
+                    "type": "math_number",
+                    "id": "DAB6f{C]/$olPoR2,}r8",
+                    "fields": {
+                      "NUM": 0
+                    }
+                  }
+                }
+              },
+              "next": {
+                "block": {
+                  "type": "variables_set",
+                  "id": "4I`4m#C,T@+oD;DQT5GS",
+                  "fields": {
+                    "VAR": {
+                      "id": "6pjm_bL[0p)-a.P!M/Ld"
+                    }
+                  },
+                  "inputs": {
+                    "VALUE": {
+                      "block": {
+                        "type": "math_number",
+                        "id": "AOCo*hZ|nyPpIm2SPTw^",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "tactigon_shape_function",
+        "id": "jG0?Y5}pxE|J^his(Rk;",
+        "x": 30,
+        "y": 150,
+        "deletable": false,
+        "inputs": {
+          "BODY": {
+            "block": {
+              "type": "controls_if",
+              "id": "LyOnMkn|b12IVzKuFzU{",
+              "inputs": {
+                "IF0": {
+                  "block": {
+                    "type": "logic_compare",
+                    "id": "o(tK0A3J_!]swL}#BPQ?",
+                    "fields": {
+                      "OP": "GTE"
+                    },
+                    "inputs": {
+                      "A": {
+                        "block": {
+                          "type": "variables_get",
+                          "id": "H$jEkT!{{_7H2t$XUGHC",
+                          "fields": {
+                            "VAR": {
+                              "id": "Wp_7UCR7+V9IM+]s{tsX"
+                            }
+                          }
+                        }
+                      },
+                      "B": {
+                        "block": {
+                          "type": "math_number",
+                          "id": "V|q?q`}q^o(1OXw(X(:5",
+                          "fields": {
+                            "NUM": 60
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "DO0": {
+                  "block": {
+                    "type": "variables_set",
+                    "id": "8|R3|w3v?8l8]jigY`7{",
+                    "fields": {
+                      "VAR": {
+                        "id": "Wp_7UCR7+V9IM+]s{tsX"
+                      }
+                    },
+                    "inputs": {
+                      "VALUE": {
+                        "block": {
+                          "type": "math_number",
+                          "id": "*E1K(Sp|[,-IztRtUwW4",
+                          "fields": {
+                            "NUM": 0
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "math_change",
+                        "id": "ta:RV~wC^~Dw+$PFts1G",
+                        "fields": {
+                          "VAR": {
+                            "id": "6pjm_bL[0p)-a.P!M/Ld"
+                          }
+                        },
+                        "inputs": {
+                          "DELTA": {
+                            "shadow": {
+                              "type": "math_number",
+                              "id": "K^jv]$-MnTv=R@1L7`60",
+                              "fields": {
+                                "NUM": 1
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "next": {
+                "block": {
+                  "type": "tactigon_shape_debug",
+                  "id": "`(#Q-P9+kBKFJZpZAcPY",
+                  "inputs": {
+                    "TEXT": {
+                      "shadow": {
+                        "type": "text",
+                        "id": "ID4yj:T^Ds%5jQDE_8YD",
+                        "fields": {
+                          "TEXT": "Tactigon"
+                        }
+                      },
+                      "block": {
+                        "type": "send_device_last_telemetry",
+                        "id": ".HRI)0gG;*9,3GMrQ}:|",
+                        "inputs": {
+                          "device": {
+                            "shadow": {
+                              "type": "device_list",
+                              "id": "_kfSXJf~^`84:D6cBQov",
+                              "fields": {
+                                "device": "fb5d68c0-d9bb-11f0-9583-ad97d825cba8"
+                              }
+                            }
+                          },
+                          "key": {
+                            "shadow": {
+                              "type": "text",
+                              "id": "0`iqj+`B#DNAQw?asC7?",
+                              "fields": {
+                                "TEXT": "humidity"
+                              }
+                            }
+                          },
+                          "payload": {
+                            "shadow": {
+                              "type": "text",
+                              "id": "nu;qxL$V2X+8!BuO{1q3",
+                              "fields": {
+                                "TEXT": "120"
+                              }
+                            },
+                            "block": {
+                              "type": "math_random_int",
+                              "id": "~SV]=i6ZR!_f*6!G[Sad",
+                              "inputs": {
+                                "FROM": {
+                                  "shadow": {
+                                    "type": "math_number",
+                                    "id": "l0l,St2VQw$Tw[)_j71t",
+                                    "fields": {
+                                      "NUM": 80
+                                    }
+                                  }
+                                },
+                                "TO": {
+                                  "shadow": {
+                                    "type": "math_number",
+                                    "id": "j;vu^-k2jV;+~64jozX/",
+                                    "fields": {
+                                      "NUM": 99
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "tactigon_shape_debug",
+                      "id": "u5oA3r70{Y6AK6EwI{Kf",
+                      "inputs": {
+                        "TEXT": {
+                          "shadow": {
+                            "type": "text",
+                            "id": "ID4yj:T^Ds%5jQDE_8YD",
+                            "fields": {
+                              "TEXT": "Tactigon"
+                            }
+                          },
+                          "block": {
+                            "type": "send_device_last_telemetry",
+                            "id": "[yN`Oq4#u_VlWYKQFkR/",
+                            "inputs": {
+                              "device": {
+                                "shadow": {
+                                  "type": "device_list",
+                                  "id": "#b/xuXrHT//aj?JNb9A=",
+                                  "fields": {
+                                    "device": "fb5d68c0-d9bb-11f0-9583-ad97d825cba8"
+                                  }
+                                }
+                              },
+                              "key": {
+                                "shadow": {
+                                  "type": "text",
+                                  "id": "lilnKa$xnX~Z)Y.]lXGr",
+                                  "fields": {
+                                    "TEXT": "temperature"
+                                  }
+                                }
+                              },
+                              "payload": {
+                                "shadow": {
+                                  "type": "text",
+                                  "id": "nu;qxL$V2X+8!BuO{1q3",
+                                  "fields": {
+                                    "TEXT": "120"
+                                  }
+                                },
+                                "block": {
+                                  "type": "math_random_int",
+                                  "id": "]sls`jQMa.yxT7%v(p)Y",
+                                  "inputs": {
+                                    "FROM": {
+                                      "shadow": {
+                                        "type": "math_number",
+                                        "id": "vRcmGtqzHmEEWABXr^xc",
+                                        "fields": {
+                                          "NUM": 15
+                                        }
+                                      }
+                                    },
+                                    "TO": {
+                                      "shadow": {
+                                        "type": "math_number",
+                                        "id": "-{+MP/q?jBE/`L|H]*[E",
+                                        "fields": {
+                                          "NUM": 34
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "tactigon_shape_debug",
+                          "id": "zpS;=1EnHu4A6KNUY@Ut",
+                          "inputs": {
+                            "TEXT": {
+                              "shadow": {
+                                "type": "text",
+                                "id": "ID4yj:T^Ds%5jQDE_8YD",
+                                "fields": {
+                                  "TEXT": "Tactigon"
+                                }
+                              },
+                              "block": {
+                                "type": "send_device_last_telemetry",
+                                "id": "sYpUj@Q}f(NMi.advV2c",
+                                "inputs": {
+                                  "device": {
+                                    "shadow": {
+                                      "type": "device_list",
+                                      "id": "C(P3*Xk+h3Y=qHEds3Va",
+                                      "fields": {
+                                        "device": "fb5d68c0-d9bb-11f0-9583-ad97d825cba8"
+                                      }
+                                    }
+                                  },
+                                  "key": {
+                                    "shadow": {
+                                      "type": "text",
+                                      "id": "-Wz4W.|{$padD82MS;i#",
+                                      "fields": {
+                                        "TEXT": "co2"
+                                      }
+                                    }
+                                  },
+                                  "payload": {
+                                    "shadow": {
+                                      "type": "text",
+                                      "id": "nu;qxL$V2X+8!BuO{1q3",
+                                      "fields": {
+                                        "TEXT": "120"
+                                      }
+                                    },
+                                    "block": {
+                                      "type": "math_random_int",
+                                      "id": "AWZw`6!J$06O~_@Iw+iG",
+                                      "inputs": {
+                                        "FROM": {
+                                          "shadow": {
+                                            "type": "math_number",
+                                            "id": "i1G+tl=fIM~yI@9p8XaR",
+                                            "fields": {
+                                              "NUM": 180
+                                            }
+                                          }
+                                        },
+                                        "TO": {
+                                          "shadow": {
+                                            "type": "math_number",
+                                            "id": "NGcXG[r|Z9+;5s$UEW({",
+                                            "fields": {
+                                              "NUM": 680
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "tactigon_shape_debug",
+                              "id": "_],A$:4Q|+j@$X#ps8|$",
+                              "inputs": {
+                                "TEXT": {
+                                  "shadow": {
+                                    "type": "text",
+                                    "id": "ID4yj:T^Ds%5jQDE_8YD",
+                                    "fields": {
+                                      "TEXT": "Tactigon"
+                                    }
+                                  },
+                                  "block": {
+                                    "type": "send_device_last_telemetry",
+                                    "id": "A=UeoE6P3h7sW5E^rZ7~",
+                                    "inputs": {
+                                      "device": {
+                                        "shadow": {
+                                          "type": "device_list",
+                                          "id": "uBrfQc6E#.-JOH`vq.kc",
+                                          "fields": {
+                                            "device": "fb5d68c0-d9bb-11f0-9583-ad97d825cba8"
+                                          }
+                                        }
+                                      },
+                                      "key": {
+                                        "shadow": {
+                                          "type": "text",
+                                          "id": "hDpo,W}V+`+2u__8a_yW",
+                                          "fields": {
+                                            "TEXT": "Tempo Funzionamento (minuti)"
+                                          }
+                                        }
+                                      },
+                                      "payload": {
+                                        "shadow": {
+                                          "type": "text",
+                                          "id": "nu;qxL$V2X+8!BuO{1q3",
+                                          "fields": {
+                                            "TEXT": "15"
+                                          }
+                                        },
+                                        "block": {
+                                          "type": "variables_get",
+                                          "id": "9?:I~;zL|$PnH3F0bOgh",
+                                          "fields": {
+                                            "VAR": {
+                                              "id": "6pjm_bL[0p)-a.P!M/Ld"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "shapes_sleep",
+                                  "id": "0iN7H007J%K)B2:CwY$$",
+                                  "inputs": {
+                                    "NUM": {
+                                      "shadow": {
+                                        "type": "math_number",
+                                        "id": "Qwf8_6ab$kZSKz1Ti#OD",
+                                        "fields": {
+                                          "NUM": 5
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "next": {
+                                    "block": {
+                                      "type": "math_change",
+                                      "id": "wIx^tr~{vQvx,rvZNotx",
+                                      "fields": {
+                                        "VAR": {
+                                          "id": "Wp_7UCR7+V9IM+]s{tsX"
+                                        }
+                                      },
+                                      "inputs": {
+                                        "DELTA": {
+                                          "shadow": {
+                                            "type": "math_number",
+                                            "id": "M`Z10k?-0nHW+{[G!)(6",
+                                            "fields": {
+                                              "NUM": 5
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "tactigon_shape_close",
+        "id": "z!^6q2?Nbh8*PiHz#OO/",
+        "x": 30,
+        "y": 770,
+        "deletable": false
+      }
+    ]
+  },
+  "variables": [
+    {
+      "name": "Minuti",
+      "id": "6pjm_bL[0p)-a.P!M/Ld"
+    },
+    {
+      "name": "Secondi",
+      "id": "Wp_7UCR7+V9IM+]s{tsX"
+    }
+  ]
+}

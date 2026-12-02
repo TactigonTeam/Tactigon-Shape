@@ -1,0 +1,289 @@
+{
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "tactigon_shape_setup",
+        "id": ".~.EaNJ@vtTAX4-*PUri",
+        "x": 30,
+        "y": 30,
+        "deletable": false
+      },
+      {
+        "type": "tactigon_shape_function",
+        "id": "UvuUxHSm}*bG-}4HBd3d",
+        "x": 30,
+        "y": 110,
+        "deletable": false,
+        "inputs": {
+          "BODY": {
+            "block": {
+              "type": "tactigon_shape_debug",
+              "id": "o@Cov#4L.EH[8r.@SeFW",
+              "inputs": {
+                "TEXT": {
+                  "shadow": {
+                    "type": "text",
+                    "id": "1i=q[W5Ml_.=q2H)CKHr",
+                    "fields": {
+                      "TEXT": "Message"
+                    }
+                  },
+                  "block": {
+                    "type": "device_last_telemetry",
+                    "id": "FE!O#i6F3.0[+WgX=fIz",
+                    "inputs": {
+                      "device": {
+                        "shadow": {
+                          "type": "device_list",
+                          "id": "D_jyg(2A5;v]!qx9jKN*",
+                          "fields": {
+                            "device": "fb5d68c0-d9bb-11f0-9583-ad97d825cba8"
+                          }
+                        }
+                      },
+                      "keys": {
+                        "shadow": {
+                          "type": "text",
+                          "id": "?/o46aCpo$iQ,@~:bJN-",
+                          "fields": {
+                            "TEXT": "battery"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "next": {
+                "block": {
+                  "type": "variables_set",
+                  "id": "?%BwYl!M}@C*i*W9qkeq",
+                  "fields": {
+                    "VAR": {
+                      "id": "fJo^djSy9xG{P1#_{9m$"
+                    }
+                  },
+                  "inputs": {
+                    "VALUE": {
+                      "block": {
+                        "type": "device_last_telemetry",
+                        "id": ")MtsBM)F$%j{n-rJ?JGp",
+                        "inputs": {
+                          "device": {
+                            "shadow": {
+                              "type": "device_list",
+                              "id": "k-3vqhs5Q0rL1zS;tXSQ",
+                              "fields": {
+                                "device": "fb5d68c0-d9bb-11f0-9583-ad97d825cba8"
+                              }
+                            }
+                          },
+                          "keys": {
+                            "shadow": {
+                              "type": "text",
+                              "id": "/PRwrPo8PQxYGl~=px0j",
+                              "fields": {
+                                "TEXT": "battery"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "tactigon_shape_debug",
+                      "id": "MHX{sFFlVbBxJK2du#id",
+                      "inputs": {
+                        "TEXT": {
+                          "shadow": {
+                            "type": "text",
+                            "id": "%kNTrrN:I;gEHeMOgLA{",
+                            "fields": {
+                              "TEXT": "Livello di Batteria Basso!"
+                            }
+                          },
+                          "block": {
+                            "type": "text_join",
+                            "id": "5Z(S==YfB`kzzvt?#J6P",
+                            "extraState": {
+                              "itemCount": 2
+                            },
+                            "inputs": {
+                              "ADD0": {
+                                "block": {
+                                  "type": "text",
+                                  "id": "9*%Mbzoe6[7MZ?ej!G_/",
+                                  "fields": {
+                                    "TEXT": "Livello di Batteria: "
+                                  }
+                                }
+                              },
+                              "ADD1": {
+                                "block": {
+                                  "type": "get_dict_property",
+                                  "id": ",%dwVe[x,3s_;/xn;Uwk",
+                                  "inputs": {
+                                    "key": {
+                                      "shadow": {
+                                        "type": "text",
+                                        "id": "eG7Y$(.^v3phzH~gE|$)",
+                                        "fields": {
+                                          "TEXT": "battery"
+                                        }
+                                      }
+                                    },
+                                    "dictionary": {
+                                      "block": {
+                                        "type": "variables_get",
+                                        "id": "-9j~^WbCwa9^9J08BUgM",
+                                        "fields": {
+                                          "VAR": {
+                                            "id": "fJo^djSy9xG{P1#_{9m$"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "controls_if",
+                          "id": "M:rM658y5(yF`SymoN*;",
+                          "extraState": {
+                            "hasElse": true
+                          },
+                          "inputs": {
+                            "IF0": {
+                              "block": {
+                                "type": "logic_compare",
+                                "id": "SmEY+?u[d,1x$G+Tan}P",
+                                "fields": {
+                                  "OP": "LT"
+                                },
+                                "inputs": {
+                                  "A": {
+                                    "block": {
+                                      "type": "get_dict_property",
+                                      "id": "wP2X8U7HJU1FL.Ct1TH6",
+                                      "inputs": {
+                                        "key": {
+                                          "shadow": {
+                                            "type": "text",
+                                            "id": "8oz(wh%I7Y6TUSoEJOqr",
+                                            "fields": {
+                                              "TEXT": "battery"
+                                            }
+                                          }
+                                        },
+                                        "dictionary": {
+                                          "block": {
+                                            "type": "variables_get",
+                                            "id": "b7Q^3g]byaZ(xfPdFBW@",
+                                            "fields": {
+                                              "VAR": {
+                                                "id": "fJo^djSy9xG{P1#_{9m$"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "B": {
+                                    "block": {
+                                      "type": "math_number",
+                                      "id": "-f{I/sTGn{cr2PJ.jOEm",
+                                      "fields": {
+                                        "NUM": 20
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "DO0": {
+                              "block": {
+                                "type": "tactigon_shape_debug",
+                                "id": "I.;yfD=;kzuNbvEq.Rmp",
+                                "inputs": {
+                                  "TEXT": {
+                                    "shadow": {
+                                      "type": "text",
+                                      "id": "CRmlg9c(ua(NC~~LPc]r",
+                                      "fields": {
+                                        "TEXT": "Livello di Batteria Basso!"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "ELSE": {
+                              "block": {
+                                "type": "tactigon_shape_debug",
+                                "id": "!3.r3H3;mBjyUI$EH+b%",
+                                "inputs": {
+                                  "TEXT": {
+                                    "shadow": {
+                                      "type": "text",
+                                      "id": "^{cfz{XV/g{EwK_5I8q3",
+                                      "fields": {
+                                        "TEXT": "Livello di Batteria OK"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "shapes_sleep",
+                              "id": "OMA06/`Q+eVBjQDd.6A3",
+                              "inputs": {
+                                "NUM": {
+                                  "shadow": {
+                                    "type": "math_number",
+                                    "id": "GF9?zlDZjgUzi2i2#]ec",
+                                    "fields": {
+                                      "NUM": 10
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "tactigon_shape_close",
+        "id": "TzpRuIzr0WPLdU6a(T+Q",
+        "x": 30,
+        "y": 510,
+        "deletable": false
+      }
+    ]
+  },
+  "variables": [
+    {
+      "name": "Batteria",
+      "id": "fJo^djSy9xG{P1#_{9m$"
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "tactigon_shape_setup",
+        "id": "83`01={b3GaF!NIqNaf0",
+        "x": 30,
+        "y": 30,
+        "deletable": false
+      },
+      {
+        "type": "tactigon_shape_function",
+        "id": "jHs3e^u|G%3Biw$-nIjM",
+        "x": 30,
+        "y": 110,
+        "deletable": false,
+        "inputs": {
+          "BODY": {
+            "block": {
+              "type": "tactigon_shape_debug",
+              "id": "@Gzraf6~F-5N]/9`j7N-",
+              "inputs": {
+                "TEXT": {
+                  "shadow": {
+                    "type": "text",
+                    "id": "!WXGt-%QMSB/Iqz^4|:t",
+                    "fields": {
+                      "TEXT": "Message"
+                    }
+                  },
+                  "block": {
+                    "type": "send_device_last_telemetry",
+                    "id": "d91!X`;TYOs!QS-#9NHw",
+                    "inputs": {
+                      "device": {
+                        "shadow": {
+                          "type": "device_list",
+                          "id": "312l$W;*U-|5o).N%YX]",
+                          "fields": {
+                            "device": "fb5d68c0-d9bb-11f0-9583-ad97d825cba8"
+                          }
+                        }
+                      },
+                      "key": {
+                        "shadow": {
+                          "type": "text",
+                          "id": "N50V%)ofNJ/Wfis!(JZp",
+                          "fields": {
+                            "TEXT": "temperature"
+                          }
+                        }
+                      },
+                      "payload": {
+                        "shadow": {
+                          "type": "text",
+                          "id": "~Vc$RG=DESv*zaMZr@hG",
+                          "fields": {
+                            "TEXT": ""
+                          }
+                        },
+                        "block": {
+                          "type": "math_random_int",
+                          "id": "@b_{6kKu0#7oU7F)t3LH",
+                          "inputs": {
+                            "FROM": {
+                              "shadow": {
+                                "type": "math_number",
+                                "id": "#B2fs^!G/by!eBW8Fl{-",
+                                "fields": {
+                                  "NUM": 20
+                                }
+                              }
+                            },
+                            "TO": {
+                              "shadow": {
+                                "type": "math_number",
+                                "id": "^7V|;ax#O-V2TK[3LaDA",
+                                "fields": {
+                                  "NUM": 30
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "next": {
+                "block": {
+                  "type": "shapes_sleep",
+                  "id": ",L!wk`jhs7V{b}SW$S10",
+                  "inputs": {
+                    "NUM": {
+                      "shadow": {
+                        "type": "math_number",
+                        "id": "sd)~A.ZRIHSuB)m%?b6T",
+                        "fields": {
+                          "NUM": 5
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "tactigon_shape_close",
+        "id": "{u.$a`[RAl/+l+~_pT(1",
+        "x": 30,
+        "y": 300,
+        "deletable": false
+      }
+    ]
+  }
+}

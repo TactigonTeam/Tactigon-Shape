@@ -110,5 +110,180 @@
       "subscriptions": []
     },
     "mqtt_config": null
+  },
+  {
+    "id": "cd984c960cbb48768e837f629266d1c0",
+    "name": "Scambia X e Y",
+    "created_on": "2026-11-17T15:43:58.165815",
+    "modified_on": "2026-11-18T08:10:37.809516",
+    "description": "",
+    "readonly": false,
+    "prompt": "",
+    "ollama_config": null,
+    "ros2_config": {
+      "node_name": "Scambia X e Y",
+      "publishers": [],
+      "subscriptions": []
+    },
+    "mqtt_config": {
+      "broker_url": "broker.emqx.io",
+      "broker_port": 1883,
+      "node_name": "",
+      "node_type": "",
+      "max_reconnect_count": 5,
+      "reconnect_delay": 1,
+      "reconnect_rate": 2,
+      "protocol_version": 5,
+      "callback_api_version": 2,
+      "subscriptions": []
+    }
+  },
+  {
+    "id": "ef26613de75440899bd1008c88eb7880",
+    "name": "BlackJack",
+    "created_on": "2026-11-17T16:10:57.436679",
+    "modified_on": "2026-11-18T08:11:08.542666",
+    "description": "",
+    "readonly": false,
+    "prompt": "",
+    "ollama_config": null,
+    "ros2_config": {
+      "node_name": "BlackJack",
+      "publishers": [],
+      "subscriptions": []
+    },
+    "mqtt_config": {
+      "broker_url": "broker.emqx.io",
+      "broker_port": 1883,
+      "node_name": "",
+      "node_type": "",
+      "max_reconnect_count": 5,
+      "reconnect_delay": 1,
+      "reconnect_rate": 2,
+      "protocol_version": 5,
+      "callback_api_version": 2,
+      "subscriptions": []
+    }
+  },
+  {
+    "id": "6c3537a000e44aa7a3d208219bbd1f6e",
+    "name": "test_llm",
+    "created_on": "2026-11-18T08:23:25.591130",
+    "modified_on": "2026-11-24T13:50:04.442331",
+    "description": "",
+    "readonly": false,
+    "prompt": "",
+    "ollama_config": null,
+    "ros2_config": {
+      "node_name": "test_llm",
+      "publishers": [],
+      "subscriptions": []
+    },
+    "mqtt_config": null
+  },
+  {
+    "id": "4a46f1f959224e0e885f904fb8532e53",
+    "name": "Telemetria",
+    "created_on": "2026-11-24T14:19:10.528730",
+    "modified_on": "2026-11-24T14:45:26.306448",
+    "description": "",
+    "readonly": false,
+    "prompt": "",
+    "ollama_config": null,
+    "ros2_config": {
+      "node_name": "Telemetria",
+      "publishers": [],
+      "subscriptions": []
+    },
+    "mqtt_config": null
+  },
+  {
+    "id": "716125c1b41e4ce48767f6e53b06cc9b",
+    "name": "Temperatura",
+    "created_on": "2026-11-24T14:36:02.030139",
+    "modified_on": "2026-11-24T14:40:21.317135",
+    "description": "",
+    "readonly": false,
+    "prompt": "",
+    "ollama_config": null,
+    "ros2_config": {
+      "node_name": "Temperatura",
+      "publishers": [],
+      "subscriptions": []
+    },
+    "mqtt_config": null
+  },
+  {
+    "id": "32eec96d3d834bdf853f069c55576b6d",
+    "name": "Set Dispositivo",
+    "created_on": "2026-11-24T14:44:09.501578",
+    "modified_on": "2026-11-24T16:08:19.372838",
+    "description": "",
+    "readonly": false,
+    "prompt": "",
+    "ollama_config": null,
+    "ros2_config": {
+      "node_name": "Set Dispositivo",
+      "publishers": [],
+      "subscriptions": []
+    },
+    "mqtt_config": null
+  },
+  {
+    "id": "b5a6ede9057a4810b4b5a711a2fd8899",
+    "name": "Test_ollama_ministral_jestson",
+    "created_on": "2026-11-25T13:09:08.085286",
+    "modified_on": "2026-11-25T15:04:11.158113",
+    "description": "",
+    "readonly": false,
+    "prompt": "",
+    "ollama_config": {
+      "url": "http://192.168.1.27:11434",
+      "model": "ministral-3:latest"
+    },
+    "ros2_config": {
+      "node_name": "Test_ollama_ministral_jestson",
+      "publishers": [],
+      "subscriptions": []
+    },
+    "mqtt_config": null
+  },
+  {
+    "id": "43cfc74e3aff4e9bb4c78b7fd42f2769",
+    "name": "Test_ollama_mistral-nemo_jestson",
+    "created_on": "2026-11-25T13:48:10.892584",
+    "modified_on": "2026-11-25T15:03:59.767595",
+    "description": "",
+    "readonly": false,
+    "prompt": "",
+    "ollama_config": {
+      "url": "http://192.168.1.27:11434",
+      "model": "ministral-3:latest"
+    },
+    "ros2_config": {
+      "node_name": "Test_ollama_mistral-nemo_jestson",
+      "publishers": [],
+      "subscriptions": []
+    },
+    "mqtt_config": null
+  },
+  {
+    "id": "e00e7da0164240f99e8b891f5428bb0f",
+    "name": "Test_ollama_qwen2.5:0.5b_jestson",
+    "created_on": "2026-11-25T13:48:38.743832",
+    "modified_on": "2026-11-25T15:03:52.845225",
+    "description": "",
+    "readonly": false,
+    "prompt": "",
+    "ollama_config": {
+      "url": "http://192.168.1.27:11434",
+      "model": "qwen2.5:0.5b"
+    },
+    "ros2_config": {
+      "node_name": "Test_ollama_qwen2.5:0.5b_jestson",
+      "publishers": [],
+      "subscriptions": []
+    },
+    "mqtt_config": null
   }
 ]

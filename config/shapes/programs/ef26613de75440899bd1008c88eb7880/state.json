@@ -1,0 +1,895 @@
+{
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "tactigon_shape_setup",
+        "id": "pl^#zkPSTgWBA8K~HVz3",
+        "x": -10,
+        "y": -530,
+        "deletable": false,
+        "inputs": {
+          "setup_code": {
+            "block": {
+              "type": "variables_set",
+              "id": "e9)Q*5E#!.]u(_7ns9/8",
+              "fields": {
+                "VAR": {
+                  "id": "]$yW1x501t%{z3,G+I6}"
+                }
+              },
+              "inputs": {
+                "VALUE": {
+                  "block": {
+                    "type": "procedures_callreturn",
+                    "id": "MWTZY#4}v2}C1nHP~{je",
+                    "extraState": {
+                      "name": "Pesca Carta"
+                    }
+                  }
+                }
+              },
+              "next": {
+                "block": {
+                  "type": "math_change",
+                  "id": "OswY$Tp]?8L+~bL7#?kk",
+                  "fields": {
+                    "VAR": {
+                      "id": "]$yW1x501t%{z3,G+I6}"
+                    }
+                  },
+                  "inputs": {
+                    "DELTA": {
+                      "shadow": {
+                        "type": "math_number",
+                        "id": "k6|Q*S]`j|6hBq`lh+aD",
+                        "fields": {
+                          "NUM": 1
+                        }
+                      },
+                      "block": {
+                        "type": "procedures_callreturn",
+                        "id": "{{S^4MEnm}oG*XQgs,2^",
+                        "extraState": {
+                          "name": "Pesca Carta"
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "variables_set",
+                      "id": "cE?(IR8C5QG^QBcE:[^o",
+                      "fields": {
+                        "VAR": {
+                          "id": "%e%]U*LGD+i0[/.R=s^k"
+                        }
+                      },
+                      "inputs": {
+                        "VALUE": {
+                          "block": {
+                            "type": "procedures_callreturn",
+                            "id": "g?0W]2cGw?=?zl8/,|ap",
+                            "extraState": {
+                              "name": "Pesca Carta"
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "math_change",
+                          "id": ".dcjK|L5T@.9hA#oIt=?",
+                          "fields": {
+                            "VAR": {
+                              "id": "%e%]U*LGD+i0[/.R=s^k"
+                            }
+                          },
+                          "inputs": {
+                            "DELTA": {
+                              "shadow": {
+                                "type": "math_number",
+                                "id": "k6|Q*S]`j|6hBq`lh+aD",
+                                "fields": {
+                                  "NUM": 1
+                                }
+                              },
+                              "block": {
+                                "type": "procedures_callreturn",
+                                "id": "Ut{P_0kmdn!r~A_zu%9u",
+                                "extraState": {
+                                  "name": "Pesca Carta"
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "tactigon_shape_debug",
+                              "id": "mHaZ+1A$!)94U(^y;}{C",
+                              "inputs": {
+                                "TEXT": {
+                                  "shadow": {
+                                    "type": "text",
+                                    "id": "7:JfM;R33sI4m!K|Lcd:",
+                                    "fields": {
+                                      "TEXT": "Message"
+                                    }
+                                  },
+                                  "block": {
+                                    "type": "text_join",
+                                    "id": "l,(a_uKJv+H47C?NO9BN",
+                                    "extraState": {
+                                      "itemCount": 2
+                                    },
+                                    "inputs": {
+                                      "ADD0": {
+                                        "block": {
+                                          "type": "text",
+                                          "id": "EjVp:1G;3]cq7s@nJ7ya",
+                                          "fields": {
+                                            "TEXT": "Il valore della tua Mano \u00e8: "
+                                          }
+                                        }
+                                      },
+                                      "ADD1": {
+                                        "block": {
+                                          "type": "variables_get",
+                                          "id": "n5K#fZ5h2CrA9!]snF~0",
+                                          "fields": {
+                                            "VAR": {
+                                              "id": "]$yW1x501t%{z3,G+I6}"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "variables_set",
+                                  "id": "p[0x_!VWF7vq_I,ZfC@~",
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "!`=eEbCV1VS.2xq]ug:{"
+                                    }
+                                  },
+                                  "inputs": {
+                                    "VALUE": {
+                                      "block": {
+                                        "type": "math_number",
+                                        "id": "Cmyv|iTNh{sv;pzP%Uk(",
+                                        "fields": {
+                                          "NUM": 0
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "next": {
+                                    "block": {
+                                      "type": "tactigon_shape_debug",
+                                      "id": "4gZkTOHDB|=hI2#LZ#Dz",
+                                      "inputs": {
+                                        "TEXT": {
+                                          "shadow": {
+                                            "type": "text",
+                                            "id": "F$/-@S9HzcZb)n1o+QRD",
+                                            "fields": {
+                                              "TEXT": "Message"
+                                            }
+                                          },
+                                          "block": {
+                                            "type": "text",
+                                            "id": "*r3ZG]KTIh1xVRfVqxMb",
+                                            "fields": {
+                                              "TEXT": "Se vuoi pescare nuovamente, tocca il dispositivo<br> Se intendi, invece, fermarti, tocca e tieni premuto per un po'"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "tactigon_shape_function",
+        "id": "LQvJo0/%l$o$1hFe7}*D",
+        "x": -30,
+        "y": -190,
+        "deletable": false,
+        "inputs": {
+          "BODY": {
+            "block": {
+              "type": "shapes_sleep",
+              "id": "b5-%e{:Cp4Zk33w.Penp",
+              "inputs": {
+                "NUM": {
+                  "shadow": {
+                    "type": "math_number",
+                    "id": "u:8W(GmxYByJ7RvFur5x",
+                    "fields": {
+                      "NUM": 5
+                    }
+                  }
+                }
+              },
+              "next": {
+                "block": {
+                  "type": "controls_if",
+                  "id": "$_?#Ff;S%MR;S1*sRV9(",
+                  "extraState": {
+                    "elseIfCount": 1
+                  },
+                  "inputs": {
+                    "IF0": {
+                      "block": {
+                        "type": "logic_operation",
+                        "id": "h]SGop-l(@,yEbp;._]i",
+                        "fields": {
+                          "OP": "AND"
+                        },
+                        "inputs": {
+                          "A": {
+                            "block": {
+                              "type": "tskin_touch_list",
+                              "id": "0w2Ir,1.cx$fVr=`Fa,3",
+                              "fields": {
+                                "touch": "none"
+                              }
+                            }
+                          },
+                          "B": {
+                            "block": {
+                              "type": "logic_compare",
+                              "id": "+j`KRfG_f=3s=5GC[3rd",
+                              "fields": {
+                                "OP": "EQ"
+                              },
+                              "inputs": {
+                                "A": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "k?N~%cnC5)#Zt95dr5[M",
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "!`=eEbCV1VS.2xq]ug:{"
+                                      }
+                                    }
+                                  }
+                                },
+                                "B": {
+                                  "block": {
+                                    "type": "math_number",
+                                    "id": "Ym12YU/nzw5N^5%k-a5l",
+                                    "fields": {
+                                      "NUM": 0
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "DO0": {
+                      "block": {
+                        "type": "math_change",
+                        "id": "LK!HBoy?[T}Wx;(@^x0.",
+                        "fields": {
+                          "VAR": {
+                            "id": "]$yW1x501t%{z3,G+I6}"
+                          }
+                        },
+                        "inputs": {
+                          "DELTA": {
+                            "shadow": {
+                              "type": "math_number",
+                              "id": "k6|Q*S]`j|6hBq`lh+aD",
+                              "fields": {
+                                "NUM": 1
+                              }
+                            },
+                            "block": {
+                              "type": "procedures_callreturn",
+                              "id": "_k6hh7|0Ba%BTy7aqJJN",
+                              "extraState": {
+                                "name": "Pesca Carta"
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "controls_if",
+                            "id": "rW.u6PP(e3]MY)n%@6i6",
+                            "extraState": {
+                              "elseIfCount": 1,
+                              "hasElse": true
+                            },
+                            "inputs": {
+                              "IF0": {
+                                "block": {
+                                  "type": "logic_compare",
+                                  "id": ";SR?3XCu7$${YZs:QJ3B",
+                                  "fields": {
+                                    "OP": "EQ"
+                                  },
+                                  "inputs": {
+                                    "A": {
+                                      "block": {
+                                        "type": "variables_get",
+                                        "id": "ESV(Ou9]Icu)J-I*4(^(",
+                                        "fields": {
+                                          "VAR": {
+                                            "id": "]$yW1x501t%{z3,G+I6}"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "B": {
+                                      "block": {
+                                        "type": "math_number",
+                                        "id": "R3a*sX]}[5v=Wd-A3cVo",
+                                        "fields": {
+                                          "NUM": 21
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "DO0": {
+                                "block": {
+                                  "type": "tactigon_shape_debug",
+                                  "id": "*:UR%wx2FgIK$Hw)/.-v",
+                                  "inputs": {
+                                    "TEXT": {
+                                      "shadow": {
+                                        "type": "text",
+                                        "id": "F$/-@S9HzcZb)n1o+QRD",
+                                        "fields": {
+                                          "TEXT": "Message"
+                                        }
+                                      },
+                                      "block": {
+                                        "type": "text",
+                                        "id": "nC_,^o=}{A:(X~+@m|xM",
+                                        "fields": {
+                                          "TEXT": "La tua mano vale esattamente 21 punti!"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "next": {
+                                    "block": {
+                                      "type": "variables_set",
+                                      "id": "M0EyK,!X9VpI20qg5pBP",
+                                      "fields": {
+                                        "VAR": {
+                                          "id": "!`=eEbCV1VS.2xq]ug:{"
+                                        }
+                                      },
+                                      "inputs": {
+                                        "VALUE": {
+                                          "block": {
+                                            "type": "math_number",
+                                            "id": "l97ku9bbTgle[m)RtR7?",
+                                            "fields": {
+                                              "NUM": 1
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "IF1": {
+                                "block": {
+                                  "type": "logic_compare",
+                                  "id": "QdHR_8IW+?$$ft--hiWr",
+                                  "fields": {
+                                    "OP": "GT"
+                                  },
+                                  "inputs": {
+                                    "A": {
+                                      "block": {
+                                        "type": "variables_get",
+                                        "id": "F9+L2Rg2~oUWHP~Ut.]X",
+                                        "fields": {
+                                          "VAR": {
+                                            "id": "]$yW1x501t%{z3,G+I6}"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "B": {
+                                      "block": {
+                                        "type": "math_number",
+                                        "id": "G+}w4|fygcx`bfw2ghY6",
+                                        "fields": {
+                                          "NUM": 21
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "DO1": {
+                                "block": {
+                                  "type": "tactigon_shape_debug",
+                                  "id": "mmz#;W/:?YAk[I^0RtrY",
+                                  "inputs": {
+                                    "TEXT": {
+                                      "shadow": {
+                                        "type": "text",
+                                        "id": "F$/-@S9HzcZb)n1o+QRD",
+                                        "fields": {
+                                          "TEXT": "Message"
+                                        }
+                                      },
+                                      "block": {
+                                        "type": "text",
+                                        "id": "J}X-xPL63o{eB*Q`H%Y)",
+                                        "fields": {
+                                          "TEXT": "La tua mano vale pi\u00f9 di 21 punti! Hai perso!"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "next": {
+                                    "block": {
+                                      "type": "shapes_stop",
+                                      "id": "7$p2pE#x#hffi1-8+vEQ"
+                                    }
+                                  }
+                                }
+                              },
+                              "ELSE": {
+                                "block": {
+                                  "type": "tactigon_shape_debug",
+                                  "id": "i#ICcWkheUarg]pgBewK",
+                                  "inputs": {
+                                    "TEXT": {
+                                      "shadow": {
+                                        "type": "text",
+                                        "id": "7:JfM;R33sI4m!K|Lcd:",
+                                        "fields": {
+                                          "TEXT": "Message"
+                                        }
+                                      },
+                                      "block": {
+                                        "type": "text_join",
+                                        "id": "S@u5:x72``SgMib#s8]0",
+                                        "extraState": {
+                                          "itemCount": 2
+                                        },
+                                        "inputs": {
+                                          "ADD0": {
+                                            "block": {
+                                              "type": "text",
+                                              "id": "lSvx%f`8E9(:97,5Nmji",
+                                              "fields": {
+                                                "TEXT": "Il valore della tua Mano \u00e8: "
+                                              }
+                                            }
+                                          },
+                                          "ADD1": {
+                                            "block": {
+                                              "type": "variables_get",
+                                              "id": "1ytKGb)0td4=o#LE:wma",
+                                              "fields": {
+                                                "VAR": {
+                                                  "id": "]$yW1x501t%{z3,G+I6}"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "IF1": {
+                      "block": {
+                        "type": "logic_operation",
+                        "id": "s--V?d.W_|`y;p_Rfy.0",
+                        "fields": {
+                          "OP": "OR"
+                        },
+                        "inputs": {
+                          "A": {
+                            "block": {
+                              "type": "tskin_touch_list",
+                              "id": ",,IAgY^)aCe7iwf;{bVq",
+                              "fields": {
+                                "touch": "none"
+                              }
+                            }
+                          },
+                          "B": {
+                            "block": {
+                              "type": "logic_compare",
+                              "id": "F0qm$$L)/7|e,uSd0gd,",
+                              "fields": {
+                                "OP": "EQ"
+                              },
+                              "inputs": {
+                                "A": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "zbwpI2j+g?R@HRkqN#4,",
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "!`=eEbCV1VS.2xq]ug:{"
+                                      }
+                                    }
+                                  }
+                                },
+                                "B": {
+                                  "block": {
+                                    "type": "math_number",
+                                    "id": ":UzW/c;q2Vo^g5C(Pj;^",
+                                    "fields": {
+                                      "NUM": 1
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "DO1": {
+                      "block": {
+                        "type": "variables_set",
+                        "id": "_.YNn.exo`we)C8/}D[j",
+                        "fields": {
+                          "VAR": {
+                            "id": "z*!6[}@p38*i^wu,|Bw~"
+                          }
+                        },
+                        "inputs": {
+                          "VALUE": {
+                            "block": {
+                              "type": "math_number",
+                              "id": "hUrrm^V.wHGK);^GI8sH",
+                              "fields": {
+                                "NUM": 1
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "controls_whileUntil",
+                            "id": "FIKB9`Y@tO1:(bH;beYa",
+                            "fields": {
+                              "MODE": "WHILE"
+                            },
+                            "inputs": {
+                              "BOOL": {
+                                "block": {
+                                  "type": "logic_compare",
+                                  "id": "9SMn9R+2ps@UaoV5!:;/",
+                                  "fields": {
+                                    "OP": "LT"
+                                  },
+                                  "inputs": {
+                                    "A": {
+                                      "block": {
+                                        "type": "variables_get",
+                                        "id": "J:BJw!V._~[|d~,-!SkG",
+                                        "fields": {
+                                          "VAR": {
+                                            "id": "%e%]U*LGD+i0[/.R=s^k"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "B": {
+                                      "block": {
+                                        "type": "math_number",
+                                        "id": "Vc*(f1|N8eguQGCJfj%K",
+                                        "fields": {
+                                          "NUM": 17
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "DO": {
+                                "block": {
+                                  "type": "math_change",
+                                  "id": "/Ajah.{kgMDnjAC]7W0@",
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "%e%]U*LGD+i0[/.R=s^k"
+                                    }
+                                  },
+                                  "inputs": {
+                                    "DELTA": {
+                                      "shadow": {
+                                        "type": "math_number",
+                                        "id": "k6|Q*S]`j|6hBq`lh+aD",
+                                        "fields": {
+                                          "NUM": 1
+                                        }
+                                      },
+                                      "block": {
+                                        "type": "procedures_callreturn",
+                                        "id": "7b9r(-QzVgULS/V8-wfw",
+                                        "extraState": {
+                                          "name": "Pesca Carta"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "next": {
+                              "block": {
+                                "type": "controls_if",
+                                "id": "+F6CUKqI,/}qF3wdN|.g",
+                                "extraState": {
+                                  "elseIfCount": 1,
+                                  "hasElse": true
+                                },
+                                "inputs": {
+                                  "IF0": {
+                                    "block": {
+                                      "type": "logic_compare",
+                                      "id": "#ny(Ya-pya/dlGh,KDb|",
+                                      "fields": {
+                                        "OP": "GT"
+                                      },
+                                      "inputs": {
+                                        "A": {
+                                          "block": {
+                                            "type": "variables_get",
+                                            "id": "LewDy_=}%?~gi.u%iN=p",
+                                            "fields": {
+                                              "VAR": {
+                                                "id": "%e%]U*LGD+i0[/.R=s^k"
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "B": {
+                                          "block": {
+                                            "type": "math_number",
+                                            "id": "08O0zz?2c+A6[6|OJh9|",
+                                            "fields": {
+                                              "NUM": 21
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "DO0": {
+                                    "block": {
+                                      "type": "tactigon_shape_debug",
+                                      "id": "V2YQQFv,7KuHe~=jpiA4",
+                                      "inputs": {
+                                        "TEXT": {
+                                          "shadow": {
+                                            "type": "text",
+                                            "id": "F$/-@S9HzcZb)n1o+QRD",
+                                            "fields": {
+                                              "TEXT": "Message"
+                                            }
+                                          },
+                                          "block": {
+                                            "type": "text",
+                                            "id": "])NP-{=w{gzhncMM;j-u",
+                                            "fields": {
+                                              "TEXT": "Il Banco ha superato i 21 punti, hai vinto!"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "next": {
+                                        "block": {
+                                          "type": "shapes_stop",
+                                          "id": "La$abxBfJy)$O=xnav87"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "IF1": {
+                                    "block": {
+                                      "type": "logic_compare",
+                                      "id": "!W@,52cHDR_e{qJkJHow",
+                                      "fields": {
+                                        "OP": "GT"
+                                      },
+                                      "inputs": {
+                                        "A": {
+                                          "block": {
+                                            "type": "variables_get",
+                                            "id": "sN]I8^-VlXp0LWhMjowW",
+                                            "fields": {
+                                              "VAR": {
+                                                "id": "]$yW1x501t%{z3,G+I6}"
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "B": {
+                                          "block": {
+                                            "type": "variables_get",
+                                            "id": "lDM(0^/s,hIHC+g.g4H]",
+                                            "fields": {
+                                              "VAR": {
+                                                "id": "%e%]U*LGD+i0[/.R=s^k"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "DO1": {
+                                    "block": {
+                                      "type": "tactigon_shape_debug",
+                                      "id": "c!Y=9MCSuW8)Zuzg8mzh",
+                                      "inputs": {
+                                        "TEXT": {
+                                          "shadow": {
+                                            "type": "text",
+                                            "id": "F$/-@S9HzcZb)n1o+QRD",
+                                            "fields": {
+                                              "TEXT": "Message"
+                                            }
+                                          },
+                                          "block": {
+                                            "type": "text",
+                                            "id": "218NfK4II|-4[;CI{7fu",
+                                            "fields": {
+                                              "TEXT": "La tua mano \u00e8 superiore a quella del Banco: hai vinto!"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "next": {
+                                        "block": {
+                                          "type": "shapes_stop",
+                                          "id": "kZu(90$RfMfzB;QRZ#LC"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "ELSE": {
+                                    "block": {
+                                      "type": "tactigon_shape_debug",
+                                      "id": "7$C[9[LeP{R7Iiu8TRht",
+                                      "inputs": {
+                                        "TEXT": {
+                                          "shadow": {
+                                            "type": "text",
+                                            "id": "F$/-@S9HzcZb)n1o+QRD",
+                                            "fields": {
+                                              "TEXT": "Message"
+                                            }
+                                          },
+                                          "block": {
+                                            "type": "text",
+                                            "id": "E$nLvihe10q{QipIO=yz",
+                                            "fields": {
+                                              "TEXT": "La tua mano non \u00e8 superiore a quella del Banco: hai perso!"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "next": {
+                                        "block": {
+                                          "type": "shapes_stop",
+                                          "id": "h;eYFsz^[qptiFjB#)a;"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "tactigon_shape_close",
+        "id": "+uv,w|qtI=Wf_sj_zxGd",
+        "x": 10,
+        "y": 690,
+        "deletable": false
+      },
+      {
+        "type": "procedures_defreturn",
+        "id": "wWvNSTMYJY3[aK,5=kr3",
+        "x": 590,
+        "y": -350,
+        "fields": {
+          "NAME": "Pesca Carta"
+        },
+        "inputs": {
+          "RETURN": {
+            "block": {
+              "type": "math_random_int",
+              "id": "d.2p$K$QA!0W~PwvZj]a",
+              "inputs": {
+                "FROM": {
+                  "shadow": {
+                    "type": "math_number",
+                    "id": "^Z/fE|kydwA$uGjcveJq",
+                    "fields": {
+                      "NUM": 1
+                    }
+                  }
+                },
+                "TO": {
+                  "shadow": {
+                    "type": "math_number",
+                    "id": "F6zw|r6QFfyn%8(u73:m",
+                    "fields": {
+                      "NUM": 10
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "variables": [
+    {
+      "name": "Mano",
+      "id": "]$yW1x501t%{z3,G+I6}"
+    },
+    {
+      "name": "Banco",
+      "id": "%e%]U*LGD+i0[/.R=s^k"
+    },
+    {
+      "name": "Perfetto",
+      "id": "!`=eEbCV1VS.2xq]ug:{"
+    },
+    {
+      "name": "Stop",
+      "id": "z*!6[}@p38*i^wu,|Bw~"
+    }
+  ]
+}
