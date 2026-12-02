@@ -28,19 +28,26 @@ import zipfile
 
 from io import BytesIO
 from uuid import UUID, uuid4
-from queue import Queue
 from os import path, makedirs
-from typing import Tuple, Any
-from pathlib import Path
+from typing import Tuple, Any, Callable
+from types import ModuleType
 from flask import Flask
 from werkzeug.datastructures import FileStorage
 from pynput.keyboard import Controller as KeyboardController
 
-from tactigon_shapes.modules.shapes.models import ShapeConfig, DebugMessage, ShapesPostAction, Program
-from tactigon_shapes.modules.braccio.extension import BraccioInterface, Wrist, Gripper
+
+from tactigon_shapes.modules.shapes.context import ShapeContext
+from tactigon_shapes.modules.shapes.module import ShapeModule
+from tactigon_shapes.modules.shapes.queue import LoggingQueue
+
+from tactigon_shapes.interfaces.interface import get_interface
+from tactigon_shapes.interfaces.workers import ThreadWorker
+from tactigon_shapes.interfaces.worker_interface import WorkerInterface
+from tactigon_shapes.modules.shapes.models import ShapeConfig, DebugMessage, Program, ShapeConfigWrapper
+from tactigon_shapes.modules.braccio.extension import BraccioInterface
 from tactigon_shapes.modules.zion.extension import ZionInterface
-from tactigon_shapes.modules.tskin.models import ModelGesture, TSkin, OneFingerGesture, TwoFingerGesture, TSpeechObject
-from tactigon_shapes.modules.tskin.manager import walk
+from tactigon_shapes.modules.tskin.extension import TSkinInterface
+from tactigon_shapes.modules.tskin.models import OneFingerGesture, TwoFingerGesture, TSpeechObject
 from tactigon_shapes.modules.ironboy.extension import IronBoyInterface
 from tactigon_shapes.modules.ollama.extension import OllamaInterface
 from tactigon_shapes.modules.mqtt.extension import MQTTClient, mqtt_client
@@ -48,233 +55,88 @@ from tactigon_shapes.modules.ros2.extension import Ros2Interface
 from tactigon_shapes.modules.ros2.models import Ros2Subscription, RosMessage, get_message_data
 from tactigon_shapes.modules.file_manager.extension import FileManager
 from tactigon_shapes.modules.chords.extension import ChordLLMInterface, ChordMLInterface
-from tactigon_shapes.extensions.base import ExtensionThread, ExtensionApp
 
 IMPORT_FOLDER_NAME = 'import'
 IMPORT_DESCRIPTION = "Please click 'edit code' button and click save to generate the python code."
 
-class LoggingQueue(Queue):
-    def debug(self, msg: str):
-        self.put_nowait(DebugMessage.Debug(msg))
+ShapeFunction = Callable[..., Any]
 
-    def info(self, msg: str):
-        self.put_nowait(DebugMessage.Info(msg))
 
-    def warning(self, msg: str):
-        self.put_nowait(DebugMessage.Warning(msg))
+class ShapeThread(ThreadWorker):
+    _app: ShapeConfig
 
-    def error(self, msg: str):
-        self.put_nowait(DebugMessage.Error(msg))
-
-    def prompt(self, msg: Any):
-        self.put_nowait(DebugMessage.Prompt(msg))
-
-class ShapeThread(ExtensionThread):
     MODULE_NAME: str = "ShapeThreadModule"
-    TOUCH_DEBOUCE_TIME: float = 0.05
+    # TOUCH_DEBOUCE_TIME: float = 0.05
     TOUCH_DEBOUNCE_TIMEOUT: float = 0.2
-
-    _logger: logging.Logger
-    _tskin: TSkin |None
-    _keyboard: KeyboardController
-    _logging_queue: LoggingQueue
-    _braccio_interface: BraccioInterface | None = None
-    _zion_interface: ZionInterface | None = None
-    _ironboy_interface: IronBoyInterface | None = None
-    _ollama_interface: OllamaInterface | None = None
-    _mqtt_interface: MQTTClient | None = None
-    _ros2_interface: Ros2Interface | None = None
-    _ros2_subscription: list[Ros2Subscription] = []
-    _file_manager: FileManager | None = None
-    _chords_llm : ChordLLMInterface | None = None
-    _chords_ml: ChordMLInterface | None = None
-    module: Any = None
+    module: ModuleType
 
     def __init__(
             self, 
-            base_path: str, 
-            app: ShapeConfig, 
-            tskin: TSkin | None,
-            keyboard: KeyboardController, 
-            braccio: BraccioInterface | None, 
-            zion: ZionInterface | None, 
-            ros2: Ros2Interface | None,
-            ironboy: IronBoyInterface | None,
-            file_manager: FileManager | None,
-            chords_llm: ChordLLMInterface | None,
-            chords_ml: ChordMLInterface | None, 
-            logging_queue: LoggingQueue,
+            app: ShapeConfig,
+            code_path: str,
         ):
-        self._keyboard = keyboard
-        self._tskin = tskin
-        self._logging_queue = logging_queue
-        self._braccio_interface = braccio
-        self._zion_interface = zion
-        self._ros2_interface = ros2
-        self._ironboy_interface = ironboy
-        self._file_manager = file_manager
-        self._chords_llm = chords_llm
-        self._chords_ml = chords_ml
+        self._app = app
+        ShapeModule.reset()
+        self.load_module(code_path)
 
-        if app.ollama_config:
-            self._ollama_interface = OllamaInterface(app.ollama_config.url, app.ollama_config.model)
+        ShapeContext.load(self._app, self.on_message, self.on_ros2_message)
 
-        if app.mqtt_config:
-            self._mqtt_interface = MQTTClient(app.mqtt_config, self.on_message)
-
-        if self._ros2_interface and app.ros2_config:
-            self._ros2_subscription = app.ros2_config.subscriptions
-            self._ros2_interface.start(app.ros2_config, self.on_ros2_message)
-
-        if self._chords_llm:
-            self._chords_llm.init(app.prompt, app.knowledge_base)
-
-        self._logger = logging.getLogger(ShapeThread.__name__)
-
-        ExtensionThread.__init__(self)
-
-        self.load_module(path.join(base_path, "programs", app.id.hex, "program.py"))
-
-    @staticmethod
-    def debouce(tskin: TSkin | None) -> bool:
-        debouce_time = 0
-        timeout = 0
-        while tskin and timeout <= ShapeThread.TOUCH_DEBOUNCE_TIMEOUT:
-            if tskin.touch is None:
-                debouce_time += ShapeThread.TICK
-            else:
-                debouce_time = 0
-
-            if debouce_time >= ShapeThread.TOUCH_DEBOUCE_TIME:
-                return True
-            
-            time.sleep(ShapeThread.TICK)
-            timeout += ShapeThread.TICK
-            
-        return False
+        ThreadWorker.__init__(self)
     
-    def on_ros2_message(self, message: RosMessage):
-        if not self._ros2_interface or not self.module:
+    def on_ros2_message(self, message: RosMessage):      
+        subscription = self._app.get_ros2_subscription(message.topic)
+        
+        if not subscription:
             return
         
-        subscription = next((s for s in self._ros2_subscription if s.topic == message.topic), None)
-
-        if not subscription:
-            return  
-        
-        # Set the payload reference first
         setattr(self.module, subscription.payload_reference, get_message_data(message.msg))
-        # Execute the function
-        getattr(self.module, subscription.function)(self._logging_queue)
-        # Clear the payload
+        ShapeContext.call_ros2_callbacks(subscription.function)
         setattr(self.module, subscription.payload_reference, None)
     
     def on_message(self, client: mqtt_client.Client, userdata: dict, message: mqtt_client.MQTTMessage):
-        if not self._mqtt_interface or not self.module:
-            return
-        
-        subscription = next((s for s in self._mqtt_interface.config.subscriptions if s.topic == message.topic), None)
+        subscription = self._app.get_mqtt_subscription(message.topic)
 
         if not subscription:
             return
         
-        # Set the payload reference first
         setattr(self.module, subscription.payload_reference, json.loads(message.payload))
-        # Execute the function
-        getattr(self.module, subscription.function)(self._logging_queue)
-        # Clear the payload
+        ShapeContext.call_mqtt_callbacks(subscription.function)
         setattr(self.module, subscription.payload_reference, None)
 
     def run(self):
+        self.setup()
 
-        self.setUp()
-
-        should_run = True
-        
-        while not self._stop_event.is_set() and should_run:
-            try:
-                should_run = self.main()
-            except Exception as e:
-                self._logger.error(e)
-                self._logging_queue.error(str(e.with_traceback))
+        while not self._stop_event.is_set():
+            if self.main() is False:
+                break
 
             time.sleep(self.TICK)
 
         self.close()
 
-    def setUp(self):
-
-        shape_setup_fn = getattr(self.module, "tactigon_shape_setup", None)
-
-        if shape_setup_fn:
-            try:
-                self.module.tactigon_shape_setup(
-                    self._tskin, 
-                    self._keyboard, 
-                    self._braccio_interface, 
-                    self._zion_interface, 
-                    self._ros2_interface,
-                    self._ironboy_interface, 
-                    self._ollama_interface,
-                    self._mqtt_interface,
-                    self._chords_llm,
-                    self._chords_ml,
-                    self._logging_queue
-                )
-            except Exception as e:
-                self._logger.error(e)
-                self._logging_queue.error(str(e))
-
     def main(self):
-        return self.module.tactigon_shape_function(
-            self._tskin, 
-            self._keyboard, 
-            self._braccio_interface, 
-            self._zion_interface, 
-            self._ros2_interface,
-            self._ironboy_interface, 
-            self._ollama_interface,
-            self._mqtt_interface,
-            self._chords_llm,
-            self._chords_ml,
-            self._logging_queue
-        )
+        try:
+            return ShapeModule.run_function()
+        except Exception as e:
+            self._logger.error(e)
+            ShapeContext.logging.error(str(e))
+
+        return False
+
+    def setup(self):
+        try:
+            ShapeModule.run_setup()
+        except Exception as e:
+            self._logger.error(e)
+            ShapeContext.logging.error(str(e))
     
     def close(self):
-        
-        shape_close_fn = getattr(self.module, "tactigon_shape_close", None)
+        try:
+            ShapeModule.run_close()
+        except Exception as e:
+            self._logger.error(e)
 
-        if shape_close_fn:
-            try:
-                self.module.tactigon_shape_close(
-                    self._tskin, 
-                    self._keyboard, 
-                    self._braccio_interface, 
-                    self._zion_interface, 
-                    self._ros2_interface,
-                    self._ironboy_interface, 
-                    self._ollama_interface,
-                    self._mqtt_interface,
-                    self._chords_llm,
-                    self._chords_ml,
-                    self._logging_queue
-                )
-            except Exception as e:
-                self._logger.error(e)
-
-        if self._ros2_interface:
-            self._ros2_interface.stop()
-
-        if self._ollama_interface:
-            self._ollama_interface = None
-            
-        if self._mqtt_interface:
-            self._mqtt_interface.disconnect()
-            self._mqtt_interface = None
-        
-        if self._chords_llm and self._chords_llm.config.is_valid:
-            self._chords_llm.deinit()
-
+        ShapeContext.clear()
 
     def load_module(self, source: str):
         """
@@ -290,187 +152,127 @@ class ShapeThread(ExtensionThread):
         spec.loader.exec_module(self.module)  # type: ignore
 
 
-class ShapesApp(ExtensionApp):
-    config_file_path: str
-    config: list[ShapeConfig]
-    shapes_file_path: str
+class ShapesExtension(WorkerInterface[ShapeConfigWrapper, ShapeThread]):
     keyboard: KeyboardController
     current_id: UUID | None = None
-    logging_queue: LoggingQueue
     in_flight_log: DebugMessage | None = None
 
-    _logger: logging.Logger
-    _ironboy_interface: IronBoyInterface | None = None
-    _braccio_interface: BraccioInterface | None = None
-    _zion_interface: ZionInterface | None = None
-    _ros2_interface: Ros2Interface | None = None
-    _file_manager: FileManager | None = None
-    _chords_llm :  ChordLLMInterface | None = None
-    _chords_ml: ChordMLInterface | None = None
+    @property
+    def init_state_path(self) -> str:
+        return path.join(self._config_path, "init_state.json")
 
-    def __init__(self, config_path: str, flask_app: Flask | None = None):
-        self.config_file_path = path.join(config_path, "config.json")
-        self.shapes_file_path = config_path
-        self.keyboard = KeyboardController()
-        self.logging_queue = LoggingQueue()
-        self._logger = logging.getLogger(ShapesApp.__name__)
+    @property
+    def shapes_file_path(self) -> str:
+        return path.join(self._config_path, "programs")
 
+    @property
+    def shapes(self) -> list[ShapeConfig]:
+        return self._config.shapes if self._config else []
+
+    def post_init(self):
         self.hotkey_list = [("<ctrl>+", "ctrl"), ("<shift>+", "shift"), ("<alt>+", "alt"), ("<ctrl>+<alt>+", "ctrl+alt"), ("<ctrl>+<shift>+", "ctrl+shift")]        
         self.function_list = [("Left arrow", "<left>"), ("Right arrow", "<right>"), ("Up arrow", "<up>"), ("Down arrow", "<down>"), ("Del", "<delete>"), ("Esc", "<esc>"), ("Enter", "<enter>")] + [(F"f{k+1}", F"<f{k+1}>") for k in range(12)]
-        self.wristOptions = [[e.name.capitalize(), e.name] for e in Wrist]
-        self.gripperOptions = [[e.name.capitalize(), e.name] for e in Gripper]
 
-        with open(self.config_file_path) as cfg:
-            self.config = [ShapeConfig.FromJSON(c) for c in json.load(cfg)]
-
-        ExtensionApp.__init__(self, flask_app)
-        
-
-    @property
-    def braccio_interface(self) -> BraccioInterface | None:
-        return self._braccio_interface
-
-    @braccio_interface.setter
-    def braccio_interface(self, braccio_interface: BraccioInterface | None):
-        self._braccio_interface = braccio_interface
-    
-    @property
-    def zion_interface(self) -> ZionInterface | None:
-        return self._zion_interface
-
-    @zion_interface.setter
-    def zion_interface(self, zion_interface: ZionInterface | None):
-        self._zion_interface = zion_interface
-
-    @property
-    def ros2_interface(self) -> Ros2Interface | None:
-        return self._ros2_interface
-
-    @ros2_interface.setter
-    def ros2_interface(self, ros2_interface: Ros2Interface | None):
-        self._ros2_interface = ros2_interface
-
-    @property
-    def ironboy_interface(self) -> IronBoyInterface | None:
-        return self._ironboy_interface
-
-    @ironboy_interface.setter
-    def ironboy_interface(self, ironboy_interface: IronBoyInterface | None):
-        self._ironboy_interface = ironboy_interface
-
-    @property
-    def file_manager(self) -> FileManager | None:
-        return self._file_manager
-    
-    @file_manager.setter
-    def file_manager(self, file_manager: FileManager):
-        self._file_manager = file_manager
-
-    @property
-    def chords_ml(self) -> ChordMLInterface | None:
-        return self._chords_ml
-
-    @chords_ml.setter
-    def chords_ml(self, chords_ml: ChordMLInterface | None):
-        self._chords_ml = chords_ml
-
-    @property
-    def chords_llm(self) -> ChordLLMInterface | None:
-        return self._chords_llm
-
-    @chords_llm.setter
-    def chords_llm(self, chords_llm: ChordLLMInterface | None):
-        self._chords_llm = chords_llm
+    def load_context(self, app: Flask):
+        ShapeContext.set_extension_safe(TSkinInterface.__name__, get_interface(TSkinInterface, app))
+        ShapeContext.set_extension_safe(BraccioInterface.__name__, get_interface(BraccioInterface, app))
+        ShapeContext.set_extension_safe(ZionInterface.__name__, get_interface(ZionInterface, app))
+        ShapeContext.set_extension_safe(Ros2Interface.__name__, get_interface(Ros2Interface, app))
+        ShapeContext.set_extension_safe(IronBoyInterface.__name__, get_interface(IronBoyInterface, app))
+        ShapeContext.set_extension_safe(FileManager.__name__, get_interface(FileManager, app))
+        ShapeContext.set_extension_safe(ChordLLMInterface.__name__, get_interface(ChordLLMInterface, app))
+        ShapeContext.set_extension_safe(ChordMLInterface.__name__, get_interface(ChordMLInterface, app))
 
     def get_log(self) -> DebugMessage | None:
         if self.in_flight_log:
             return self.in_flight_log
         
         try:
-            self.in_flight_log = self.logging_queue.get_nowait()
+            self.in_flight_log = ShapeContext.logging.get_nowait()
             return self.in_flight_log
         except:
             return None
         
     def logging_read(self):
         self._logger.debug("Logging read acknowledged")
+        if self.in_flight_log is None:
+            return
+
         self.in_flight_log = None
+        ShapeContext.logging.task_done()
 
-    def get_state(self, program_id: UUID) -> dict | None:
-        try:
-            folder_path = path.join(self.shapes_file_path, "programs", program_id.hex)
-            state_file_path = path.join(folder_path, "state.json")
+    def get_shape_path(self, program_id: UUID) -> str:
+        return path.join(self.shapes_file_path, program_id.hex)
 
-            with open(state_file_path) as state_json_file:
-                return json.load(state_json_file)
+    def get_shape_state_path(self, program_id: UUID) -> str:
+        return path.join(self.get_shape_path(program_id), "state.json")
 
-        except FileNotFoundError:
-            self._logger.error("Error: The file %s does not exist.", state_file_path)
+    def get_shape_code_path(self, program_id: UUID) -> str:
+        return path.join(self.get_shape_path(program_id), "program.py")
 
-        except json.JSONDecodeError:
-            self._logger.error("Error: The file is not a valid JSON document.")
+    def get_state(self, program_id: UUID | None) -> dict:
+        if program_id:
+            try:
+                state_file_path = self.get_shape_state_path(program_id)
 
-        return None
+                with open(state_file_path) as state_json_file:
+                    return json.load(state_json_file)
+
+            except FileNotFoundError:
+                self._logger.error("Error: The file %s does not exist.", state_file_path)
+
+            except json.JSONDecodeError:
+                self._logger.error("Error: The file is not a valid JSON document.")
+
+        with open(self.init_state_path) as state_json_file:
+            return json.load(state_json_file)
     
-    def get_code(self, program_id: UUID) -> str | None:   
-        try:
-            folder_path = path.join(self.shapes_file_path, "programs", program_id.hex)
-            code_file_path = path.join(folder_path, "program.py")
+    def get_code(self, program_id: UUID | None) -> str | None:
+        if program_id:
+            try:
+                code_file_path = self.get_shape_code_path(program_id)
 
-            with open(code_file_path) as state_json_file:
-                return state_json_file.read()
+                with open(code_file_path) as state_json_file:
+                    return state_json_file.read()
 
-        except FileNotFoundError:
-            self._logger.error("Error: The file %s does not exist.", code_file_path)
+            except FileNotFoundError:
+                self._logger.error("Error: The file %s does not exist.", code_file_path)
 
         return None
 
     def add(self, config: ShapeConfig, program: Program | None = None) -> bool:
-        self.save_config(config)
+        self.save_shape(config)
 
         if not program:
             program = self.get_shape()
 
         return self._save_files(config.id, program)
-    
-    def save_config(self, config: ShapeConfig | None = None):
-        if config:
-            found = False
 
-            for cfg in self.config:
-                if cfg.id == config.id:
-                    cfg.name = config.name
-                    cfg.description = cfg.description
-                    cfg.readonly = config.readonly
-                    cfg.app_file = config.app_file
-                    cfg.created_on = config.created_on
-                    cfg.modified_on = config.modified_on
-                    found = True
-                    break
+    def save_shape(self, config: ShapeConfig):
+        """Inserts or replaces a shape in the configuration and persists it."""
+        shapes = [config if s.id == config.id else s for s in self.shapes]
 
-            if not found:
-                self.config.append(config)
+        if not any(s.id == config.id for s in shapes):
+            shapes.append(config)
 
-        with open(self.config_file_path, "w") as config_file:
-            json.dump([cfg.toJSON() for cfg in self.config], config_file, indent=2)
+        if config.autostart:
+            for s in shapes:
+                if s.id != config.id:
+                    s.autostart = False
+
+        self.save_config(ShapeConfigWrapper(shapes=shapes))
 
     def update(self, config: ShapeConfig, program: Program) -> bool:
         if config.description == IMPORT_DESCRIPTION:
             config.description = ""
 
-        self.save_config(config)
+        self.save_shape(config)
         return self._save_files(config.id, program)
 
     def remove(self, program_id: UUID):
-        filtered_programs = [c for c in self.config if c.id != program_id]
+        self.save_config(ShapeConfigWrapper(shapes=[c for c in self.shapes if c.id != program_id]))
 
-        self.config = filtered_programs
-
-        with open(self.config_file_path, "w") as config_file:
-            json.dump([cfg.toJSON() for cfg in self.config], config_file, indent=2)
-
-        folder_path = path.join(self.shapes_file_path, "programs", program_id.hex)
-        shutil.rmtree(folder_path)
+        shutil.rmtree(self.get_shape_path(program_id), ignore_errors=True)
         
     def create_export_folder(self, config: ShapeConfig, export_file_path: str) -> bool:
         try:
@@ -480,8 +282,8 @@ class ShapesApp(ExtensionApp):
             if not path.exists(export_file_path):
                 makedirs(export_file_path)
 
-            # source_python_file = path.join(self.shapes_file_path, "programs", config.id.hex, "program.py")
-            source_state_file = path.join(self.shapes_file_path, "programs", config.id.hex, "state.json")
+            # source_python_file = path.join(self.get_shape_path(config.id), "program.py")
+            source_state_file = path.join(self.get_shape_path(config.id), "state.json")
 
             with open(config_output_path, "w") as config_file:
                 json.dump(config.toJSON(), config_file, indent=2)
@@ -497,7 +299,7 @@ class ShapesApp(ExtensionApp):
         memory_file = BytesIO()
 
         with zipfile.ZipFile(memory_file, 'w', zipfile.ZIP_DEFLATED) as zf:
-            with open(path.join(self.shapes_file_path, "programs", config.id.hex, "state.json")) as state:
+            with open(path.join(self.get_shape_path(config.id), "state.json")) as state:
                 zf.writestr("state.json", state.read())
             
             zf.writestr("config.json", json.dumps(config.toJSON(), indent=2))
@@ -534,6 +336,7 @@ class ShapesApp(ExtensionApp):
                     config = ShapeConfig.FromJSON(data)
 
                     config.id = uuid4()
+                    config.autostart = False
                     state_data = json.load(state_file)
                     program = Program(
                         state=state_data,
@@ -548,110 +351,104 @@ class ShapesApp(ExtensionApp):
             return None, f"Error importing shape: {e}"
 
     def find_shape_by_id(self, config_id: UUID) -> ShapeConfig | None:
-        return next(filter(lambda x: x.id == config_id, self.config), None)
+        return next(filter(lambda x: x.id == config_id, self.shapes), None)
 
     def find_shape_by_name(self, name: str) -> ShapeConfig | None:
-        return next((c for c in self.config if c.name.strip().lower() == name.strip().lower()), None)
+        return next((c for c in self.shapes if c.name.strip().lower() == name.strip().lower()), None)
 
     def find_shape_by_name_and_not_id(self, name: str, config_id: UUID) -> ShapeConfig | None:
-        return next((c for c in self.config if c.id != config_id and c.name.strip().lower() == name.strip().lower()), None)
+        return next((c for c in self.shapes if c.id != config_id and c.name.strip().lower() == name.strip().lower()), None)
 
-    def get_blocks_config(self, gestures: list[ModelGesture], has_tskin: bool) -> dict:
-        taps = []
-        if has_tskin:
-            for fin_gesture in (OneFingerGesture, TwoFingerGesture):
-                taps.extend([[e.name.replace("_", " "), e.name] for e in fin_gesture if "TAP" in e.name])
+    def get_shape_blocks(self) -> dict:
+        tskin_interface = ShapeContext().get_extension(TSkinInterface)
+        braccio_interface = ShapeContext().get_extension(BraccioInterface)
+        zion_interface = ShapeContext().get_extension(ZionInterface)
+        ros2_interface = ShapeContext().get_extension(Ros2Interface)
+        ironboy_interface = ShapeContext().get_extension(IronBoyInterface)
+        file_manager = ShapeContext().get_extension(FileManager)
+        chords_llm = ShapeContext().get_extension(ChordLLMInterface)
+        chords_ml = ShapeContext().get_extension(ChordMLInterface)
 
-        data = {
-            "has_tskin": has_tskin,
-            "modKeys": self.hotkey_list,
-            "funckeys": self.function_list,
-            "gestures": [(g.label, g.gesture) for g in gestures],
-            "taps": taps,           
-            "wristOptions": self.wristOptions,
-            "gripperOptions": self.gripperOptions,
+        return {
+            "keyboard": {
+                "mod_keys": self.hotkey_list,
+                "func_keys": self.function_list,
+            },
+            "tskin": tskin_interface.get_shape_blocks() if tskin_interface else None,
+            "zion": zion_interface.get_shape_blocks() if zion_interface else None,
+            "braccio": braccio_interface.get_shape_blocks() if braccio_interface else None,
+            "ironboy": ironboy_interface.get_shape_blocks() if ironboy_interface else None,
+            "ros2": ros2_interface.get_shape_blocks() if ros2_interface else None,
+            "file_manager": file_manager.get_shape_blocks() if file_manager else None,
+            "chords_llm": chords_llm.get_shape_blocks() if chords_llm else None,
+            "chords_ml": chords_ml.get_shape_blocks() if chords_ml else None,
+            "ollama": OllamaInterface.get_shape_blocks()
         }
-
-        return data
     
     def get_speech_block_config(self, tspeechobject: TSpeechObject) -> list:
         args = []
 
         for s in tspeechobject.t_speech:
-            walk(args, s)
+            TSkinInterface.walk(args, s)
 
         return args
+
+    def get_shape_config(self, config_id: UUID) -> ShapeConfig | None:
+        return next((c for c in self.shapes if c.id == config_id), None)
+
+    def get_first_or_default_config(self) -> ShapeConfig:
+        return self.shapes[0] if self.shapes else ShapeConfig.Default()
     
     def get_shape(self, uuid: UUID | None = None) -> Program:
-        code = None
+        return Program(
+            state=self.get_state(uuid), 
+            code=self.get_code(uuid)
+        )
 
-        if uuid:
-            state = self.get_state(uuid)
-            code = self.get_code(uuid)
-        else:
-            state_file = path.join(self.shapes_file_path, "init_state.json")
-            with open(state_file) as state_json_file:
-                state = json.load(state_json_file)
+    def create_worker(self, config: ShapeConfigWrapper) -> ShapeThread:
+        shape = next((s for s in config.shapes if s.id == self.current_id), None)
 
-        return Program(state, code)
+        if not shape:
+            raise ValueError(f"Configuration not found for {self.current_id}")
 
-    def start(self, config_id: UUID, tskin: TSkin | None = None) -> Tuple[bool, str] | None:
-        if self.is_running:
+        self._logger.info(f"Starting Shape {shape.name}")
+        return ShapeThread(
+            app=shape,
+            code_path=self.get_shape_code_path(shape.id),
+        )
+
+    def start_shape(self, config_id: UUID) -> Tuple[bool, str]:
+        if self.running:
             self.stop()
 
-        for _config in self.config:
-            if _config.id == config_id:
+        if not self.find_shape_by_id(config_id):
+            return (False, "Config not found")
 
-                current_program = self.get_shape(_config.id)
+        if self.get_code(config_id) is None:
+            return (False, "Code not found")
 
-                if current_program.code is None:
-                    return (False, "Code not found")
+        self.current_id = config_id
+        try:
+            self.start()
+        except Exception as e:
+            self._logger.error("Cannot start Shape %s", e)
+            ShapeContext.clear()
+            self.stop()
+            return (False, str(e))
 
-                self.current_id = _config.id
-                try:
-                    self.thread = ShapeThread(
-                        base_path=self.shapes_file_path, 
-                        app=_config, 
-                        tskin=tskin, 
-                        keyboard=self.keyboard,
-                        braccio=self.braccio_interface, 
-                        zion=self.zion_interface, 
-                        ros2=self.ros2_interface,
-                        ironboy=self.ironboy_interface, 
-                        file_manager=self.file_manager,
-                        chords_llm=self.chords_llm,
-                        chords_ml=self.chords_ml,
-                        logging_queue=self.logging_queue,
-                    ) 
-                    self.thread.start()
-                except Exception as e:
-                    self._logger.error("Cannot start Shape %s", e)
-                    self.current_id = None
-                    if self.thread:
-                        try:
-                            self.thread.stop()
-                        except:
-                            pass
-                    self.thread = None
-                    return (False, str(e))
-                return (True, "")
+        return (True, "")
 
-        return None
-    
     def stop(self):
-        ExtensionApp.stop(self)
+        super().stop()
+        # resettare il nome qui spegne lo shape, la shapeapp è gia spenta dal before_request
+        self.current_id = None
         self.in_flight_log = None
 
-        while True:
-            try:
-                _ = self.logging_queue.get_nowait()
-            except:
-                break
-
     def _save_files(self, config_id: UUID, program: Program) -> bool:
-        folder_path = path.join(self.shapes_file_path, "programs", config_id.hex)
-        python_file_path = path.join(folder_path, 'program.py')
-        state_file_path = path.join(folder_path, 'state.json')
+        
+        folder_path = self.get_shape_path(config_id)
+        python_file_path = self.get_shape_code_path(config_id)
+        state_file_path = self.get_shape_state_path(config_id)
 
         if not path.exists(folder_path):
             makedirs(folder_path)
@@ -664,5 +461,18 @@ class ShapesApp(ExtensionApp):
             json.dump(program.state, state_json_file, indent=2)
         
         return True
+
+    def autostart(self) -> bool:
+        config = next((c for c in self.shapes if c.autostart), None)
+
+        if not config:
+            return False
+
+        status, error = self.start_shape(config.id)
+
+        if not status:
+            self._logger.error("Autostart of '%s' failed: %s", config.name, error)
+        else:
+            self._logger.info("Shape '%s' autostarted", config.name)
         
-    
+        return status

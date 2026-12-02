@@ -17,40 +17,35 @@
 # - Stefano Barbareschi
 #********************************************************************************/
 
-var recordingBasePath = "./Recordings";
-function loadCustomBlocks(response) {
-    const gestures = response?.gestures?.length ? response.gestures : [["---", "none"]];
-    const modKeys = response ? response.modKeys : [];
-    const funcKeys = response ? response.funckeys : [];
-    const taps     = response?.taps?.length ? response.taps : [["---", "none"]];
-    const wristOptions = response ? response.wristOptions : [];
-    const gripperOptions = response ? response.gripperOptions : [];
-    const speechs = response?.speechs?.length ? response.speechs : [["---", "none"]];
-    const zion = response ? response.zion : [];
-    const ros2 = response ? response.ros2 : {};
-    const ironboy = response ? response.ironboy : [];
-    const ollama = response ? response.ollama : {};
-    const file_manager = response ? response.file_manager : {};
-    const chords_ml = response ? response.chords_ml : {};
-    const chords_llm = response ? response.chords_llm : {};
+const RECORDING_BASE_PATH = "Recordings";
+const DEFAULT_OPTIONS = [["---", ""]]
+
+function get_options_safe(arr) {
+    if (Array.isArray(arr) && arr.length > 0){
+        return arr;
+    }
+
+    return DEFAULT_OPTIONS;
+}
 
 
+function loadCustomBlocks(data) {
+    console.log(data)
     loadShapesBlocks();
-    loadTSkinBlocks(gestures, taps);
-    loadSpeechBlocks(speechs,file_manager);
-    loadKeyboardBlocks(funcKeys, modKeys);
-    loadBraccioBlocks(wristOptions, gripperOptions);
-    loadZionBlocks(zion);
-    loadRos2Blocks(ros2);
-    loadIronBoyBlocks(ironboy);
-    loadOllamaBlocks(ollama);
+    loadTSkinBlocks(data.tskin);
+    loadSpeechBlocks(data.tskin);
+    loadKeyboardBlocks(data.keyboard);
+    loadBraccioBlocks(data.braccio);
+    loadZionBlocks(data.zion);
+    loadRos2Blocks(data.ros2);
+    loadIronBoyBlocks(data.ironboy);
+    loadOllamaBlocks(data.ollama);
     loadMQTTBlocks();
     loadDictionaryBlocks();
     loadCameraBlocks();
-    loadChordsBlocks(chords_ml, chords_llm, file_manager);
+    loadChordsBlocks(data.chords_ml, data.chords_llm, data.file_manager);
 
-
-
+    
     const blocksDefinitions = Blockly.common.createBlockDefinitionsFromJsonArray([
         {
             "type": "tactigon_shape_function",
@@ -245,7 +240,7 @@ function loadDictionaryBlocks() {
     Blockly.common.defineBlocks(blocksDefinitions);
 }
 
-function loadTSkinBlocks(gestures, taps, speechs, speech_api) {
+function loadTSkinBlocks(tskin) {
     Blockly.Blocks['tskin_gesture_list'] = {
         init: function () {
             this.jsonInit({
@@ -255,7 +250,7 @@ function loadTSkinBlocks(gestures, taps, speechs, speech_api) {
                     {
                         "type": "field_dropdown",
                         "name": "gesture",
-                        "options": gestures
+                        "options": get_options_safe(tskin?.gestures)
                     }
                 ],
                 "output": "Boolean",
@@ -265,6 +260,27 @@ function loadTSkinBlocks(gestures, taps, speechs, speech_api) {
             });
         }
     };
+
+    Blockly.Blocks['tskin_touch_list'] = {
+        init: function () {
+            this.jsonInit({
+                "type": "tskin_touch_list",
+                "message0": "%1",
+                "args0": [
+                    {
+                        "type": "field_dropdown",
+                        "name": "touch",
+                        "options": get_options_safe(tskin?.taps)
+                    }
+                ],
+                "output": "Boolean",
+                "colour": "#EB6152",
+                "tooltip": "Get Tactigon Skin touchpad gesture",
+                "helpUrl": ""
+            });
+        }
+    };
+
 
     Blockly.Blocks['tskin_take_angle'] = {
         init: function () {
@@ -331,40 +347,18 @@ function loadTSkinBlocks(gestures, taps, speechs, speech_api) {
             });
         }
     };
-
-    Blockly.Blocks['tskin_touch_list'] = {
-        init: function () {
-            this.jsonInit({
-                "type": "tskin_touch_list",
-                "message0": "%1",
-                "args0": [
-                    {
-                        "type": "field_dropdown",
-                        "name": "touch",
-                        "options": taps
-                    }
-                ],
-                "output": "Boolean",
-                "colour": "#EB6152",
-                "tooltip": "Get Tactigon Skin touchpad gesture",
-                "helpUrl": ""
-            });
-        }
-    };
 }
 
-function loadSpeechBlocks(speechs, file_manager) {
+function loadSpeechBlocks(tskin) {
     let args = [];
     let message = "Voice command:";
-    let optionMapping;
-    let recordingBasePath;
 
-    if (Array.isArray(speechs)) {
-        for (let i = 0; i < speechs.length; i++) {
+    if (Array.isArray(tskin?.speech)) {
+        for (let i = 0; i < tskin.speech.length; i++) {
             message += " %" + (i + 1);
 
             if (i == 0) {
-                const initialOptions = speechs[i]?._init_;
+                const initialOptions = tskin.speech[i]?._init_;
 
                 args.push({
                     "type": "field_dropdown",
@@ -374,10 +368,10 @@ function loadSpeechBlocks(speechs, file_manager) {
                         : [["---", ""]]
                 });
             } else {
-                optionMapping = {};
+                let optionMapping = {};
 
-                Object.keys(speechs[i] || {}).forEach(element => {
-                    const values = speechs[i][element];
+                Object.keys(tskin.speech[i] || {}).forEach(element => {
+                    const values = tskin.speech[i][element];
 
                     if (Array.isArray(values)) {
                         optionMapping[element] = values.map(k => [k, k]);
@@ -399,18 +393,7 @@ function loadSpeechBlocks(speechs, file_manager) {
                 });
             }
         }
-    } else {
-        console.warn("speechs is not an array:", speechs);
-    }
-
-    const files = Array.isArray(file_manager) ? file_manager : [];
-
-    const recFolder = files.find(
-        el => el.directory?.name === "Recordings"
-    );
-
-    recordingBasePath =
-        recFolder?.directory?.base_path ?? "./Recordings";
+    } 
 
     Blockly.Blocks['tskin_listen'] = {
         init: function () {
@@ -474,7 +457,7 @@ function loadSpeechBlocks(speechs, file_manager) {
     // };
 }
 
-function loadKeyboardBlocks(funcKeys, modKeys) {
+function loadKeyboardBlocks(keyboard) {
     Blockly.Blocks['keyboard_press'] = {
         init: function () {
             this.jsonInit({
@@ -505,7 +488,7 @@ function loadKeyboardBlocks(funcKeys, modKeys) {
                     {
                         "type": "field_dropdown",
                         "name": "function_key",
-                        "options": funcKeys
+                        "options": get_options_safe(keyboard?.func_keys)
                     }
                 ],
                 "output": "KeyboardShortcut",
@@ -525,12 +508,12 @@ function loadKeyboardBlocks(funcKeys, modKeys) {
                     {
                         "type": "field_dropdown",
                         "name": "mod_key",
-                        "options": modKeys
+                        "options": get_options_safe(keyboard?.mod_keys)
                     },
                     {
                         "type": "field_dropdown",
                         "name": "function_key",
-                        "options": funcKeys
+                        "options": get_options_safe(keyboard?.func_keys)
                     }
                 ],
                 "output": "KeyboardShortcut",
@@ -550,17 +533,17 @@ function loadKeyboardBlocks(funcKeys, modKeys) {
                     {
                         "type": "field_dropdown",
                         "name": "mod_key_1",
-                        "options": modKeys
+                        "options": get_options_safe(keyboard?.mod_keys)
                     },
                     {
                         "type": "field_dropdown",
                         "name": "mod_key_2",
-                        "options": modKeys
+                        "options": get_options_safe(keyboard?.mod_keys)
                     },
                     {
                         "type": "field_dropdown",
                         "name": "function_key",
-                        "options": funcKeys
+                        "options": get_options_safe(keyboard?.func_keys)
                     }
                 ],
                 "output": "KeyboardShortcut",
@@ -609,7 +592,7 @@ function loadKeyboardBlocks(funcKeys, modKeys) {
                     {
                         "type": "field_dropdown",
                         "name": "mod_key",
-                        "options": modKeys
+                        "options": get_options_safe(keyboard?.mod_keys)
                     },
                     {
                         "type": "field_input",
@@ -642,12 +625,12 @@ function loadKeyboardBlocks(funcKeys, modKeys) {
                     {
                         "type": "field_dropdown",
                         "name": "mod_key_1",
-                        "options": modKeys
+                        "options": get_options_safe(keyboard?.mod_keys)
                     },
                     {
                         "type": "field_dropdown",
                         "name": "mod_key_2",
-                        "options": modKeys
+                        "options": get_options_safe(keyboard?.mod_keys)
                     },
                     {
                         "type": "field_input",
@@ -673,7 +656,7 @@ function loadKeyboardBlocks(funcKeys, modKeys) {
     };
 }
 
-function loadBraccioBlocks(wristOptions, gripperOptions) {
+function loadBraccioBlocks(braccio) {
     Blockly.Blocks['braccio_move'] = {
         init: function () {
             this.jsonInit({
@@ -714,7 +697,7 @@ function loadBraccioBlocks(wristOptions, gripperOptions) {
                     {
                         "type": "field_dropdown",
                         "name": "wrist",
-                        "options": wristOptions
+                        "options": get_options_safe(braccio?.wrist)
                     }
                 ],
                 "previousStatement": null,
@@ -735,7 +718,7 @@ function loadBraccioBlocks(wristOptions, gripperOptions) {
                     {
                         "type": "field_dropdown",
                         "name": "gripper",
-                        "options": gripperOptions
+                        "options": get_options_safe(braccio?.gripper)
                     }
                 ],
                 "previousStatement": null,
@@ -1043,7 +1026,7 @@ function loadRos2Blocks(ros2blocks) {
                 {
                     "type": "field_dropdown",
                     "name": "command",
-                    "options": ros2blocks.commands
+                    "options": ros2blocks.commands.length > 0 ? ros2blocks.commands : DEFAULT_OPTIONS,
                 }
             ],
             "previousStatement": null,
@@ -1720,382 +1703,15 @@ import logging
 import pandas as pd
 from numbers import Number
 from datetime import datetime
-from tactigon_shapes.modules.shapes.extension import ShapesPostAction, LoggingQueue
-from tactigon_shapes.modules.braccio.extension import BraccioInterface, CommandStatus, Wrist, Gripper
-from tactigon_shapes.modules.zion.extension import ZionInterface, Scope, AlarmSearchStatus, AlarmSeverity
-from tactigon_shapes.modules.ros2.extension import Ros2Interface
-from tactigon_shapes.modules.ros2.models import RosMessageTypes, String, Bool, Float64, Int64
-from tactigon_shapes.modules.tskin.models import TSkin, Gesture, Touch, OneFingerGesture, TwoFingerGesture, TSpeechObject, TSpeech, HotWord
-from tactigon_shapes.modules.ironboy.extension import IronBoyInterface, IronBoyCommand
-from tactigon_shapes.modules.ollama.extension import OllamaInterface
-from tactigon_shapes.modules.ollama.models import LLMPromptRequest
-from tactigon_shapes.modules.mqtt.extension import MQTTClient
-from tactigon_shapes.modules.chords.extension import ChordLLMInterface, ChordMLInterface
+from pynput.keyboard import HotKey
+from std_msgs.msg import String, Int16, Int32, UInt16, UInt32, Bool, Byte, Float32, Float64, Int8, UInt8, Int64, UInt64, ColorRGBA
+from tactigon_ironboy.models import IronBoyCommand
+from tactigon_shapes.modules.shapes.module import ShapeModule
+from tactigon_shapes.modules.shapes.queue import LoggingQueue
+from tactigon_shapes.modules.tskin.models import HotWord
+from tactigon_shapes.modules.braccio.models import Wrist, Gripper
+from tactigon_shapes.modules.zion.models import Scope, AlarmSeverity, AlarmSearchStatus
 from tactigon_shapes.modules.chords.models import ChordLLMAgentStateEnum, ChordsMLModelStateEnum
-from pynput.keyboard import Controller as KeyboardController, HotKey, KeyCode
-from typing import Union, Any
-
-logger = logging.getLogger(__name__)
-
-def check_gesture(gesture: Gesture | None, gesture_to_find: str) -> bool:
-    if not gesture:
-        return False
-    
-    return gesture.gesture == gesture_to_find
-
-def check_touch(touch: Touch | None, finger_gesture: str) -> bool:
-    if not touch:
-        return False
-    _g_one = None
-    try:
-        _g_one = OneFingerGesture[finger_gesture]
-        if touch.one_finger == _g_one:
-            return True
-    except:
-        pass
-    _g_two = None
-    try:
-        _g_two = TwoFingerGesture[finger_gesture]
-        if touch.two_finger == _g_two:
-            return True
-    except:
-        pass
-    return False
-
-def check_speech(tskin: TSkin | None, logging_queue: LoggingQueue, hotwords: list[Union[HotWord, list[HotWord]]]):
-    def build_tspeech(hws: list[Union[HotWord, list[HotWord]]]) -> TSpeechObject | None:
-        if not hws:
-            return None
-
-        hw, *rest = hws
-
-        return TSpeechObject(
-            [
-                TSpeech(hw, build_tspeech(rest))
-            ]
-        )
-
-    tspeech = build_tspeech(hotwords)
-
-    if tskin and tspeech and tskin.can_listen:
-        debug(logging_queue, f"Waiting for command...")
-        r = tskin.listen(tspeech)
-        if r:
-            debug(logging_queue, "listening....")
-            t = None
-            while True:
-                t = tskin.transcription
-
-                if t:
-                    break
-
-                text_so_far = tskin.text_so_far
-                if text_so_far:
-                    debug(logging_queue, f"listening: {text_so_far}")
-                    
-                time.sleep(tskin.TICK)
-
-            if t and t.path is not None:
-                debug(logging_queue, f"Command found: {[hw.word for hw in t.path]}")
-                return [hw.word for hw in t.path]
-
-    debug(logging_queue, "Cannot listen...")
-    return []
-
-def keyboard_press(keyboard: KeyboardController, commands: list[KeyCode]):
-    for k in commands:
-        _k = k.char if isinstance(k, KeyCode) and k.char else k
-        keyboard.press(_k)
-    for k in commands[::-1]:
-        _k = k.char if isinstance(k, KeyCode) and k.char else k
-        keyboard.release(_k)
-
-def braccio_move(braccio: BraccioInterface | None, logging_queue: LoggingQueue, x: float, y: float, z: float):
-    if braccio:
-        res = braccio.move(x, y, z)
-        if res:
-            if res[0]:
-                debug(logging_queue, f"Braccio command executed in {round(res[2], 2)}s.")
-            else:
-                debug(logging_queue, f"Braccio command error: {res[1].name}")
-        else:
-            debug(logging_queue, "Braccio not connected")
-    else:
-        debug(logging_queue, "Braccio not configured")
-
-def braccio_wrist(braccio: BraccioInterface | None, logging_queue: LoggingQueue, wrist: Wrist):
-    if braccio:
-        res = braccio.wrist(wrist)
-        if res:
-            if res[0]:
-                debug(logging_queue, f"Braccio command executed in {round(res[2], 2)}s.")
-            else:
-                debug(logging_queue, f"Braccio command error: {res[1].name}")
-        else:
-            debug(logging_queue, "Braccio not connected")
-    else:
-        debug(logging_queue, "Braccio not configured")
-
-def braccio_gripper(braccio: BraccioInterface | None, logging_queue: LoggingQueue, gripper: Gripper):
-    if braccio:
-        res = braccio.gripper(gripper)
-        if res:
-            if res[0]:
-                debug(logging_queue, f"Braccio command executed in {round(res[2], 2)}s.")
-            else:
-                debug(logging_queue, f"Braccio command error: {res[1].name}")
-        else:
-            debug(logging_queue, "Braccio not connected")
-    else:
-        debug(logging_queue, "Braccio not configured")
-
-def zion_device_last_telemetry(zion: ZionInterface | None, device_id: str, keys: str) -> dict:
-    if not zion:
-        return {}
-    
-    data = zion.device_last_telemetry(device_id, keys)
-
-    if not data:
-        return {}
-
-    return data
-
-def zion_device_attr(zion: ZionInterface | None, device_id: str, scope: Scope, keys: str) -> dict:
-    if not zion:
-        return {}
-    
-    data = zion.device_attr(device_id, scope, keys)
-
-    if not data:
-        return {}
-
-    return data
-
-def zion_device_alarm(zion: ZionInterface | None, device_id: str, severity: AlarmSeverity, search_status: AlarmSearchStatus) -> list[dict]:
-    if not zion:
-        return []
-    
-    data = zion.device_alarm(device_id, severity, search_status)
-
-    return [alarm.toJSON() for alarm in data]
-
-def zion_send_device_last_telemetry(zion: ZionInterface | None, device_id: str, key: str, data) -> bool:
-    if not zion:
-        return False
-
-    payload = {}
-    payload[key] = data
-
-    return zion.send_device_last_telemetry(device_id, payload)
-
-def zion_delete_device_attr(zion: ZionInterface | None, device_id: str, scope: Scope, keys: str) -> bool:
-    if not zion:
-        return False
-
-    return zion.delete_device_attr(device_id, scope, keys)
-
-def zion_send_device_attr(zion: ZionInterface | None, device_id: str, scope: Scope, key: str, data) -> bool:
-    if not zion:
-        return False
-
-    payload = {}
-    payload[key] = data
-
-    return zion.send_device_attr(device_id, payload, scope)    
-
-def zion_send_device_alarm(zion: ZionInterface | None, device_id: str, name: str) -> bool:
-    if not zion:
-        return False
-
-    return zion.upsert_device_alarm(device_id, name, name) 
-
-def debug(logging_queue: LoggingQueue, msg: Any):
-    logger.info(f"messaggio da debuggare : {msg}")
-    if isinstance(msg,(float)):
-        rounded=round(msg,4)
-        logging_queue.debug(str(rounded))
-    elif isinstance(msg, types.GeneratorType):
-        for line in msg:
-            logging_queue.prompt(line)
-    else:
-        logging_queue.debug(str(msg).replace("\\n","<br>"))
-
-def iron_boy_command(ironboy: IronBoyInterface | None, logging_queue: LoggingQueue, cmd: IronBoyCommand, reps: int = 1):
-    if ironboy:
-        command = ironboy.command(cmd,reps)
-
-        if not command:
-            debug(logging_queue, "command error")
-    else:
-        debug(logging_queue, "ironboy not configured")
-
-def ollama_prompt(ollama: OllamaInterface | None, prompt: str, context: str = ""):
-    if not ollama:
-        return
-
-    prompt_object = LLMPromptRequest(
-        model=ollama.model,
-        prompt=prompt,
-    )
-
-    return ollama.prompt(prompt_object)
-
-def ros2_run(ros2: Ros2Interface | None, command: str):
-    if not ros2:
-        return
-
-    ros2.run(command)
-
-def ros2_publish(ros2: Ros2Interface | None, topic: str, message: RosMessageTypes):
-    if not ros2:
-        return
-    
-    ros2.publish(topic, message)
-
-def mqtt_publish(mqtt: MQTTClient | None, topic: str, payload: Any):
-    if not mqtt:
-        return
-    
-    mqtt.publish(topic, payload)
-
-def mqtt_register(mqtt: MQTTClient | None):
-    if not mqtt:
-        return
-    
-    mqtt.register()
-
-def mqtt_unregister(mqtt: MQTTClient | None):
-    if not mqtt:
-        return
-    
-    mqtt.unregister()
-
-def ros2_get_topics(ros2: Ros2Interface | None):
-    """
-    Returns a list of lists containing the name and the type of the active ROS2 topics.
-    """
-    if not ros2:
-        return []
-    
-    result = ros2.get_topics()
-    return result if result is not None else []
-
-def ros2_get_nodes(ros2: Ros2Interface | None):
-    """
-    Returns a list of strings containing the name of the active ROS2 nodes.
-    """
-    if not ros2:
-        return []
-    
-    result = ros2.get_nodes()
-    return result if result is not None else []
-
-def ros2_is_ready(ros2: Ros2Interface | None) -> bool:
-    if not ros2:
-        return True # Avoid blocking if ros2 is not configured
-    return ros2.is_ros2_node_ready()
-        
-def get_marker_id(payload) -> int:
-    try:
-        _parsed_id = int(payload.get('id', -1))
-        marker_id = _parsed_id if 0 <= _parsed_id <= 999 else -1
-    except (ValueError, TypeError, AttributeError):
-        marker_id = -1
-    return marker_id
-
-def chords_ml_train(chords_ml: ChordMLInterface | None, description: str, data: pd.DataFrame | None, features: list, targets: list):
-    if not chords_ml:
-        return {}
-
-    if data is None:
-        return {}
-
-    return chords_ml.train(description, data, features, targets)
-
-def chords_ml_retrain(chords_ml: ChordMLInterface | None, model_desc: str, new_description: str, data: pd.DataFrame | None, features: list, targets: list):
-    if not chords_ml:
-        return {}
-
-    if data is None:
-        return {}
-
-    return chords_ml.retrain(model_desc, new_description, data, features, targets)
-
-def chords_ml_predict(chords_ml: ChordMLInterface | None, model_desc: str, data: pd.DataFrame | None) -> dict:
-    if not chords_ml:
-        return {}
-
-    if data is None:
-        return {}
-
-    return chords_ml.predict(model_desc, data)
-
-def chords_ml_get_model_state(chords_ml: ChordMLInterface | None, model_id: str):
-    if not chords_ml:
-        return None
-
-    return chords_ml.get_model_state(model_id)
-
-def chords_ml_get_models_info(chords_ml: ChordMLInterface | None):
-    if not chords_ml:
-        return []
-
-    return chords_ml.get_models_info()
-
-def chords_ml_log(chords_ml: ChordMLInterface | None, model_id: str):
-    if not chords_ml:
-        return None
-
-    return chords_ml.get_log(model_id)
-
-def chords_ml_load_dataframe(chords_ml: ChordMLInterface | None, directory: str, file_path: str) -> pd.DataFrame | None:
-    if not chords_ml:
-        return None
-
-    return chords_ml.get_dataframe(file_path)
-
-def chords_llm_stream(chords_llm: ChordLLMInterface | None, user_input: str):
-    if not chords_llm:
-        return None
-
-    return chords_llm.stream(user_input)
-
-def chords_llm_parse_json(chords_llm: ChordLLMInterface | None, llm_output):
-    if not chords_llm:
-        return None
-
-    return chords_llm.parse_json(llm_output)
-
-def chords_llm_upload(chords_llm: ChordLLMInterface | None, file_path: str) -> bool:
-    if not chords_llm:
-        return False
-    
-    return chords_llm.upload(file_path)
-
-def chords_llm_rag(chords_llm: ChordLLMInterface | None) -> bool:
-    if not chords_llm:
-        return False
-    
-    return chords_llm.rag()
-
-def chords_llm_get_chat_status(chords_llm: ChordLLMInterface | None) -> ChordLLMAgentStateEnum | None:
-    if not chords_llm:
-        return None
-
-    status = chords_llm.chat_status()
-
-    return status.status if status else None 
-
-def record_audio(tskin: TSkin | None, logging_queue: LoggingQueue, filename: str, duration: float):
-    if tskin and tskin.can_listen:
-        debug(logging_queue, f"Recording audio for {duration} seconds...")
-        if tskin.record(filename, duration):
-            while tskin.is_recording:
-                time.sleep(tskin.TICK)
-            debug(logging_queue, f"Recording finished. Audio saved to {filename}.")
-            return True
-
-    return False
 
 # ---------- Generated code ---------------
 
@@ -2108,10 +1724,6 @@ function defineCustomGenerators() {
     python.pythonGenerator.forBlock['tactigon_shape_setup'] = function (block, generator) {
         var statements_body = Blockly.Python.statementToCode(block, 'setup_code');
 
-        if (!statements_body) {
-            statements_body = Blockly.Python.INDENT + "pass"
-        }
-
         let variables = block.workspace.getAllVariables().map((v) => {
             return v.name;
         }).join(', ');
@@ -2120,30 +1732,19 @@ function defineCustomGenerators() {
             variables = `${Blockly.Python.INDENT}global ${variables}\n`;
         }
 
-        var code = 'def tactigon_shape_setup(\n' +
-            Blockly.Python.INDENT + Blockly.Python.INDENT + 'tskin: TSkin | None,\n' +
-            Blockly.Python.INDENT + Blockly.Python.INDENT + 'keyboard: KeyboardController,\n' +
-            Blockly.Python.INDENT + Blockly.Python.INDENT + 'braccio: BraccioInterface | None,\n' +
-            Blockly.Python.INDENT + Blockly.Python.INDENT + 'zion: ZionInterface | None,\n' +
-            Blockly.Python.INDENT + Blockly.Python.INDENT + 'ros2: Ros2Interface | None,\n' +
-            Blockly.Python.INDENT + Blockly.Python.INDENT + 'ironboy: IronBoyInterface | None,\n' +
-            Blockly.Python.INDENT + Blockly.Python.INDENT + 'ollama: OllamaInterface | None,\n' +
-            Blockly.Python.INDENT + Blockly.Python.INDENT + 'mqtt: MQTTClient | None,\n' +
-            Blockly.Python.INDENT + Blockly.Python.INDENT + 'chords_llm: ChordLLMInterface | None,\n' +
-            Blockly.Python.INDENT + Blockly.Python.INDENT + 'chords_ml: ChordMLInterface | None,\n' +
-            Blockly.Python.INDENT + Blockly.Python.INDENT + 'logging_queue: LoggingQueue):\n\n' +
+        if (!statements_body && variables.length == 0) {
+            statements_body = Blockly.Python.INDENT + "pass"
+        }
+
+        var code = 'def tactigon_shape_setup():\n' +
             variables +
-            statements_body;
+            statements_body + '\nShapeModule.setup = tactigon_shape_setup\n\n';
         return code;
     };
 
     python.pythonGenerator.forBlock['tactigon_shape_close'] = function (block, generator) {
         var statements_body = Blockly.Python.statementToCode(block, 'setup_code');
 
-        if (!statements_body) {
-            statements_body = Blockly.Python.INDENT + "pass"
-        }
-
         let variables = block.workspace.getAllVariables().map((v) => {
             return v.name;
         }).join(', ');
@@ -2152,30 +1753,19 @@ function defineCustomGenerators() {
             variables = `${Blockly.Python.INDENT}global ${variables}\n`;
         }
 
-        var code = 'def tactigon_shape_close(\n' +
-            Blockly.Python.INDENT + Blockly.Python.INDENT + 'tskin: TSkin | None,\n' +
-            Blockly.Python.INDENT + Blockly.Python.INDENT + 'keyboard: KeyboardController,\n' +
-            Blockly.Python.INDENT + Blockly.Python.INDENT + 'braccio: BraccioInterface | None,\n' +
-            Blockly.Python.INDENT + Blockly.Python.INDENT + 'zion: ZionInterface | None,\n' +
-            Blockly.Python.INDENT + Blockly.Python.INDENT + 'ros2: Ros2Interface | None,\n' +
-            Blockly.Python.INDENT + Blockly.Python.INDENT + 'ironboy: IronBoyInterface | None,\n' +
-            Blockly.Python.INDENT + Blockly.Python.INDENT + 'ollama: OllamaInterface | None,\n' +
-            Blockly.Python.INDENT + Blockly.Python.INDENT + 'mqtt: MQTTClient | None,\n' +
-            Blockly.Python.INDENT + Blockly.Python.INDENT + 'chords_llm: ChordLLMInterface | None,\n' +
-            Blockly.Python.INDENT + Blockly.Python.INDENT + 'chords_ml: ChordMLInterface | None,\n' +
-            Blockly.Python.INDENT + Blockly.Python.INDENT + 'logging_queue: LoggingQueue):\n\n' +
+        if (!statements_body && variables.length == 0) {
+            statements_body = Blockly.Python.INDENT + "pass"
+        }
+
+        var code = 'def tactigon_shape_close():\n' +
             variables +
-            statements_body;
+            statements_body+ '\nShapeModule.close = tactigon_shape_close\n\n';
         return code;
     };
 
     python.pythonGenerator.forBlock['tactigon_shape_function'] = function (block, generator) {
         var statements_body = Blockly.Python.statementToCode(block, 'BODY');
 
-        if (!statements_body) {
-            statements_body = Blockly.Python.INDENT + "pass"
-        }
-
         let variables = block.workspace.getAllVariables().map((v) => {
             return v.name;
         }).join(', ');
@@ -2184,23 +1774,15 @@ function defineCustomGenerators() {
             variables = `${Blockly.Python.INDENT}global ${variables}\n`;
         }
 
-        var code = 'def tactigon_shape_function(\n' +
-            Blockly.Python.INDENT + Blockly.Python.INDENT + 'tskin: TSkin | None,\n' +
-            Blockly.Python.INDENT + Blockly.Python.INDENT + 'keyboard: KeyboardController,\n' +
-            Blockly.Python.INDENT + Blockly.Python.INDENT + 'braccio: BraccioInterface | None,\n' +
-            Blockly.Python.INDENT + Blockly.Python.INDENT + 'zion: ZionInterface | None,\n' +
-            Blockly.Python.INDENT + Blockly.Python.INDENT + 'ros2: Ros2Interface | None,\n' +
-            Blockly.Python.INDENT + Blockly.Python.INDENT + 'ironboy: IronBoyInterface | None,\n' +
-            Blockly.Python.INDENT + Blockly.Python.INDENT + 'ollama: OllamaInterface | None,\n' +
-            Blockly.Python.INDENT + Blockly.Python.INDENT + 'mqtt: MQTTClient | None,\n' +
-            Blockly.Python.INDENT + Blockly.Python.INDENT + 'chords_llm: ChordLLMInterface | None,\n' +
-            Blockly.Python.INDENT + Blockly.Python.INDENT + 'chords_ml: ChordMLInterface | None,\n' +
-            Blockly.Python.INDENT + Blockly.Python.INDENT + 'logging_queue: LoggingQueue):\n\n' +
+        if (!statements_body && variables.length == 0) {
+            statements_body = Blockly.Python.INDENT + "pass"
+        }
+
+        var code = 'def tactigon_shape_function():\n' +
             variables +
-            Blockly.Python.INDENT + "gesture = tskin.gesture if tskin else None\n" +
-            Blockly.Python.INDENT + "touch = tskin.touch if tskin else None\n" +
             statements_body + '\n' +
-            Blockly.Python.INDENT + "return True\n";
+            Blockly.Python.INDENT + "return True\n\n" +
+            'ShapeModule.function = tactigon_shape_function\n\n';
         return code;
     };
 
@@ -2222,7 +1804,7 @@ function defineCustomGenerators() {
 function defineShapesGenerators() {
     python.pythonGenerator.forBlock['tactigon_shape_debug'] = function (block, generator) {
         var message = generator.valueToCode(block, 'TEXT', python.Order.ATOMIC);
-        var code = `debug(logging_queue, ${message})\n`;
+        var code = `ShapeModule.debug(${message})\n`;
         return code;
     };
 
@@ -2240,26 +1822,26 @@ function defineShapesGenerators() {
 function defineTSkinGenerators() {
     python.pythonGenerator.forBlock['tskin_gesture_list'] = function (block) {
         var gesture = block.getFieldValue('gesture');
-        var code = `check_gesture(gesture, "${gesture}")`;
+        var code = `ShapeModule.check_gesture("${gesture}")`;
         return [code, Blockly.Python.ORDER_ATOMIC];
     };
 
     python.pythonGenerator.forBlock['tskin_take_angle'] = function (block, generator) {
         var angle = block.getFieldValue('angle');
-        var code = `tskin.angle.${angle} if tskin.angle else 0`;
+        var code = `ShapeModule.tskin_angle("${angle}")`;
         return [code, Blockly.Python.ORDER_ATOMIC];
     };
 
     python.pythonGenerator.forBlock['tskin_take_gyro'] = function (block, generator) {
         var gyro = block.getFieldValue('gyro');
-        var code = `tskin.gyro.${gyro} if tskin.gyro else 0`;
+        var code = `ShapeModule.tskin_gyro("${gyro}")`;
         return [code, Blockly.Python.ORDER_ATOMIC];
     };
 
     python.pythonGenerator.forBlock['tskin_touch_list'] = function (block, generator) {
         var touchType = block.getFieldValue('touch');
 
-        var code = `check_touch(touch, "${touchType}")`
+        var code = `ShapeModule.check_touch("${touchType}")`
 
         return [code, Blockly.Python.ORDER_ATOMIC];
     };
@@ -2277,7 +1859,7 @@ function defineSpeechGenerators() {
             })
             .join(", ");
 
-        var code = `check_speech(tskin, logging_queue, [${args}])`
+        var code = `ShapeModule.check_speech([${args}])`
         return [code, Blockly.Python.ORDER_ATOMIC];
     };
 
@@ -2285,7 +1867,7 @@ function defineSpeechGenerators() {
         let filename = generator.valueToCode(block, 'filename', python.Order.ATOMIC);
         let seconds = generator.valueToCode(block, 'seconds', python.Order.ATOMIC);
 
-        return `record_audio(tskin,logging_queue,os.path.join("${recordingBasePath}", ${filename}), ${seconds})\n`
+        return `ShapeModule.record_audio(os.path.join("${RECORDING_BASE_PATH}", ${filename}), ${seconds})\n`
     };
 
     // python.pythonGenerator.forBlock['tskin_play'] = function (block, generator) {
@@ -2298,7 +1880,7 @@ function defineSpeechGenerators() {
 function defineKeyboardGenerators() {
     python.pythonGenerator.forBlock['keyboard_press'] = function (block, generator) {
         var message = generator.valueToCode(block, 'NAME', python.Order.ATOMIC);
-        var code = `keyboard_press(keyboard, HotKey.parse(${message}))\n`;
+        var code = `ShapeModule.keyboard_press(HotKey.parse(${message}))\n`;
         return code;
     };
 
@@ -2350,19 +1932,19 @@ function defineBraccioGenerators() {
         const x = generator.valueToCode(block, 'x', python.Order.ATOMIC);
         const y = generator.valueToCode(block, 'y', python.Order.ATOMIC);
         const z = generator.valueToCode(block, 'z', python.Order.ATOMIC);
-        const code = `braccio_move(braccio, logging_queue, ${x}, ${y}, ${z})\n`;
+        const code = `ShapeModule.braccio_move(${x}, ${y}, ${z})\n`;
         return code;
     };
 
     python.pythonGenerator.forBlock['braccio_wrist'] = function (block, generator) {
         const x = block.getFieldValue('wrist');
-        const code = `braccio_wrist(braccio, logging_queue, Wrist['${x}'])\n`;
+        const code = `ShapeModule.braccio_wrist(Wrist['${x}'])\n`;
         return code;
     };
 
     python.pythonGenerator.forBlock['braccio_gripper'] = function (block, generator) {
         const x = block.getFieldValue('gripper');
-        const code = `braccio_gripper(braccio, logging_queue, Gripper['${x}'])\n`;
+        const code = `ShapeModule.braccio_gripper(Gripper['${x}'])\n`;
         return code;
     };
 }
@@ -2436,7 +2018,7 @@ function defineZionGenerators() {
         var device = generator.valueToCode(block, 'device', python.Order.ATOMIC);
         var keys = generator.valueToCode(block, 'keys', python.Order.ATOMIC);
 
-        var code = `zion_device_last_telemetry(zion, ${device}, ${keys})`
+        var code = `ShapeModule.zion_device_last_telemetry(${device}, ${keys})`
 
         return [code, Blockly.Python.ORDER_ATOMIC];
     };
@@ -2446,7 +2028,7 @@ function defineZionGenerators() {
         const key = generator.valueToCode(block, 'key', python.Order.ATOMIC);
         const payload = generator.valueToCode(block, 'payload', python.Order.ATOMIC);
 
-        const code = `zion_send_device_last_telemetry(zion, ${device}, ${key}, ${payload})`
+        const code = `ShapeModule.zion_send_device_last_telemetry(${device}, ${key}, ${payload})`
 
         return [code, Blockly.Python.ORDER_ATOMIC];
     };
@@ -2457,7 +2039,7 @@ function defineZionGenerators() {
         const key = generator.valueToCode(block, 'key', python.Order.ATOMIC);
         const payload = generator.valueToCode(block, 'payload', python.Order.ATOMIC);
 
-        const code = `zion_send_device_attr(zion, ${device}, ${scope}, ${key}, ${payload})`
+        const code = `ShapeModule.zion_send_device_attr(${device}, ${scope}, ${key}, ${payload})`
 
         return [code, Blockly.Python.ORDER_ATOMIC];
     };
@@ -2468,7 +2050,7 @@ function defineZionGenerators() {
         var scope = generator.valueToCode(block, 'scope', python.Order.ATOMIC);
         var keys = generator.valueToCode(block, 'keys', python.Order.ATOMIC);
 
-        var code = `zion_device_attr(zion, ${device}, ${scope}, ${keys})`
+        var code = `ShapeModule.zion_device_attr(${device}, ${scope}, ${keys})`
 
         return [code, Blockly.Python.ORDER_ATOMIC];
     };
@@ -2478,7 +2060,7 @@ function defineZionGenerators() {
         var severity = generator.valueToCode(block, 'severity', python.Order.ATOMIC);
         var search_status = generator.valueToCode(block, 'search_status', python.Order.ATOMIC);
 
-        var code = `zion_device_alarm(zion, ${device}, ${severity}, ${search_status})`
+        var code = `ShapeModule.zion_device_alarm(${device}, ${severity}, ${search_status})`
 
         return [code, Blockly.Python.ORDER_ATOMIC];
     };
@@ -2487,7 +2069,7 @@ function defineZionGenerators() {
         var device = generator.valueToCode(block, 'device', python.Order.ATOMIC);
         var name = generator.valueToCode(block, 'name', python.Order.ATOMIC);
 
-        var code = `zion_send_device_alarm(zion, ${device}, ${name})`
+        var code = `ShapeModule.zion_send_device_alarm(${device}, ${name})`
 
         return [code, Blockly.Python.ORDER_ATOMIC];
     };
@@ -2497,7 +2079,7 @@ function defineZionGenerators() {
         var scope = generator.valueToCode(block, 'scope', python.Order.ATOMIC);
         var key = generator.valueToCode(block, 'key', python.Order.ATOMIC);
 
-        var code = `zion_delete_device_attr(zion,${device},${scope},${key})`
+        var code = `ShapeModule.zion_delete_device_attr(${device}, ${scope}, ${key})`
 
         return [code, Blockly.Python.ORDER_ATOMIC];
     };
@@ -2506,7 +2088,7 @@ function defineZionGenerators() {
 function defineRos2Generators() {
     python.pythonGenerator.forBlock['ros2_command'] = function (block, generator) {
         const command = block.getFieldValue('command');
-        return `ros2_run(ros2, "${command}")\n`;
+        return `ShapeModule.ros2_run("${command}")\n`;
     };
 
     python.pythonGenerator.forBlock['ros2_subscribe'] = function (block, generator) {
@@ -2523,7 +2105,10 @@ function defineRos2Generators() {
         const function_name = clean_topic_names(value_topic);
         const statement_function = generator.statementToCode(block, 'function');
 
-        const code = `def ${function_name}(logging_queue: LoggingQueue):\n` + variables + statement_function;
+        const code = `def ${function_name}():\n` + 
+            variables + 
+            statement_function + '\n' +
+            `ShapeModule.ros2_register_callback("${function_name}", ${function_name})\n\n`;
         return code;
     }
 
@@ -2531,7 +2116,7 @@ function defineRos2Generators() {
         const value_topic = generator.valueToCode(block, 'topic', python.Order.ATOMIC);
         const message_type = generator.valueToCode(block, 'message_type', python.Order.ATOMIC);
 
-        const code = `ros2_publish(ros2, ${value_topic}, ${message_type})\n`
+        const code = `ShapeModule.ros2_publish(${value_topic}, ${message_type})\n`
         return code;
     }
 
@@ -2565,17 +2150,17 @@ function defineRos2Generators() {
     };
 
     python.pythonGenerator.forBlock['ros2_topic_list'] = function (block, generator) {
-        const code = `ros2_get_topics(ros2)`;
+        const code = `ShapeModule.ros2_get_topics()`;
         return [code, python.Order.ATOMIC];
     };
 
     python.pythonGenerator.forBlock['ros2_node_list'] = function (block, generator) {
-        const code = `ros2_get_nodes(ros2)`;
+        const code = `ShapeModule.ros2_get_nodes()`;
         return [code, python.Order.ATOMIC];
     };
 
     python.pythonGenerator.forBlock['ros2_node_ready'] = function (block, generator) {
-        const code = `ros2_is_ready(ros2)`;
+        const code = `ShapeModule.ros2_is_ready()`;
         return [code, python.Order.ATOMIC];
     };
 }
@@ -2584,7 +2169,7 @@ function defineIronBoyGenerators() {
     python.pythonGenerator.forBlock['ironboy_command'] = function (block, generator) {
         const command = generator.valueToCode(block, 'command', python.Order.ATOMIC);
         const reps = generator.valueToCode(block, 'reps', python.Order.ATOMIC);
-        const code = `iron_boy_command(ironboy, logging_queue, ${command}, ${reps})\n`;
+        const code = `ShapeModule.iron_boy_command(${command}, ${reps})\n`;
         return code;
     };
 
@@ -2599,7 +2184,7 @@ function defineOllamaAIGenerators() {
         var prompt = generator.valueToCode(block, 'prompt', python.Order.ATOMIC);
         // var context = generator.valueToCode(block, 'context', python.Order.ATOMIC);
         // var code = `ollama_prompt(ollama, ${prompt}, ${context})`;
-        var code = `ollama_prompt(ollama, ${prompt})`;
+        var code = `ShapeModule.ollama_prompt(${prompt})`;
         return [code, Blockly.Python.ORDER_ATOMIC];
     };
 
@@ -2642,7 +2227,10 @@ function defineMQTTGenerators() {
         const function_name = clean_topic_names(value_topic);
         const statement_function = generator.statementToCode(block, 'function');
 
-        const code = `def ${function_name}(logging_queue: LoggingQueue):\n` + variables + statement_function;
+        const code = `def ${function_name}():\n` + 
+            variables + 
+            statement_function + '\n' +
+            `ShapeModule.mqtt_register_callback("${function_name}", ${function_name})\n\n`;
         return code;
     }
 
@@ -2650,17 +2238,17 @@ function defineMQTTGenerators() {
         const value_payload = generator.valueToCode(block, 'payload', python.Order.ATOMIC);
         const value_topic = generator.valueToCode(block, 'topic', python.Order.ATOMIC);
 
-        const code = `mqtt_publish(mqtt, ${value_topic}, ${value_payload})\n`
+        const code = `ShapeModule.mqtt_publish(${value_topic}, ${value_payload})\n`
         return code;
     }
 
     python.pythonGenerator.forBlock['mqtt_register'] = function (block, generator) {
-        const code = `mqtt_register(mqtt)\n`
+        const code = `ShapeModule.mqtt_register()\n`
         return code;
     }
 
     python.pythonGenerator.forBlock['mqtt_unregister'] = function (block, generator) {
-        const code = `mqtt_unregister(mqtt)\n`
+        const code = `ShapeModule.mqtt_unregister()\n`
         return code;
     }
 }
@@ -2673,7 +2261,7 @@ function defineChordsGenerators() {
         const features = generator.valueToCode(block, 'features', python.Order.ATOMIC);
         const targets = generator.valueToCode(block, 'targets', python.Order.ATOMIC);
 
-        const code = `chords_ml_train(chords_ml, ${description}, ${data}, ${features}, ${targets})\n`;
+        const code = `ShapeModule.chords_ml_train(${description}, ${data}, ${features}, ${targets})\n`;
 
         return code
     };
@@ -2684,7 +2272,7 @@ function defineChordsGenerators() {
         const features = generator.valueToCode(block, 'features', python.Order.ATOMIC);
         const targets = generator.valueToCode(block, 'targets', python.Order.ATOMIC);
 
-        const code = `chords_ml_retrain(chords_ml, '${model_desc}', ${data}, ${features}, ${targets})\n`;
+        const code = `ShapeModule.chords_ml_retrain('${model_desc}', '${model_desc}', ${data}, ${features}, ${targets})\n`;
 
         return code
     };
@@ -2693,27 +2281,27 @@ function defineChordsGenerators() {
         const model_desc = block.getFieldValue('model');
         const data = generator.valueToCode(block, 'data', python.Order.ATOMIC);
 
-        const code = `chords_ml_predict(chords_ml, '${model_desc}', ${data})`;
+        const code = `ShapeModule.chords_ml_predict('${model_desc}', ${data})`;
         return [code, python.Order.ATOMIC];
     };
 
     python.pythonGenerator.forBlock["chords_ml_get_model_state"] = function (block, generator) {
         const model_id = block.getFieldValue('model');
         
-        const code = `chords_ml_get_model_state(chords_ml, "${model_id}")`;
+        const code = `ShapeModule.chords_ml_get_model_state("${model_id}")`;
         return [code, python.Order.ATOMIC];
     };
 
     python.pythonGenerator.forBlock["chords_ml_get_models_info"] = function (block, generator) {
 
-        const code = `chords_ml_get_models_info(chords_ml)\n`;
+        const code = `ShapeModule.chords_ml_get_models_info()\n`;
         return code
     };
 
     python.pythonGenerator.forBlock["chords_ml_log"] = function (block, generator) {
-        const model_id = block.getFieldValue('model_id');
+        const model_id = block.getFieldValue('model');
 
-        const code = `chords_ml_log(chords_ml, "${model_id}")`;
+        const code = `ShapeModule.chords_ml_log("${model_id}")`;
         return [code, Blockly.Python.ORDER_ATOMIC];
     };
 
@@ -2726,40 +2314,40 @@ function defineChordsGenerators() {
     python.pythonGenerator.forBlock["chords_ml_load_dataframe"] = function (block, generator) {
         const dir = block.getFieldValue('directory');
         const fpath = block.getFieldValue('filepath');
-        return [`chords_ml_load_dataframe(chords_ml, "${dir}", "${fpath}")`, python.Order.ATOMIC];
+        return [`ShapeModule.chords_llm_load_dataframe("${dir}", "${fpath}")`, python.Order.ATOMIC];
     };
     
     python.pythonGenerator.forBlock['chords_llm_stream'] = function(block, generator) {
         const userInput = generator.valueToCode(block, 'user_input', python.Order.ATOMIC);
 
-        const code = `chords_llm_stream(chords_llm, ${userInput})`;
+        const code = `ShapeModule.chords_llm_stream(${userInput})`;
         return [code, Blockly.Python.ORDER_ATOMIC];
     };
 
     python.pythonGenerator.forBlock['chords_llm_parse_json'] = function(block, generator) {
         const llmOutput = generator.valueToCode(block, 'llm_output', python.Order.ATOMIC) || 'None';
 
-        const code = `chords_llm_parse_json(chords_llm, ${llmOutput})`;
+        const code = `ShapeModule.chords_llm_parse_json(${llmOutput})`;
         return [code, Blockly.Python.ORDER_ATOMIC];
     };
 
     python.pythonGenerator.forBlock["chords_llm_upload"] = function (block, generator) {
         const path = block.getFieldValue('filepath');
-        const code = `chords_llm_upload(chords_llm, "${path}")\n`;
+        const code = `ShapeModule.chords_llm_upload("${path}")\n`;
 
         return code
     };
 
     python.pythonGenerator.forBlock["chords_llm_rag"] = function (block, generator) {
 
-        const code = `chords_llm_rag(chords_llm)\n`;
+        const code = `ShapeModule.chords_llm_rag()\n`;
 
         return code
     };
 
     python.pythonGenerator.forBlock["chords_llm_get_chat_status"] = function (block, generator) {
 
-        const code = `chords_llm_get_chat_status(chords_llm)`;
+        const code = `ShapeModule.chords_llm_get_chat_status()`;
         return [code, python.Order.ATOMIC];
     };
     
@@ -2774,7 +2362,7 @@ function defineChordsGenerators() {
 function defineCameraGenerators() {
     python.pythonGenerator.forBlock['get_marker_id'] = function(block, generator) {
         const value_payload = generator.valueToCode(block, 'PAYLOAD', generator.ORDER_MEMBER) || '{}';
-        const code = `get_marker_id(${value_payload})`;
+        const code = `ShapeModule.get_marker_id(${value_payload})`;
 
         return [code, generator.ORDER_FUNCTION_CALL];
     };

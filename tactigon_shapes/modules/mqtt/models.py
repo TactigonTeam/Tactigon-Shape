@@ -23,6 +23,8 @@ from dataclasses import dataclass, field
 
 from typing import Any, List
 
+from tactigon_shapes.interfaces.interface import InterfaceConfig
+
 @dataclass
 class MQTTMessage:
     topic: str
@@ -51,7 +53,7 @@ class MQTTSubscription:
         )
 
 @dataclass
-class MQTTConfig:
+class MQTTConfig(InterfaceConfig):
     broker_url: str
     broker_port: int
     node_name: str
@@ -91,4 +93,7 @@ class MQTTConfig:
             callback_api_version=self.callback_api_version.value,
             subscriptions=[s.toJSON() for s in self.subscriptions]
         )
+
+    def valid(self) -> bool:
+        return bool(self.broker_url and self.broker_port)
 

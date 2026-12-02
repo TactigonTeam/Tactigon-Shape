@@ -19,13 +19,18 @@
 
 import logging
 import argparse
+import os
 import signal
 from tactigon_shapes import TactigonShapes
 
 logging.basicConfig(
-    level=logging.INFO,
+    level=os.environ.get("LOG_LEVEL", "INFO").upper(),
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
+
+if os.environ.get("BLE_DEBUG", "0") == "1":
+    for _name in ("Ble", "TSkin", "bleak", "Bluetooth"):
+        logging.getLogger(_name).setLevel(logging.DEBUG)
 
 def run():
     parser = argparse.ArgumentParser("Tactigon Shapes")

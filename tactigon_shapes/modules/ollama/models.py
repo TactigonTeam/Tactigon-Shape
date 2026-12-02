@@ -24,7 +24,8 @@ from enum import Enum
 from datetime import datetime
 from dataclasses import dataclass, field
 
-import dateutil.parser
+from tactigon_shapes.interfaces.interface import InterfaceConfig
+
 
 def parse_datetime(date_string: str | None) -> datetime:
     if not date_string:
@@ -45,7 +46,7 @@ class LLMMessageRole(str, Enum):
 
 
 @dataclass
-class OllamaConfig:
+class OllamaConfig(InterfaceConfig):
     url: str
     model: str
 
@@ -61,6 +62,9 @@ class OllamaConfig:
             url=self.url,
             model=self.model
         )
+
+    def valid(self) -> bool:
+        return bool(self.url and self.model)
 
 @dataclass
 class LLMModelPullRequest:

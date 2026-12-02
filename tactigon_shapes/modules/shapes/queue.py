@@ -18,3 +18,24 @@
 #********************************************************************************/
 
 
+from queue import Queue
+from typing import Any
+
+from tactigon_shapes.modules.shapes.models import DebugMessage
+
+
+class LoggingQueue(Queue):
+    def debug(self, msg: str):
+        self.put_nowait(DebugMessage.Debug(msg))
+
+    def info(self, msg: str):
+        self.put_nowait(DebugMessage.Info(msg))
+
+    def warning(self, msg: str):
+        self.put_nowait(DebugMessage.Warning(msg))
+
+    def error(self, msg: str):
+        self.put_nowait(DebugMessage.Error(msg))
+
+    def prompt(self, msg: Any):
+        self.put_nowait(DebugMessage.Prompt(msg))

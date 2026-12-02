@@ -18,27 +18,24 @@
 #********************************************************************************/
 
 
-import sys
 import json
-import asyncio
-from bleak import BleakScanner
 from flask import Blueprint, render_template, redirect, url_for, flash
 
+from tactigon_shapes.interfaces.interface import get_interface
 from tactigon_shapes.modules.braccio.extension import BraccioConfig, BraccioInterface
-from tactigon_shapes.modules.braccio.manager import get_braccio_interface
 
-from tactigon_shapes.utils.extensions import stop_apps
+from tactigon_shapes.utils.extensions import stop_extensions
 from tactigon_shapes.utils.request_utils import get_from_request
 
 bp = Blueprint("braccio", __name__, url_prefix="/braccio", template_folder="templates")
 
 @bp.before_request
 def manage():
-    stop_apps(BraccioInterface.__name__)
+    stop_extensions(BraccioInterface.__name__)
 
 @bp.route("/")
 def index():
-    app = get_braccio_interface()
+    app = get_interface(BraccioInterface)
 
     if not app:
         flash("Braccio interface not running", category="danger")
@@ -48,23 +45,16 @@ def index():
 
 @bp.route("/scan")
 def scan():
-    app = get_braccio_interface()
+    app = get_interface(BraccioInterface)
 
     if not app:
-        flash("Braccio interface not running", category="danger")
-        return redirect(url_for("main.index"))
+        return json.dumps({"error": "Braccio interface not running"}), 500
     
-    async def find_devices():
-        devices = await BleakScanner.discover()
-        return filter(lambda d: str(d.name).upper().startswith("ADA") , devices)
-
-    devices = [{"name": d.name, "id": d.address, "address": d.address} for d in asyncio.run(find_devices())]
-
-    return json.dumps(devices)
+    return json.dumps(app.find_devices())
 
 @bp.route("/save", methods=["POST"])
 def save():
-    app = get_braccio_interface()
+    app = get_interface(BraccioInterface)
 
     if not app:
         flash("Braccio interface not running", category="danger")
@@ -89,20 +79,20 @@ def save():
 
 @bp.route("/remove")
 def remove():
-    app = get_braccio_interface()
+    app = get_interface(BraccioInterface)
 
     if not app:
         flash("Braccio interface not running", category="danger")
         return redirect(url_for("main.index"))
 
-    app.reset_config()
+    app.reset()
 
     flash("Braccio configuration removed!", category="success")
     return redirect(url_for("braccio.index"))
 
 @bp.route("/start")
 def start():
-    app = get_braccio_interface()
+    app = get_interface(BraccioInterface)
 
     if not app:
         flash("Braccio interface not running", category="danger")
@@ -118,7 +108,7 @@ def start():
 
 @bp.route("/stop")
 def stop():
-    app = get_braccio_interface()
+    app = get_interface(BraccioInterface)
 
     if not app:
         flash("Braccio interface not running", category="danger")

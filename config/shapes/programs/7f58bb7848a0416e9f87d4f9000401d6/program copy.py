@@ -10,7 +10,7 @@ import logging
 import pandas as pd
 from numbers import Number
 from datetime import datetime
-from tactigon_shapes.modules.shapes.extension import ShapesPostAction, LoggingQueue
+from tactigon_shapes.modules.shapes.extension import LoggingQueue
 from tactigon_shapes.modules.braccio.extension import BraccioInterface, CommandStatus, Wrist, Gripper
 from tactigon_shapes.modules.zion.extension import ZionInterface, Scope, AlarmSearchStatus, AlarmSeverity
 from tactigon_shapes.modules.ros2.extension import Ros2Interface
@@ -350,6 +350,12 @@ def chords_llm_stream(chords_llm: ChordLLMInterface | None, user_input: str):
 
     return chords_llm.stream(user_input)
 
+def chords_llm_parse_json(chords_llm: ChordLLMInterface | None, llm_output):
+    if not chords_llm:
+        return None
+
+    return chords_llm.parse_json(llm_output)
+
 def chords_llm_upload(chords_llm: ChordLLMInterface | None, file_path: str) -> bool:
     if not chords_llm:
         return False
@@ -397,6 +403,7 @@ def tactigon_shape_setup(
         logging_queue: LoggingQueue):
 
     pass
+
 def tactigon_shape_function(
         tskin: TSkin | None,
         keyboard: KeyboardController,
@@ -412,8 +419,7 @@ def tactigon_shape_function(
 
     gesture = tskin.gesture if tskin else None
     touch = tskin.touch if tskin else None
-    debug(logging_queue, zion_device_last_telemetry(zion, "0da7fff0-d70b-11ee-82e8-99e13cb12b3b", ''))
-    debug(logging_queue, zion_device_attr(zion, "0da7fff0-d70b-11ee-82e8-99e13cb12b3b", Scope("SERVER_SCOPE"), ''))
+    debug(logging_queue, 'Tactigon')
 
     return True
 

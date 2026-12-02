@@ -4,6 +4,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
+from tactigon_shapes.interfaces.interface_config import InterfaceConfig
+
 # Chords LLM
 
 class ChordLLMFileExtensionEnum(str, Enum):
@@ -104,7 +106,7 @@ class ChordLLMKnowledgeBaseList(BaseModel):
     knowledge_bases: list[ChordLLMKnowledgeBaseSchema] = []
 
 
-class ChordLLMConfig(BaseModel):
+class ChordLLMConfig(BaseModel, InterfaceConfig):
     url: str = "https://localhost/"
     username: str = ""
     password: str = ""
@@ -124,9 +126,8 @@ class ChordLLMConfig(BaseModel):
             "username": self.username,
             "password": self.password,
         }
-    
-    @property
-    def is_valid(self) -> bool:
+
+    def valid(self) -> bool:
         return self.username != "" and self.password != "" and self.url != ""
 
 
@@ -167,7 +168,7 @@ class ChordsMLModelInfo(BaseModel):
            state=ChordsMLModelStateEnum(json.get("state", "NOT_TRAINED")),
        )
 
-class ChordsMLConfig(BaseModel):
+class ChordsMLConfig(BaseModel, InterfaceConfig):
     url: str = ""
 
     @classmethod
@@ -176,6 +177,8 @@ class ChordsMLConfig(BaseModel):
             url=data.get("url", ""),
         )
 
-    @property
-    def is_valid(self) -> bool:
+    def toJSON(self) -> dict:
+        return {"url": self.url}
+
+    def valid(self) -> bool:
         return self.url != ""

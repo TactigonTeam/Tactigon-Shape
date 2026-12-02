@@ -18,12 +18,26 @@
 #********************************************************************************/
 
 
-from flask import current_app
+from abc import ABC, abstractmethod
+from typing import TypeVar
 
-from tactigon_shapes.modules.ironboy.extension import IronBoyInterface
 
-def get_ironboy_interface() -> IronBoyInterface | None:
-    if IronBoyInterface.__name__ in current_app.extensions and isinstance(current_app.extensions[IronBoyInterface.__name__], IronBoyInterface):
-        return current_app.extensions[IronBoyInterface.__name__]
-    
-    return None
+class InterfaceConfig(ABC):
+    @abstractmethod
+    def toJSON(self) -> dict:
+        pass
+
+    @abstractmethod
+    def valid(self) -> bool:
+        pass
+
+    @classmethod
+    @abstractmethod
+    def FromJSON(cls, data: dict):
+        pass
+
+    @classmethod
+    def Default(cls):
+        return None
+
+C = TypeVar("C", bound=InterfaceConfig)

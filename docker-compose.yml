@@ -68,6 +68,8 @@ services:
     environment:
       DISPLAY: ${DISPLAY:-:0}
       SDL_AUDIODRIVER: dummy
+      BLUETOOTH_WAIT_TIMEOUT: "60"
+      BLE_DEBUG: "1"
     volumes:
       - ./config:/app/config
       - ./data/models:/app/models

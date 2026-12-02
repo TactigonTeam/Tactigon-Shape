@@ -25,9 +25,10 @@ from datetime import datetime
 
 from typing import Any
 
+from tactigon_shapes.interfaces.interface import InterfaceConfig
 from tactigon_shapes.modules.ollama.models import OllamaConfig
-from tactigon_shapes.modules.mqtt.models import MQTTConfig
-from tactigon_shapes.modules.ros2.models import Ros2ShapeConfig
+from tactigon_shapes.modules.mqtt.models import MQTTConfig, MQTTSubscription
+from tactigon_shapes.modules.ros2.models import Ros2ShapeConfig, Ros2Subscription
 
 
 class Severity(Enum):
@@ -39,9 +40,6 @@ class Severity(Enum):
 class MessageType(Enum):
     MESSAGE = "string"
     PROMPT = "prompt"
-
-class ShapesPostAction(Enum):
-    READ_TOUCH = 1
 
 @dataclass
 class Program:
@@ -59,10 +57,25 @@ class ShapeConfig:
     app_file: str = "program.py"
     prompt: str = ""
     knowledge_base: str = ""
+    autostart: bool = False
     ollama_config: OllamaConfig | None = None
     ros2_config: Ros2ShapeConfig | None = None
     mqtt_config: MQTTConfig | None = None
 
+    @classmethod
+    def Default(cls):
+        return cls(
+            id=UUID(int=0),
+            name="Default",
+            created_on=datetime.now(),
+            modified_on=datetime.now(),
+            description=None,
+            readonly=False,
+            autostart=False,
+            ollama_config=None,
+            ros2_config=None,
+            mqtt_config=None
+        )
 
     @classmethod
     def FromJSON(cls, json):
@@ -77,6 +90,9 @@ class ShapeConfig:
             modified_on=datetime.fromisoformat(json["modified_on"]),
             description=json["description"],
             readonly=json["readonly"],
+            prompt=json.get("prompt", ""),
+            knowledge_base=json.get("knowledge_base", ""),
+            autostart=json.get("autostart", False), 
             ollama_config=OllamaConfig.FromJSON(ollama_config) if ollama_config else None,
             ros2_config=Ros2ShapeConfig.FromJSON(ros2_config) if ros2_config else None,
             mqtt_config=MQTTConfig.FromJSON(mqtt_config) if mqtt_config else None,
@@ -90,11 +106,40 @@ class ShapeConfig:
             modified_on=self.modified_on.isoformat(),
             description=self.description,
             readonly=self.readonly,
+            autostart=self.autostart,
             prompt=self.prompt,
+            knowledge_base=self.knowledge_base,
             ollama_config=self.ollama_config.toJSON() if self.ollama_config else None,
             ros2_config=self.ros2_config.toJSON() if self.ros2_config else None,
             mqtt_config=self.mqtt_config.toJSON() if self.mqtt_config else None
         )
+
+    def get_mqtt_subscription(self, topic: str) -> MQTTSubscription | None:
+        return next((s for s in (self.mqtt_config.subscriptions if self.mqtt_config else []) if s.topic == topic), None)
+
+    def get_ros2_subscription(self, topic: str) -> Ros2Subscription | None:
+        return next((s for s in (self.ros2_config.subscriptions if self.ros2_config else []) if s.topic == topic), None)
+
+
+@dataclass
+class ShapeConfigWrapper(InterfaceConfig):
+    shapes: list[ShapeConfig]
+
+    @classmethod
+    def FromJSON(cls, data: dict | list):
+        # legacy format: config.json was a plain list of shapes
+        items = data if isinstance(data, list) else data.get("shapes", [])
+        return cls(
+            shapes=[ShapeConfig.FromJSON(item) for item in items]
+        )
+
+    def toJSON(self) -> dict:
+        return dict(
+            shapes=[shape.toJSON() for shape in self.shapes]
+        )
+
+    def valid(self) -> bool:
+        return True
     
 @dataclass
 class DebugMessage:
