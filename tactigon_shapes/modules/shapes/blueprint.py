@@ -60,6 +60,8 @@ def build_blocks_config(_shapes: ShapesApp) -> dict:
         gesture_list = get_tskin_gestures()
 
     blocks_config = _shapes.get_blocks_config(gesture_list, has_tskin=tskin is not None)
+    
+    blocks_config["modules"] = get_modules_state()
 
     if tskin and app_config.TSKIN_SPEECH:
         blocks_config["speechs"] = _shapes.get_speech_block_config(app_config.TSKIN_SPEECH)

@@ -18,7 +18,10 @@
 #********************************************************************************/
 
 
+from ast import TypeVar
 from platform import system
+
+from tactigon_shapes.modules.keys.manager import get_modules_state
 
 platform_name = system()
 __version__ = f"5.5.0.3"
@@ -47,7 +50,8 @@ from tactigon_shapes.modules.ros2.extension import Ros2Interface
 from tactigon_shapes.modules.file_manager.extension import FileManager
 from tactigon_shapes.modules.chords.extension import ChordLLMInterface, ChordMLInterface
 from tactigon_shapes.modules.chords.manager import get_chord_llm_config
-
+from tactigon_shapes.modules.keys.extension import ShapeAuth
+from tactigon_shapes.modules.keys.models import ShapeModule
 from tactigon_shapes.utils.extensions import force_stop_apps
 
 class TactigonShapes:
@@ -73,27 +77,35 @@ class TactigonShapes:
         flask_app.config.from_object(app_config)
 
         with flask_app.app_context():
+            auth = ShapeAuth()
+            auth.init_app(flask_app)
+
+            @flask_app.context_processor
+            def inject_license_state():
+                return {
+                    "license_modules": get_modules_state(),
+                    "license_error": auth.error_message,
+                }
+                
 
             socket_app = SocketApp()
-            shapes_app = ShapesApp(path.join(BASE_PATH, "config", "shapes"))
-            braccio_interface = BraccioInterface(path.join(BASE_PATH, "config", "braccio"))
-            zion_interface = ZionInterface(path.join(BASE_PATH, "config", "zion"))
-            ros2_interface = Ros2Interface(path.join(BASE_PATH, "config", "ros2"))
-            ironboy_interface = IronBoyInterface(path.join(BASE_PATH, "config", "ironboy"))
-            file_manager = FileManager(path.join(BASE_PATH, "config", "file_manager"))
-            chords_llm_interface = ChordLLMInterface(path.join(BASE_PATH, "config", "chords"))
-            chords_ml_interface = ChordMLInterface(path.join(BASE_PATH, "config", "chords"))
+            shapes_app = ShapesApp(path.join(BASE_PATH, "config", "shapes"), auth=auth)
+            braccio_interface = BraccioInterface(path.join(BASE_PATH, "config", "braccio")) if auth.check_auth("Braccio") else None
+            zion_interface = ZionInterface(path.join(BASE_PATH, "config", "zion")) if auth.check_auth("Zion") else None
+            ros2_interface = Ros2Interface(path.join(BASE_PATH, "config", "ros2")) if auth.check_auth("ROS") else None
+            ironboy_interface = IronBoyInterface(path.join(BASE_PATH, "config", "ironboy")) if auth.check_auth("IronBoy") else None
+            file_manager = FileManager(path.join(BASE_PATH, "config", "file_manager")) if auth.check_auth("Shape") else None
+            chords_llm_interface = ChordLLMInterface(path.join(BASE_PATH, "config", "chords")) if auth.check_auth("ChordLLM") else None
+            chords_ml_interface = ChordMLInterface(path.join(BASE_PATH, "config", "chords")) if auth.check_auth("ChordML") else None
 
             flask_app.debug = debug
-            braccio_interface.init_app(flask_app)
-            zion_interface.init_app(flask_app)
-            ros2_interface.init_app(flask_app)
             shapes_app.init_app(flask_app)
-            socket_app.init_app(flask_app)
-            ironboy_interface.init_app(flask_app)
-            file_manager.init_app(flask_app)
-            chords_llm_interface.init_app(flask_app)
-            chords_ml_interface.init_app(flask_app)
+            for extension in (
+                braccio_interface, zion_interface, ros2_interface, ironboy_interface,
+                file_manager, chords_llm_interface, chords_ml_interface,
+            ):
+                if extension:
+                    extension.init_app(flask_app)
 
             shapes_app.braccio_interface = braccio_interface
             shapes_app.zion_interface = zion_interface
@@ -107,34 +119,41 @@ class TactigonShapes:
             socket_app.braccio_interface = braccio_interface
             socket_app.ironboy_interface = ironboy_interface
 
-            flask_app.extensions[TSKIN_EXTENSION] = None
             tskin = None
-            if app_config.TSKIN and app_config.TSKIN_SOCKET:
+            if auth.check_auth("TSkin") and app_config.TSKIN and app_config.TSKIN_SOCKET:
                 load_tskin(app_config.TSKIN, app_config.TSKIN_SOCKET)
                 tskin = start_tskin()
 
             if tskin:
                 socket_app.setTSkin(tskin)
+            socket_app.init_app(flask_app)
 
             from tactigon_shapes import main
-            from tactigon_shapes.modules.tskin.blueprint import bp as tskin_bp
             from tactigon_shapes.modules.shapes.blueprint import bp as shapes_bp
-            from tactigon_shapes.modules.braccio.blueprint import bp as braccio_bp
-            from tactigon_shapes.modules.zion.blueprint import bp as zion_bp
-            from tactigon_shapes.modules.ros2.blueprint import bp as ros2_bp
-            from tactigon_shapes.modules.ironboy.blueprint import bp as ironboy_bp
-            from tactigon_shapes.modules.chords.blueprints.chord_llm import bp as chords_bp
-            from tactigon_shapes.modules.file_manager.blueprint import bp as file_manager_bp
 
             flask_app.register_blueprint(main.bp)
-            flask_app.register_blueprint(tskin_bp)
             flask_app.register_blueprint(shapes_bp)
-            flask_app.register_blueprint(braccio_bp)
-            flask_app.register_blueprint(zion_bp)
-            flask_app.register_blueprint(ros2_bp)
-            flask_app.register_blueprint(ironboy_bp)
-            flask_app.register_blueprint(chords_bp)
-            flask_app.register_blueprint(file_manager_bp)
+            if auth.check_auth("TSkin"):
+                from tactigon_shapes.modules.tskin.blueprint import bp as tskin_bp
+                flask_app.register_blueprint(tskin_bp)
+            if braccio_interface:
+                from tactigon_shapes.modules.braccio.blueprint import bp as braccio_bp
+                flask_app.register_blueprint(braccio_bp)
+            if zion_interface:
+                from tactigon_shapes.modules.zion.blueprint import bp as zion_bp
+                flask_app.register_blueprint(zion_bp)
+            if ros2_interface:
+                from tactigon_shapes.modules.ros2.blueprint import bp as ros2_bp
+                flask_app.register_blueprint(ros2_bp)
+            if ironboy_interface:
+                from tactigon_shapes.modules.ironboy.blueprint import bp as ironboy_bp
+                flask_app.register_blueprint(ironboy_bp)
+            if chords_llm_interface:
+                from tactigon_shapes.modules.chords.blueprints.chord_llm import bp as chords_bp
+                flask_app.register_blueprint(chords_bp)
+            if file_manager:
+                from tactigon_shapes.modules.file_manager.blueprint import bp as file_manager_bp
+                flask_app.register_blueprint(file_manager_bp)
 
             @flask_app.route('/favicon.ico')
             def favicon():
@@ -226,3 +245,15 @@ class TactigonShapes:
             logging.error(e)
         
         sys.exit(0)
+        
+    T = TypeVar("T")
+    
+    @staticmethod
+    def build_interface(flask_app: Flask,auth: ShapeAuth,module: ShapeModule,
+                        cls: type[T],config_folder: str) -> T | None:
+        
+        if not auth.check_auth(module):
+            return None
+        instance = cls(path.join(BASE_PATH, "config", config_folder))
+        instance.init_app(flask_app)
+        return instance
