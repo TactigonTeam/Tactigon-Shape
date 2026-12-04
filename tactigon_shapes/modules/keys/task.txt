@@ -1,0 +1,28 @@
+Dobbiamo creare una estensione in shape che leggendo il JWT e la chiave pubblica da una cartella definita in un file di configurazione, carichi il payload del JWT ed esponga il metodo
+
+
+
+check_auth(extension_name: str) → bool
+Questa classe deve essere un singleton, che risiede nelle extension di flask e può essere rercuperato con il getter compatibile con tutte le estensioni precedentemente create.
+
+Tutti i datamodel dovranno essere messi nel file models.py mentre l’estensione di per se deve essere nel file extension.py.
+
+Il blueprint ad oggi non è necessario.
+
+ 
+
+Flusso applicativo
+
+Il flusso applicativo prevedere che all’avvio, l’inizializzazione delle estensioni altre, ad esclusione di shape e di socketio, è subordinata ad una verifica positiva sul check_auth.
+
+Se la verifica è positiva l’estensione viene istanziata ed inserita nel dizionario in flask, se non è positiva, non vi sarà estensione nel dizionario in flask.
+
+Questo ha, a cascata, effetto su shape (sia i blocchi nell’editor che le funzionalità nel motore che runna).
+
+
+Casi limite
+
+La chiave è scaduta, tutti i check risultano false
+
+downgrade dopo che ho gia creato uno shape con chords ( lo shape rimane visibile ma non utilizzabile?) - discutiamone a voce più avanti….
+

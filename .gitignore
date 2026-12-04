@@ -3,6 +3,8 @@
 
 /config/shapes/import
 /config/shapes/export
+/config/keys/*.key
+/config/keys/shape-public.pem
 install/
 log/
 
