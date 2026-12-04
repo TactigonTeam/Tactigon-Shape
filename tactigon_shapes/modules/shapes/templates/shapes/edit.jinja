@@ -431,7 +431,7 @@
                 </value>
             </block>
         </category>
-        {% if tskin_config %}
+        {% if blocks_config.modules.TSkin and tskin_config %}
             <sep></sep>
             <category name="Gesture" colour="#EB6152">
                 <block type="tskin_gesture_list"></block>
@@ -472,6 +472,7 @@
             </category>
         {% endif %}
         <sep></sep>
+        {% if blocks_config.modules.ChordML %}
         <category name="Chords ML" colour="#8f6329">
             <block type="chords_ml_load_dataframe">
                     <value name="input_path">
@@ -487,7 +488,8 @@
             <block type="chords_ml_get_models_info"></block>
             <block type="chords_ml_log"></block>
         </category>
-        {% if chord_llm_config and chord_llm_config.is_valid %}
+        {% endif %}
+        {% if blocks_config.modules.ChordLLM and chord_llm_config and chord_llm_config.is_valid %}
             <category name="Chords LLM" colour="#8f6329">
                 <block type="chords_llm_stream">
                     <value name="user_input">
@@ -516,10 +518,10 @@
                 <block type="chords_llm_agent_state"></block>
             </category>
         {% endif%}
-        {% if braccio_config or ironboy_config %}
+        {% if (blocks_config.modules.Braccio and braccio_config) or (blocks_config.modules.IronBoy and ironboy_config) %}
         <sep></sep>
         {% endif %}
-        {% if braccio_config %}
+        {% if blocks_config.modules.Braccio and braccio_config %}
             <category name="Braccio" colour="#cb6434">
                 <block type="braccio_move">
                     <value name="x">
@@ -542,7 +544,7 @@
                 <block type="braccio_wrist"></block>
             </category>
         {% endif %}
-        {% if ironboy_config %}
+        {% if blocks_config.modules.IronBoy and ironboy_config %}
             <category name="IronBoy" colour="80ef80">
                 <block type="ironboy_command">
                     <value name="command">
@@ -558,7 +560,7 @@
                 <block type="command_list"></block>
             </category>
         {% endif %}
-        {% if zion_config and zion_config.is_valid() %}
+        {% if blocks_config.modules.Zion and zion_config and zion_config.is_valid() %}
             <sep></sep>
             <category name="Zion API" colour="#6665DD">
                 <block type="device_list">
@@ -685,7 +687,7 @@
                 </block>
             </category>
         {% endif %}
-        {% if current_config.ollama_config %}
+        {% if blocks_config.modules.Shape and current_config.ollama_config %}
             <sep></sep>
             <category name="Ollama" colour="#EB6152">
                 <block type="ollama_prompt">
@@ -722,6 +724,7 @@
                 </block> #}
             </category>
         {% endif %}
+        {% if blocks_config.modules.ROS %}
         <sep></sep>
         <category name="ROS 2" colour="#5b6da5">
             <block type="ros2_command">
@@ -781,6 +784,7 @@
                 </value>
             </block>
         </category>
+        {% endif %}
         <category name="Camera" colour="#5b6da5">
             <block type="get_marker_id">
                 <value name="PAYLOAD_IN">
@@ -790,7 +794,7 @@
                 </value>
             </block>
         </category>
-        {% if current_config.mqtt_config %}
+        {% if blocks_config.modules.MQTT and current_config.mqtt_config %}
             <category name="MQTT" colour="#5b6da5">
                 <block type="mqtt_subscribe">
                     <value name="topic">
