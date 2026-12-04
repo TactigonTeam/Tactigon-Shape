@@ -23,8 +23,8 @@ JWT_REQUIRED_CLAIMS = ["exp", "iat", "jti", "module"]
 
 class ShapeModule(str, Enum):
     """Unica fonte di verita' dei moduli: il value e' la chiave nel claim "module" e nei template."""
-    CHORD_LLM = "ChordLLM"
-    CHORD_ML = "ChordML"
+    CHORDS_LLM = "ChordLLM"
+    CHORDS_ML = "ChordML"
     TSKIN = "TSkin"
     BRACCIO = "Braccio"
     IRONBOY = "IronBoy"
@@ -32,15 +32,6 @@ class ShapeModule(str, Enum):
     MQTT = "MQTT"
     ROS = "ROS"
     SHAPE = "Shape"
-
-    @classmethod
-    def is_missing(cls, value: str) -> bool:
-        if isinstance(value, str):
-            for module in cls:
-                if module.value.lower() == value.lower():
-                    return False
-        return True
-
 
 @dataclass
 class LicensePayload:

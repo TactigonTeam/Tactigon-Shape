@@ -34,9 +34,7 @@ logger = logging.getLogger(__name__)
 class ShapeAuth:
     """
     Singleton. Legge <BASE_PATH>/config/keys/{shape-public.pem, shape.key}, verifica
-    firma (RS256) e scadenza e risponde a check_auth(modulo).
-    Fail-closed: qualsiasi errore => nessun modulo abilitato.
-    """
+    firma (RS256) e scadenza e risponde a check_auth(modulo)"""
     _instance: "ShapeAuth | None" = None
     _lock = threading.Lock()
 
@@ -118,7 +116,7 @@ class ShapeAuth:
             return False
 
         try:
-            module = ShapeModule.is_missing(extension_name)
+            module = ShapeModule(extension_name)
         except ValueError:
             return False  # modulo sconosciuto
 
