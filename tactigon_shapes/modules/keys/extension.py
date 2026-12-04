@@ -33,8 +33,9 @@ logger = logging.getLogger(__name__)
 
 class ShapeAuth:
     """
-    Singleton. Legge <BASE_PATH>/config/keys/{shape-public.pem, shape.key}, verifica
-    firma (RS256) e scadenza e risponde a check_auth(modulo)"""
+    Singleton. Legge <BASE_PATH>/config/keys/{shape-public.pem, shape.key},
+    verifica la firma (RS256) e risponde a check_auth(modulo).
+    """
     _instance: "ShapeAuth | None" = None
     _lock = threading.Lock()
 
@@ -51,17 +52,14 @@ class ShapeAuth:
             return cls._instance
 
     @property
-    def _modules_state(self) -> dict[str, bool]:
-        """{"TSkin": True, "ROS": False, ...} per tutti i ShapeModule."""
+    def modules_state(self) -> dict[str, bool]:
+        """{"Zion": True, "ROS": False, ...} per tutti i ShapeModule."""
         return {module.value: self.check_auth(module) for module in ShapeModule}
 
     @property
     def error_message(self) -> str | None:
-        if self._error_message is None and self._payload is not None and self._payload.is_expired:
-            return "The Shape license has expired."  # scaduta mentre l'app era in esecuzione
-
         return self._error_message
-    
+
     @property
     def name(self) -> str:
         return type(self).__name__
@@ -89,13 +87,10 @@ class ShapeAuth:
                 token,
                 public_key,
                 algorithms=[JWT_ALGORITHM],
-                options={"require": JWT_REQUIRED_CLAIMS},
-                leeway=JWT_LEEWAY_SECONDS,
+                options={"require": JWT_REQUIRED_CLAIMS, "verify_exp": False},
             )
             self._payload = LicensePayload.FromJSON(claims)
 
-        except jwt.ExpiredSignatureError:
-            self._fail("The Shape license has expired.")
         except jwt.InvalidSignatureError:
             self._fail("The Shape license signature is invalid.")
         except jwt.PyJWTError:
@@ -110,15 +105,12 @@ class ShapeAuth:
         logger.error(message)
 
     def check_auth(self, extension_name: ShapeModule | str) -> bool:
-        payload = self._payload
-
-        if payload is None or payload.is_expired:
+        if self._payload is None:
             return False
 
         try:
             module = ShapeModule(extension_name)
         except ValueError:
-            return False  # modulo sconosciuto
+            return False
 
-        return payload.modules.get(module.value, False)
-
+        return self._payload.modules.get(module.value, False)

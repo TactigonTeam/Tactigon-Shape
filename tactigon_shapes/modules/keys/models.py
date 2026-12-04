@@ -42,9 +42,9 @@ class LicensePayload:
     modules: dict[str, bool]
 
 
-    @property
-    def is_expired(self) -> bool:
-        return self.expires_at + timedelta(seconds=JWT_LEEWAY_SECONDS) <= datetime.now(timezone.utc)
+    # @property
+    # def is_expired(self) -> bool:
+    #     return self.expires_at + timedelta(seconds=JWT_LEEWAY_SECONDS) <= datetime.now(timezone.utc)
     
     @classmethod
     def FromJSON(cls, json: dict):
