@@ -1,3 +1,4 @@
+import json
 import time
 import unittest
 from pathlib import Path
@@ -11,9 +12,8 @@ from flask import Flask
 
 from tactigon_shapes.modules.keys.extension import ShapeAuth, get_shape_auth
 from tactigon_shapes.modules.keys.models import (
-    JWT_ALGORITHM,
-    JWT_FILE_NAME,
-    PUBLIC_KEY_FILE_NAME,
+    CONFIG_FILE_NAME,
+    AuthConfig,
     ShapeModule,
 )
 
@@ -27,6 +27,7 @@ class TestShapeAuth(unittest.TestCase):
         self.temp_dir = TemporaryDirectory()
         self.addCleanup(self.temp_dir.cleanup)
         self.key_dir = Path(self.temp_dir.name)
+        self.config = AuthConfig.default()
 
         # Reindirizza ShapeAuth.keys_path alla cartella temporanea
         patcher = patch.object(
@@ -53,10 +54,10 @@ class TestShapeAuth(unittest.TestCase):
     def _reset_singleton():
         ShapeAuth._instance = None
 
-    def _write_public_key(self, pem_bytes: bytes):
-        (self.key_dir / PUBLIC_KEY_FILE_NAME).write_bytes(pem_bytes)
+    def _write_public_key(self, pem_bytes: bytes, file_name: str | None = None):
+        (self.key_dir / (file_name or self.config.public_key_file)).write_bytes(pem_bytes)
 
-    def _write_token(self, modules: dict, private_key=None):
+    def _write_token(self, modules: dict, private_key=None, file_name: str | None = None):
         now = int(time.time())
         token = jwt.encode(
             {
@@ -66,9 +67,9 @@ class TestShapeAuth(unittest.TestCase):
                 "module": modules,
             },
             private_key or self.private_key,
-            algorithm=JWT_ALGORITHM,
+            algorithm=self.config.algorithm,
         )
-        (self.key_dir / JWT_FILE_NAME).write_text(token, encoding="utf-8")
+        (self.key_dir / (file_name or self.config.jwt_file)).write_text(token, encoding="utf-8")
 
     def test_singleton_and_extension_registration(self):
         self.assertIs(ShapeAuth(), self.auth)
@@ -91,6 +92,38 @@ class TestShapeAuth(unittest.TestCase):
         self.assertTrue(state[ShapeModule.CHORD_LLM.value])
         self.assertFalse(state[ShapeModule.TSKIN.value])
 
+    def test_custom_config_json_overrides_defaults(self):
+        (self.key_dir / CONFIG_FILE_NAME).write_text(
+            json.dumps(
+                {
+                    "jwt_file": "custom.key",
+                    "public_key_file": "custom.pem",
+                    "algorithm": "RS256",
+                    "leeway_seconds": 300,
+                    "required_claims": [
+                        "exp",
+                        "iat",
+                        "jti",
+                        "module"
+                    ]
+                }
+            ),
+            encoding="utf-8",
+        )
+        self._write_public_key(self.public_key_pem, file_name="custom.pem")
+        self._write_token({"ROS": True}, file_name="custom.key")
+
+        self.auth.reload()
+        self.assertTrue(self.auth.check_auth("ROS"))
+        self.assertFalse(self.auth.check_auth("ChordLLM"))
+
+    def test_invalid_config_json_fails_closed(self):
+        (self.key_dir / CONFIG_FILE_NAME).write_text("{invalid-json", encoding="utf-8")
+
+        self.auth.reload()
+        self.assertFalse(self.auth.check_auth("ChordLLM"))
+        self.assertIn("Invalid JSON", self.auth.error_message or "")
+
     def test_invalid_signature_fails_closed(self):
         other_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
         self._write_token({"Shape": True}, private_key=other_key)
@@ -100,7 +133,7 @@ class TestShapeAuth(unittest.TestCase):
         self.assertEqual(self.auth.error_message, "The Shape license signature is invalid.")
 
     def test_malformed_token_fails_closed(self):
-        (self.key_dir / JWT_FILE_NAME).write_text("not-a-valid-jwt", encoding="utf-8")
+        (self.key_dir / self.config.jwt_file).write_text("not-a-valid-jwt", encoding="utf-8")
 
         self.auth.reload()
         self.assertFalse(self.auth.check_auth("ChordLLM"))
@@ -110,7 +143,7 @@ class TestShapeAuth(unittest.TestCase):
         )
 
     def test_missing_files_fails_closed(self):
-        (self.key_dir / JWT_FILE_NAME).unlink()
+        (self.key_dir / self.config.jwt_file).unlink()
 
         self.auth.reload()
         self.assertFalse(self.auth.check_auth("ChordLLM"))

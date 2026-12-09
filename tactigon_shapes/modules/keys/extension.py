@@ -1,15 +1,4 @@
-#********************************************************************************
-# Copyright (c) 2025 Next Industries s.r.l.
-#
-# This program and the accompanying materials are made available under the
-# terms of the Apache 2.0 which is available at http://www.apache.org/licenses/LICENSE-2.0
-#
-# SPDX-License-Identifier: Apache-2.0
-#
-# Project Name:
-# Tactigon Soul - Shape
-#********************************************************************************/
-
+import json
 import logging
 import threading
 from pathlib import Path
@@ -19,11 +8,8 @@ from flask import Flask
 
 from tactigon_shapes.models import BASE_PATH
 from tactigon_shapes.modules.keys.models import (
-    JWT_ALGORITHM,
-    JWT_FILE_NAME,
-    JWT_LEEWAY_SECONDS,
-    JWT_REQUIRED_CLAIMS,
-    PUBLIC_KEY_FILE_NAME,
+    CONFIG_FILE_NAME,
+    AuthConfig,
     LicensePayload,
     ShapeModule,
 )
@@ -32,13 +18,9 @@ logger = logging.getLogger(__name__)
 
 
 class ShapeAuth:
-    """
-    Singleton. Legge <BASE_PATH>/config/keys/{shape-public.pem, shape.key},
-    verifica la firma (RS256) e risponde a check_auth(modulo).
-    """
     _instance: "ShapeAuth | None" = None
     _lock = threading.Lock()
-
+    _config: AuthConfig
     _payload: LicensePayload | None
     _error_message: str | None
 
@@ -46,10 +28,15 @@ class ShapeAuth:
         with cls._lock:
             if cls._instance is None:
                 instance = super().__new__(cls)
+                instance._config = AuthConfig.default()
                 instance._payload = None
                 instance._error_message = None
                 cls._instance = instance
             return cls._instance
+
+    @property
+    def config(self) -> AuthConfig:
+        return self._config
 
     @property
     def modules_state(self) -> dict[str, bool]:
@@ -68,29 +55,44 @@ class ShapeAuth:
     def keys_path(self) -> Path:
         return Path(BASE_PATH) / "config" / "keys"
 
+    @property
+    def config_path(self) -> Path:
+        return self.keys_path / CONFIG_FILE_NAME
+
+    def load_config(self) -> None:
+        if not self.config_path.exists():
+            self._config = AuthConfig.default()
+            return
+
+        data = json.loads(self.config_path.read_text(encoding="utf-8"))
+        self._config = AuthConfig.FromJSON(data)
+
     def init_app(self, app: Flask) -> None:
         self.load()
         app.extensions[self.name] = self
 
-    def reload(self) -> None:
-        self.load()
+    def decode(self) -> any:
+        public_key = (self.keys_path / self._config.public_key_file).read_bytes()
+        token = (self.keys_path / self._config.jwt_file).read_text(encoding="utf-8").strip()
+
+        return jwt.decode(
+            token,
+            public_key,
+            algorithms=[self._config.algorithm],
+            options={"require": self._config.required_claims, "verify_exp": False},
+        )
 
     def load(self) -> None:
         self._payload = None
         self._error_message = None
 
         try:
-            public_key = (self.keys_path / PUBLIC_KEY_FILE_NAME).read_bytes()
-            token = (self.keys_path / JWT_FILE_NAME).read_text(encoding="utf-8").strip()
-
-            claims = jwt.decode(
-                token,
-                public_key,
-                algorithms=[JWT_ALGORITHM],
-                options={"require": JWT_REQUIRED_CLAIMS, "verify_exp": False},
-            )
+            self.load_config()
+            claims = self.decode()
             self._payload = LicensePayload.FromJSON(claims)
 
+        except json.JSONDecodeError as error:
+            self._fail(f"Invalid JSON in {self.config_path}: {error}")
         except jwt.InvalidSignatureError:
             self._fail("The Shape license signature is invalid.")
         except jwt.PyJWTError:
