@@ -36,6 +36,7 @@ from flask import Flask
 from werkzeug.datastructures import FileStorage
 from pynput.keyboard import Controller as KeyboardController
 
+from tactigon_shapes.modules.keys.models import ShapeModule
 from tactigon_shapes.modules.shapes.models import ShapeConfig, DebugMessage, ShapesPostAction, Program
 from tactigon_shapes.modules.braccio.extension import BraccioInterface, Wrist, Gripper
 from tactigon_shapes.modules.zion.extension import ZionInterface
@@ -627,8 +628,11 @@ class ShapesApp(ExtensionApp):
                         chords_llm=self.chords_llm,
                         chords_ml=self.chords_ml,
                         logging_queue=self.logging_queue,
-                        mqtt_enabled=self._shape_auth.check_auth("MQTT") if self._shape_auth else False,
-                        ollama_enabled=self._shape_auth.check_auth("Shape") if self._shape_auth else False,
+                        # mqtt e ollama li controlliamo qui perche sono configurati per singolo shape
+                        mqtt_enabled=self._shape_auth.check_auth(ShapeModule.MQTT) if self._shape_auth else False,
+                        ollama_enabled=self._shape_auth.check_auth(ShapeModule.SHAPE) if self._shape_auth else False, 
+                        # controlla ollama tramite shape per essere sempre true, se domani vogliamo isolarlo
+                        # aggiungiamo un nuovo ShapeModule e un nuova kv in metadata stripe
                     ) 
                     self.thread.start()
                 except Exception as e:
