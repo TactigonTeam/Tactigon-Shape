@@ -85,7 +85,6 @@
 {{ tskin_management(tskin_config) }}
 {% endif %}
 
-{% if license_modules.TSkin %}
 <div class="offcanvas offcanvas-end" id="panel_device_connection" data-bs-scroll="true" data-bs-backdrop="false"
     tabindex="-1">
     <div class="offcanvas-header">
@@ -103,7 +102,6 @@
         </div>
     </div>
 </div>
-{% endif %}
 {% endmacro%}
 
 {% macro popup_message(messages) %}
@@ -276,13 +274,11 @@
                             <i class="mi-round mi-precision-manufacturing" style="font-size: 24px"></i>
                         </a>
                     {% endif %}
-                    {% if license_modules.TSkin %}
                     <button class="btn btn-link text-decoration-none text-light" title="Tactigon Skin"
                         data-bs-toggle="offcanvas" data-bs-target="#panel_device_connection"
                         aria-controls="offcanvasScrolling">
                         <img src="{{ url_for('static', filename='images/tactigon.png') }}" width="24" height="24">
                     </button>
-                    {% endif %}
                     <a href="{{ url_for('main.settings') }}" class="btn btn-link text-decoration-none text-light" title="Settings">
                         <i class="mi-round mi-settings" style="font-size: 24px"></i>
                     </a>

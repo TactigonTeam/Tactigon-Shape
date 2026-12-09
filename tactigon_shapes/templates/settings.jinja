@@ -32,7 +32,6 @@
                     <i class="mi-outlined mi-info px-3" style="font-size: 24px"></i>
                     Info
                 </a>
-                {% if license_modules.TSkin %}
                 <a href="{{ url_for('tskin.socket_settings') }}" class="list-group-item list-group-item-action {% if '/socket_settings' in request_path %}active{% endif %}" alt="Socket settings">
                     <i class="mi-outlined mi-settings-ethernet px-3" style="font-size: 24px"></i>
                     Socket
@@ -41,7 +40,6 @@
                     <i class="mi-outlined mi-settings-voice px-3" style="font-size: 24px"></i>
                     Speech
                 </a>
-                {% endif %}
             </div>
         </div>
         {% block settings %}

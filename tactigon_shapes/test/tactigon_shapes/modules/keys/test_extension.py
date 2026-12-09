@@ -90,7 +90,6 @@ class TestShapeAuth(unittest.TestCase):
         state = self.auth.modules_state
         self.assertEqual(set(state.keys()), {m.value for m in ShapeModule})
         self.assertTrue(state[ShapeModule.CHORD_LLM.value])
-        self.assertFalse(state[ShapeModule.TSKIN.value])
 
     def test_custom_config_json_overrides_defaults(self):
         (self.key_dir / CONFIG_FILE_NAME).write_text(
