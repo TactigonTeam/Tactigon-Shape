@@ -116,3 +116,8 @@ class ShapeAuth:
             return False
 
         return self._payload.modules.get(module.value, False)
+    
+    def stop(self) -> None:
+        """Stop the ShapeAuth instance and reset its state."""
+        with self._lock:
+            self._instance = None # ??? ha senso resettare un singleton?
