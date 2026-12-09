@@ -28,7 +28,9 @@ class AuthConfig:
     public_key_file: str = PUBLIC_KEY_FILE_NAME
     algorithm: str = JWT_ALGORITHM
     leeway_seconds: int = JWT_LEEWAY_SECONDS
-    required_claims: list[str] = JWT_REQUIRED_CLAIMS
+    required_claims: list[str] = field(
+        default_factory=lambda: list(JWT_REQUIRED_CLAIMS)
+    )
 
     @classmethod
     def default(cls) -> "AuthConfig":

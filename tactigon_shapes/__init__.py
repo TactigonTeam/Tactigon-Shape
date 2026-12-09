@@ -18,8 +18,7 @@
 #********************************************************************************/
 
 
-from ast import TypeVar
-from importlib import import_module
+from typing import TypeVar
 from importlib import import_module
 from platform import system
 
@@ -28,7 +27,6 @@ from tactigon_shapes.modules.keys.manager import get_modules_state
 platform_name = system()
 __version__ = f"5.5.0.3"
 
-import sys
 import sys
 import logging
 from os import path

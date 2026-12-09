@@ -27,5 +27,5 @@ def get_modules_state(auth: ShapeAuth | None = None) -> dict[str, bool]:
     auth = auth or get_shape_auth()
     if not auth:
         return {module.value: False for module in ShapeModule}
-    return auth._modules_state()
+    return auth.modules_state
 
