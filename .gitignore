@@ -3,6 +3,8 @@
 
 /config/shapes/import
 /config/shapes/export
+/config/keys/*.key
+/config/keys/shape-public.pem
 install/
 log/
 
@@ -169,3 +171,5 @@ cython_debug/
 #  option (not recommended) you can uncomment the following to ignore the entire idea folder.
 #.idea/
 .DS_Store
+config/shapes/programs/
+config/shapes/programs/

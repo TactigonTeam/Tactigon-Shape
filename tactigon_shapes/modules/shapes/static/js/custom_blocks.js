@@ -27,7 +27,7 @@ function loadCustomBlocks(response) {
     const gripperOptions = response ? response.gripperOptions : [];
     const speechs = response?.speechs?.length ? response.speechs : [["---", "none"]];
     const zion = response ? response.zion : [];
-    const ros2 = response ? response.ros2 : {};
+    const ros2 = response?.ros2 ?? { commands: [["", ""]], default_types: [["", ""]] };
     const ironboy = response ? response.ironboy : [];
     const ollama = response ? response.ollama : {};
     const file_manager = response ? response.file_manager : {};
@@ -1428,285 +1428,300 @@ function loadCameraBlocks() {
 }
 
 function loadChordsBlocks(chords_ml, chords_llm, file_manager) {
-    let directory = [];            
+    if (!chords_ml && !chords_llm) {
+        return;
+    }
+
+    let directory = [];
     let df_options = {};
     let rag_options = {};
 
-    file_manager.forEach(el => {
+    (file_manager || []).forEach(el => {
         const basePath = el['directory']['base_path'];
-        directory.push([el['directory']['name'], el['directory']['base_path']]);
+        directory.push([el['directory']['name'], basePath]);
 
-        df_options[el['directory']['base_path']] = [['---', '']];
-        rag_options[el['directory']['base_path']] = [['---', '']];
+        df_options[basePath] = [['---', '']];
+        rag_options[basePath] = [['---', '']];
 
         el['content'].forEach(f => {
             const extension = f['path'].split('.').pop().toLowerCase();
             const f_path = f['path'].replace(basePath, '').replace(/^\//, '');
 
-            if (chords_ml.valid_extensions.includes(extension)){
+            if (chords_ml?.valid_extensions?.includes(extension)) {
                 df_options[basePath].push([f_path, f['path']]);
             }
-            
-            if (chords_llm.valid_extensions.includes(extension)){
+
+            if (chords_llm?.valid_extensions?.includes(extension)) {
                 rag_options[basePath].push([f_path, f['path']]);
             }
         });
     });
-    
-    const blocksDefinitions = Blockly.common.createBlockDefinitionsFromJsonArray([
-        {
-            "type": "chords_ml_train",
-            "tooltip": "Sends training data to a new ML model through API call, returns training results as a dictionary.",
-            "helpUrl": "",
-            "message0": "Train a model with dataset %1 Features %2 Targets %3 Description %4",
-            "args0": [
-                {
-                    "type": "input_value",
-                    "name": "data",
-                    "check": "DataFrame"
-                },
-                {
-                    "type": "input_value",
-                    "name": "features",
-                    "check": "Array"
-                },
-                {
-                    "type": "input_value",
-                    "name": "targets",
-                    "check": "Array"
-                },
-                {
-                    "type": "input_value",
-                    "name": "model_description",
-                    "check": "String"
-                }
-            ],
-            "previousStatement": null,
-            "nextStatement": null,
-            "colour": "#8f6329"
-        },
-        {
-            "type": "chords_ml_retrain",
-            "tooltip": "Sends training data to an existing ML model through API call, returns training results as a dictionary.",
-            "helpUrl": "",
-            "message0": "Retrain %1 Model ",
-            "args0": [
-                {
-                    "type": "field_dropdown",
-                    "name": "model",
-                    "options": chords_ml.models
-                }
-            ],
-            "message1": "with dataset %1 Features %2 Targets %3",
-            "args1": [
-                {
-                    "type": "input_value",
-                    "name": "data",
-                    "check": "DataFrame"
-                },
-                {
-                    "type": "input_value",
-                    "name": "features",
-                    "check": "Array"
-                },
-                {
-                    "type": "input_value",
-                    "name": "targets",
-                    "check": "Array"
-                }
-            ],
-            "previousStatement": null,
-            "nextStatement": null,
-            "colour": "#8f6329"
-        },
-        {
-            "type": "chords_ml_predict",
-            "tooltip": "Sends inference data to an ML model through API call, returns inference results as a dictionary.",
-            "helpUrl": "",
-            "message0": "Predict result from %1 using %2",
-            "args0": [
-                {
-                    "type": "input_value",
-                    "name": "data",
-                    "check": "DataFrame"
-                },
-                {
-                    "type": "field_dropdown",
-                    "name": "model",
-                    "options": chords_ml.models
-                }
-            ],
-            "output": "Dictionary",
-            "colour": "#8f6329"
-        },
-        {
-            "type": "chords_ml_get_model_state",
-            "tooltip": "Returns the model state through API call as a dictionary.",
-            "helpUrl": "",
-            "message0": "Get state of %1",
-            "args0": [
-                {
-                    "type": "field_dropdown",
-                    "name": "model",
-                    "options": chords_ml.models
-                }
-            ],
-            "output": "String",
-            "colour": "#8f6329"
-        },
-        {
-            "type": "chords_ml_get_models_info",
-            "tooltip": "refresh the list of models",
-            "helpUrl": "",
-            "message0": "Refresh models ",
-            "previousStatement": null,
-            "nextStatement": null,
-            "colour": "#8f6329"
-        },
-        {
-            "type": "chords_ml_log",
-            "tooltip": "Returns the training log of the specific model selected as a dictionary.",
-            "helpUrl": "",
-            "message0": "Get logs of %1 ",
-            "args0": [
-                {
-                    "type": "field_dropdown",
-                    "name": "model",
-                    "options": chords_ml.models
-                }
-            ],
-            "output": "Dictionary",
-            "colour": "#8f6329"
-        },
-        {
-            "type": "chords_ml_model_state",
-            "tooltip": "Attribute state from ML model",
-            "helpUrl": "",
-            "message0": "%1 state",
-            "args0": [
-                {
-                    "type": "field_dropdown",
-                    "name": "state",
-                    "options": chords_ml.model_states
-                }
-            ],
-            "output": "String",
-            "colour": "#8f6329"
-        },
-        {
-            "type": "chords_ml_load_dataframe",
-            "message0": "From dir: %1 create a dataframe with file: %2",
-            "args0": [
-                {
-                    "type": "field_dropdown",
-                    "name": "directory",
-                    "options": directory
-                },
-                {
-                    "type": "field_dependent_dropdown",
-                    "name": "filepath",
-                    "parentName": "directory",
-                    "optionMapping": df_options,
-                    "defaultOptions": [['---', '']],
-                }
-            ],
-            "output": "DataFrame",
-            "colour": "#8f6329",
-            "tooltip": "Load dataframe locally",
-            "helpUrl": ""
-        },
 
+    if (directory.length === 0) {
+        directory.push(['---', '']);
+    }
 
-        {
-            "type": "chords_llm_stream",
-            "message0": "Send message %1",
-            "args0": [
-                {
-                    "type": "input_value",
-                    "name": "user_input",
-                    "check": "String"
-                }
-            ],
-            "output": ["ChordLLMStream"],
-            "colour": "#8f6329",
-            "tooltip": "Invia il testo digitato a chords e restituisce la risposta.",
-            "helpUrl": ""
-        },
-        {
-            "type": "chords_llm_parse_json",
-            "message0": "Parse response %1 into JSON",
-            "args0": [
-                {
-                    "type": "input_value",
-                    "name": "llm_output",
-                    "check": "ChordLLMStream"
-                }
-            ],
-            "output": "Dict",
-            "colour": "#8f6329",
-            "tooltip": "Parse the answer into a JSON object",
-            "helpUrl": ""
-        },
-        {
-            "type": "chords_llm_upload",
-            "message0": "Upload %1 %2 to chat documents",
-            "args0": [
-                {
-                    "type": "field_dropdown",
-                    "name": "directory",
-                    "options": directory
-                },
-                {
-                    "type": "field_dependent_dropdown",
-                    "name": "filepath",
-                    "parentName": "directory",
-                    "optionMapping": rag_options,
-                    "defaultOptions": [['---', '']],
-                }
-            ],
-            "previousStatement": null,
-            "nextStatement": null,
-            "colour": "#8f6329",
-            "tooltip": "Upload files to chords chat",
-            "helpUrl": ""
-        },
-        {
-            "type": "chords_llm_rag",
-            "message0": "Execute RAG",
-            "previousStatement": null,
-            "nextStatement": null,
-            "colour": "#8f6329",
-            "tooltip": "Execute the rag in chords",
-            "helpUrl": ""
-        },
-        {
-            "type": "chords_llm_agent_state",
-            "tooltip": "Attribute state from ML model",
-            "helpUrl": "",
-            "message0": "%1 state",
-            "args0": [
-                {
-                    "type": "field_dropdown",
-                    "name": "state",
-                    "options": chords_llm.agent_states
-                }
-            ],
-            "output": "String",
-            "colour": "#8f6329"
-        },
-        {
-            "type": "chords_llm_get_chat_status",
-            "tooltip": "Returns the state of the current context",
-            "helpUrl": "",
-            "message0": "Get RAG Agent state",
-            "output": "String",
-            "colour": "#8f6329"
-        }
-    ]);
+    const definitions = [];
 
+    if (chords_ml) {
+        definitions.push(
+            {
+                "type": "chords_ml_train",
+                "tooltip": "Sends training data to a new ML model through API call, returns training results as a dictionary.",
+                "helpUrl": "",
+                "message0": "Train a model with dataset %1 Features %2 Targets %3 Description %4",
+                "args0": [
+                    {
+                        "type": "input_value",
+                        "name": "data",
+                        "check": "DataFrame"
+                    },
+                    {
+                        "type": "input_value",
+                        "name": "features",
+                        "check": "Array"
+                    },
+                    {
+                        "type": "input_value",
+                        "name": "targets",
+                        "check": "Array"
+                    },
+                    {
+                        "type": "input_value",
+                        "name": "model_description",
+                        "check": "String"
+                    }
+                ],
+                "previousStatement": null,
+                "nextStatement": null,
+                "colour": "#8f6329"
+            },
+            {
+                "type": "chords_ml_retrain",
+                "tooltip": "Sends training data to an existing ML model through API call, returns training results as a dictionary.",
+                "helpUrl": "",
+                "message0": "Retrain %1 Model ",
+                "args0": [
+                    {
+                        "type": "field_dropdown",
+                        "name": "model",
+                        "options": chords_ml.models
+                    }
+                ],
+                "message1": "with dataset %1 Features %2 Targets %3",
+                "args1": [
+                    {
+                        "type": "input_value",
+                        "name": "data",
+                        "check": "DataFrame"
+                    },
+                    {
+                        "type": "input_value",
+                        "name": "features",
+                        "check": "Array"
+                    },
+                    {
+                        "type": "input_value",
+                        "name": "targets",
+                        "check": "Array"
+                    }
+                ],
+                "previousStatement": null,
+                "nextStatement": null,
+                "colour": "#8f6329"
+            },
+            {
+                "type": "chords_ml_predict",
+                "tooltip": "Sends inference data to an ML model through API call, returns inference results as a dictionary.",
+                "helpUrl": "",
+                "message0": "Predict result from %1 using %2",
+                "args0": [
+                    {
+                        "type": "input_value",
+                        "name": "data",
+                        "check": "DataFrame"
+                    },
+                    {
+                        "type": "field_dropdown",
+                        "name": "model",
+                        "options": chords_ml.models
+                    }
+                ],
+                "output": "Dictionary",
+                "colour": "#8f6329"
+            },
+            {
+                "type": "chords_ml_get_model_state",
+                "tooltip": "Returns the model state through API call as a dictionary.",
+                "helpUrl": "",
+                "message0": "Get state of %1",
+                "args0": [
+                    {
+                        "type": "field_dropdown",
+                        "name": "model",
+                        "options": chords_ml.models
+                    }
+                ],
+                "output": "String",
+                "colour": "#8f6329"
+            },
+            {
+                "type": "chords_ml_get_models_info",
+                "tooltip": "refresh the list of models",
+                "helpUrl": "",
+                "message0": "Refresh models ",
+                "previousStatement": null,
+                "nextStatement": null,
+                "colour": "#8f6329"
+            },
+            {
+                "type": "chords_ml_log",
+                "tooltip": "Returns the training log of the specific model selected as a dictionary.",
+                "helpUrl": "",
+                "message0": "Get logs of %1 ",
+                "args0": [
+                    {
+                        "type": "field_dropdown",
+                        "name": "model",
+                        "options": chords_ml.models
+                    }
+                ],
+                "output": "Dictionary",
+                "colour": "#8f6329"
+            },
+            {
+                "type": "chords_ml_model_state",
+                "tooltip": "Attribute state from ML model",
+                "helpUrl": "",
+                "message0": "%1 state",
+                "args0": [
+                    {
+                        "type": "field_dropdown",
+                        "name": "state",
+                        "options": chords_ml.model_states
+                    }
+                ],
+                "output": "String",
+                "colour": "#8f6329"
+            },
+            {
+                "type": "chords_ml_load_dataframe",
+                "message0": "From dir: %1 create a dataframe with file: %2",
+                "args0": [
+                    {
+                        "type": "field_dropdown",
+                        "name": "directory",
+                        "options": directory
+                    },
+                    {
+                        "type": "field_dependent_dropdown",
+                        "name": "filepath",
+                        "parentName": "directory",
+                        "optionMapping": df_options,
+                        "defaultOptions": [['---', '']],
+                    }
+                ],
+                "output": "DataFrame",
+                "colour": "#8f6329",
+                "tooltip": "Load dataframe locally",
+                "helpUrl": ""
+            }
+        );
+    }
+
+    if (chords_llm) {
+        definitions.push(
+            {
+                "type": "chords_llm_stream",
+                "message0": "Send message %1",
+                "args0": [
+                    {
+                        "type": "input_value",
+                        "name": "user_input",
+                        "check": "String"
+                    }
+                ],
+                "output": ["ChordLLMStream"],
+                "colour": "#8f6329",
+                "tooltip": "Invia il testo digitato a chords e restituisce la risposta.",
+                "helpUrl": ""
+            },
+            {
+                "type": "chords_llm_parse_json",
+                "message0": "Parse response %1 into JSON",
+                "args0": [
+                    {
+                        "type": "input_value",
+                        "name": "llm_output",
+                        "check": "ChordLLMStream"
+                    }
+                ],
+                "output": "Dict",
+                "colour": "#8f6329",
+                "tooltip": "Parse the answer into a JSON object",
+                "helpUrl": ""
+            },
+            {
+                "type": "chords_llm_upload",
+                "message0": "Upload %1 %2 to chat documents",
+                "args0": [
+                    {
+                        "type": "field_dropdown",
+                        "name": "directory",
+                        "options": directory
+                    },
+                    {
+                        "type": "field_dependent_dropdown",
+                        "name": "filepath",
+                        "parentName": "directory",
+                        "optionMapping": rag_options,
+                        "defaultOptions": [['---', '']],
+                    }
+                ],
+                "previousStatement": null,
+                "nextStatement": null,
+                "colour": "#8f6329",
+                "tooltip": "Upload files to chords chat",
+                "helpUrl": ""
+            },
+            {
+                "type": "chords_llm_rag",
+                "message0": "Execute RAG",
+                "previousStatement": null,
+                "nextStatement": null,
+                "colour": "#8f6329",
+                "tooltip": "Execute the rag in chords",
+                "helpUrl": ""
+            },
+            {
+                "type": "chords_llm_agent_state",
+                "tooltip": "Attribute state from ML model",
+                "helpUrl": "",
+                "message0": "%1 state",
+                "args0": [
+                    {
+                        "type": "field_dropdown",
+                        "name": "state",
+                        "options": chords_llm.agent_states
+                    }
+                ],
+                "output": "String",
+                "colour": "#8f6329"
+            },
+            {
+                "type": "chords_llm_get_chat_status",
+                "tooltip": "Returns the state of the current context",
+                "helpUrl": "",
+                "message0": "Get RAG Agent state",
+                "output": "String",
+                "colour": "#8f6329"
+            }
+        );
+    }
+
+    const blocksDefinitions = Blockly.common.createBlockDefinitionsFromJsonArray(definitions);
     Blockly.common.defineBlocks(blocksDefinitions);
 }
-
 function defineImportsAndLibraries() {
     return `
 # Shapes by Next Industries

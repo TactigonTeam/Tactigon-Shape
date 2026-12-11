@@ -26,6 +26,7 @@ from flask import Blueprint, render_template, flash, redirect, url_for,request, 
 
 from tactigon_shapes.config import app_config, allowed_extensions
 from tactigon_shapes.models import ModelGesture
+from tactigon_shapes.modules.keys.manager import get_modules_state
 from tactigon_shapes.modules.shapes.extension import ShapeConfig, Program, ShapesApp
 from tactigon_shapes.modules.shapes.manager import get_shapes_app
 from tactigon_shapes.modules.ollama.models import OllamaConfig
@@ -60,6 +61,8 @@ def build_blocks_config(_shapes: ShapesApp) -> dict:
         gesture_list = get_tskin_gestures()
 
     blocks_config = _shapes.get_blocks_config(gesture_list, has_tskin=tskin is not None)
+    
+    blocks_config["modules"] = get_modules_state()
 
     if tskin and app_config.TSKIN_SPEECH:
         blocks_config["speechs"] = _shapes.get_speech_block_config(app_config.TSKIN_SPEECH)

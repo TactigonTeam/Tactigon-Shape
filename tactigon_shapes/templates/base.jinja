@@ -102,7 +102,7 @@
         </div>
     </div>
 </div>
-{% endmacro %}
+{% endmacro%}
 
 {% macro popup_message(messages) %}
 <div class="toast-container end-0 p-3">
@@ -237,31 +237,44 @@
         <!--- Navbar app -->
         <nav class="navbar bg-tskin">
             <div class="container-fluid">
-                <a href="{{ url_for('shapes.index') }}" class="btn btn-link text-decoration-none text-light" title="Shapes">
-                    <i class="mi-round mi-extension" style="font-size: 24px"></i>
-                </a>
                 <div>
+                    <a href="{{ url_for('shapes.index') }}" class="btn btn-link text-decoration-none text-light" title="Shapes">
+                        <i class="mi-round mi-extension" style="font-size: 24px"></i>
+                    </a>
+                    <a href="{{ url_for('keys.index') }}" class="btn btn-link text-decoration-none {{ 'text-warning' if license_error else 'text-light' }}" title="License &amp; Keys">
+                        <i class="mi-round mi-vpn-key" style="font-size: 24px"></i>
+                    </a>
+                </div>
+                <div>
+                    {% if license_modules.Shape %}
                     <a href="{{ url_for('file_manager.index') }}" class="btn btn-link text-decoration-none text-light" title="File Manager">
                         <i class="mi-outlined mi-folder-open" style="font-size: 24px"></i>
                     </a>
+                    {% endif %}
+                    {% if license_modules.ChordLLM %}
                     <a href="{{ url_for('chord_llm.index') }}" class="btn btn-link text-decoration-none text-light" title="Chords Ai">
                         <i class="mi-outlined mi-music-note" style="font-size: 24px"></i>
                     </a>
+                    {% endif %}
                     <a href="http://{{ request.host.split(':')[0] }}:8081/" target="_blank" class="btn btn-link text-decoration-none text-light" title="Camera feed">
                         <i class="mi-round mi-videocam" style="font-size: 24px"></i>
                     </a>
+                    {% if license_modules.ROS %}
                     <a href="{{ url_for('ros2.index') }}" class="btn btn-link text-decoration-none text-light" title="ROS 2">
                         <i class="mi-round mi-keyboard-command-key" style="font-size: 24px"></i>
                     </a>
-                    {% if has_ironboy %}
+                    {% endif %}
+                    {% if license_modules.IronBoy and has_ironboy %}
                         <a href="{{ url_for('ironboy.index') }}" class="btn btn-link text-decoration-none text-light" title="Ironboy">
                             <i class="mi-round mi-smart-toy" style="font-size: 24px"></i>
                         </a>
                     {% endif %}
+                    {% if license_modules.Zion %}
                     <a href="{{ url_for('zion.index') }}" class="btn btn-link text-decoration-none text-light" title="Zion cloud">
                         <i class="mi-outlined mi-cloud" style="font-size: 24px"></i>
                     </a>
-                    {% if has_braccio %}
+                    {% endif %}
+                    {% if license_modules.Braccio and has_braccio %}
                         <a href="{{ url_for('braccio.index') }}" class="btn btn-link text-decoration-none text-light" title="Braccio">
                             <i class="mi-round mi-precision-manufacturing" style="font-size: 24px"></i>
                         </a>

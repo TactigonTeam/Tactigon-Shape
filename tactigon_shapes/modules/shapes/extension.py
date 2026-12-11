@@ -36,6 +36,7 @@ from flask import Flask
 from werkzeug.datastructures import FileStorage
 from pynput.keyboard import Controller as KeyboardController
 
+from tactigon_shapes.modules.keys.models import ShapeModule
 from tactigon_shapes.modules.shapes.models import ShapeConfig, DebugMessage, ShapesPostAction, Program
 from tactigon_shapes.modules.braccio.extension import BraccioInterface, Wrist, Gripper
 from tactigon_shapes.modules.zion.extension import ZionInterface
@@ -49,6 +50,7 @@ from tactigon_shapes.modules.ros2.models import Ros2Subscription, RosMessage, ge
 from tactigon_shapes.modules.file_manager.extension import FileManager
 from tactigon_shapes.modules.chords.extension import ChordLLMInterface, ChordMLInterface
 from tactigon_shapes.extensions.base import ExtensionThread, ExtensionApp
+from tactigon_shapes.modules.keys.extension import ShapeAuth
 
 IMPORT_FOLDER_NAME = 'import'
 IMPORT_DESCRIPTION = "Please click 'edit code' button and click save to generate the python code."
@@ -104,6 +106,8 @@ class ShapeThread(ExtensionThread):
             chords_llm: ChordLLMInterface | None,
             chords_ml: ChordMLInterface | None, 
             logging_queue: LoggingQueue,
+            mqtt_enabled: bool = False,
+            ollama_enabled: bool = True,
         ):
         self._keyboard = keyboard
         self._tskin = tskin
@@ -116,10 +120,10 @@ class ShapeThread(ExtensionThread):
         self._chords_llm = chords_llm
         self._chords_ml = chords_ml
 
-        if app.ollama_config:
+        if app.ollama_config and ollama_enabled:
             self._ollama_interface = OllamaInterface(app.ollama_config.url, app.ollama_config.model)
 
-        if app.mqtt_config:
+        if app.mqtt_config and mqtt_enabled:
             self._mqtt_interface = MQTTClient(app.mqtt_config, self.on_message)
 
         if self._ros2_interface and app.ros2_config:
@@ -307,13 +311,15 @@ class ShapesApp(ExtensionApp):
     _file_manager: FileManager | None = None
     _chords_llm :  ChordLLMInterface | None = None
     _chords_ml: ChordMLInterface | None = None
+    _shape_auth: ShapeAuth | None = None
 
-    def __init__(self, config_path: str, flask_app: Flask | None = None):
+    def __init__(self, config_path: str, flask_app: Flask | None = None, auth: ShapeAuth | None = None):
         self.config_file_path = path.join(config_path, "config.json")
         self.shapes_file_path = config_path
         self.keyboard = KeyboardController()
         self.logging_queue = LoggingQueue()
         self._logger = logging.getLogger(ShapesApp.__name__)
+        self._shape_auth = auth
 
         self.hotkey_list = [("<ctrl>+", "ctrl"), ("<shift>+", "shift"), ("<alt>+", "alt"), ("<ctrl>+<alt>+", "ctrl+alt"), ("<ctrl>+<shift>+", "ctrl+shift")]        
         self.function_list = [("Left arrow", "<left>"), ("Right arrow", "<right>"), ("Up arrow", "<up>"), ("Down arrow", "<down>"), ("Del", "<delete>"), ("Esc", "<esc>"), ("Enter", "<enter>")] + [(F"f{k+1}", F"<f{k+1}>") for k in range(12)]
@@ -622,6 +628,9 @@ class ShapesApp(ExtensionApp):
                         chords_llm=self.chords_llm,
                         chords_ml=self.chords_ml,
                         logging_queue=self.logging_queue,
+                        # mqtt e ollama li controlliamo qui perche sono configurati per singolo shape
+                        mqtt_enabled=self._shape_auth.check_auth(ShapeModule.MQTT) if self._shape_auth else False,
+                        ollama_enabled=True,
                     ) 
                     self.thread.start()
                 except Exception as e:
