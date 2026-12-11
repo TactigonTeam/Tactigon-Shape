@@ -148,6 +148,11 @@ Useful references:
 - [Tactigon GEAR package](https://pypi.org/project/tactigon-gear/)
 - [Tactigon Speech package](https://pypi.org/project/tactigon-speech/)
 
+## Demos
+
+[![Demonstration of SHAPE and ros2](docs/assets/videos/ros2-demo.mp4)](docs/assets/videos/ros2-demo.mp4)
+[![Demonstration of SHAPE and rest API](docs/assets/videos/api-rest-demo.mp4)](docs/assets/videos/api-rest-demo.mp4)
+
 ## Troubleshooting and contributions
 
 If the interface does not open, inspect service status and startup logs from the repository directory:
