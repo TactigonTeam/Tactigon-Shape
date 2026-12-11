@@ -81,7 +81,7 @@
 {% endmacro%}
 
 {% macro side_panel_right() %}
-{% if license_modules.TSkin and tskin_config %}
+{% if tskin_config %}
 {{ tskin_management(tskin_config) }}
 {% endif %}
 
@@ -297,9 +297,6 @@
     {% with messages = get_flashed_messages(with_categories=true) %}
     {{ popup_message(messages) }}
     {% endwith %}
-    {% if license_error %}
-    {{ popup_message([('warning', license_error)]) }}
-    {% endif %}
 
     <main>
         {% block body %}{% endblock %}

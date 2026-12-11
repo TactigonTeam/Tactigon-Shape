@@ -22,7 +22,7 @@ from typing import TypeVar
 from importlib import import_module
 from platform import system
 
-from tactigon_shapes.modules.keys.manager import get_modules_state
+from tactigon_shapes.modules.keys.manager import get_modules_state, get_shape_auth
 
 platform_name = system()
 __version__ = f"5.5.0.3"
@@ -30,9 +30,10 @@ __version__ = f"5.5.0.3"
 import sys
 import logging
 from os import path
-from flask import Flask, render_template, send_from_directory, request, current_app
+from flask import Flask, render_template, send_from_directory, request, current_app, abort
 from gevent.pywsgi import WSGIServer
 from geventwebsocket.handler import WebSocketHandler
+from werkzeug.exceptions import HTTPException
 
 from tactigon_shapes.config import app_config
 from tactigon_shapes.models import BASE_PATH, TACTIGON_GEAR
@@ -90,18 +91,17 @@ class TactigonShapes:
                     "license_modules": get_modules_state(),
                     "license_error": auth.error_message,
                 }
-                
 
             socket_app = SocketApp()
             shapes_app = ShapesApp(path.join(BASE_PATH, "config", "shapes"), auth=auth)
             shapes_app.init_app(flask_app)
-        
+
             flask_app.debug = debug
-            file_manager         = self.build_interface(flask_app, auth, ShapeModule.SHAPE,    FileManager,       "file_manager")
-            braccio_interface    = self.build_interface(flask_app, auth, ShapeModule.BRACCIO,  BraccioInterface,  "braccio")
-            zion_interface       = self.build_interface(flask_app, auth, ShapeModule.ZION,     ZionInterface,     "zion")
-            ros2_interface       = self.build_interface(flask_app, auth, ShapeModule.ROS,      Ros2Interface,     "ros2")
-            ironboy_interface    = self.build_interface(flask_app, auth, ShapeModule.IRONBOY,  IronBoyInterface,  "ironboy")
+            file_manager         = self.build_interface(flask_app, auth, ShapeModule.SHAPE,      FileManager,       "file_manager")
+            braccio_interface    = self.build_interface(flask_app, auth, ShapeModule.BRACCIO,    BraccioInterface,  "braccio")
+            zion_interface       = self.build_interface(flask_app, auth, ShapeModule.ZION,       ZionInterface,     "zion")
+            ros2_interface       = self.build_interface(flask_app, auth, ShapeModule.ROS,        Ros2Interface,     "ros2")
+            ironboy_interface    = self.build_interface(flask_app, auth, ShapeModule.IRONBOY,    IronBoyInterface,  "ironboy")
             chords_llm_interface = self.build_interface(flask_app, auth, ShapeModule.CHORDS_LLM, ChordLLMInterface, "chords")
             chords_ml_interface  = self.build_interface(flask_app, auth, ShapeModule.CHORDS_ML,  ChordMLInterface,  "chords")
 
@@ -128,20 +128,40 @@ class TactigonShapes:
 
             from tactigon_shapes import main
             from tactigon_shapes.modules.shapes.blueprint import bp as shapes_bp
+            from tactigon_shapes.modules.tskin.blueprint import bp as tskin_bp
+            from tactigon_shapes.modules.keys.blueprint import bp as keys_bp
 
             flask_app.register_blueprint(main.bp)
             flask_app.register_blueprint(shapes_bp)
-            optional_blueprints = [
-                (braccio_interface,        "tactigon_shapes.modules.braccio.blueprint"),
-                (zion_interface,           "tactigon_shapes.modules.zion.blueprint"),
-                (ros2_interface,           "tactigon_shapes.modules.ros2.blueprint"),
-                (ironboy_interface,        "tactigon_shapes.modules.ironboy.blueprint"),
-                (chords_llm_interface,     "tactigon_shapes.modules.chords.blueprints.chord_llm"),
-                (file_manager,             "tactigon_shapes.modules.file_manager.blueprint"),
+            flask_app.register_blueprint(tskin_bp)
+            flask_app.register_blueprint(keys_bp)
+
+            module_blueprints = [
+                (ShapeModule.BRACCIO,    "tactigon_shapes.modules.braccio.blueprint"),
+                (ShapeModule.ZION,       "tactigon_shapes.modules.zion.blueprint"),
+                (ShapeModule.ROS,        "tactigon_shapes.modules.ros2.blueprint"),
+                (ShapeModule.IRONBOY,    "tactigon_shapes.modules.ironboy.blueprint"),
+                (ShapeModule.CHORDS_LLM, "tactigon_shapes.modules.chords.blueprints.chord_llm"),
+                (ShapeModule.SHAPE,      "tactigon_shapes.modules.file_manager.blueprint"),
             ]
-            for enabled, module_path in optional_blueprints:
-                if enabled:
-                    flask_app.register_blueprint(import_module(module_path).bp)
+            for module, module_path in module_blueprints:
+                bp = import_module(module_path).bp
+                bp.shape_module = module
+                flask_app.register_blueprint(bp)
+
+            @flask_app.before_request
+            def check_module_license():
+                if not request.blueprint:
+                    return
+
+                bp = flask_app.blueprints.get(request.blueprint)
+                module: ShapeModule | None = getattr(bp, "shape_module", None)
+                if module is None:
+                    return
+
+                current_auth = get_shape_auth()
+                if not current_auth or not current_auth.check_auth(module):
+                    abort(403)
 
             @flask_app.route('/favicon.ico')
             def favicon():
@@ -149,6 +169,8 @@ class TactigonShapes:
 
             @flask_app.errorhandler(Exception)
             def handle_exception(e):
+                if isinstance(e, HTTPException):
+                    return e
                 # now you're handling non-HTTP exceptions only
                 current_app.logger.error("Exception while loading the page %s %s. Exception %s", request.method, request.url, e)
                 return render_template("error.jinja", error=e, url=request.url, method=request.method, args=request.args, form=request.form), 500
@@ -204,7 +226,7 @@ class TactigonShapes:
                 )
 
         return flask_app
-    
+
     def serve(self):
         try:
             self._app.logger.info(f"Serving application on {self.address}, port {self.port}")
