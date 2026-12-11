@@ -237,9 +237,14 @@
         <!--- Navbar app -->
         <nav class="navbar bg-tskin">
             <div class="container-fluid">
-                <a href="{{ url_for('shapes.index') }}" class="btn btn-link text-decoration-none text-light" title="Shapes">
-                    <i class="mi-round mi-extension" style="font-size: 24px"></i>
-                </a>
+                <div>
+                    <a href="{{ url_for('shapes.index') }}" class="btn btn-link text-decoration-none text-light" title="Shapes">
+                        <i class="mi-round mi-extension" style="font-size: 24px"></i>
+                    </a>
+                    <a href="{{ url_for('keys.index') }}" class="btn btn-link text-decoration-none {{ 'text-warning' if license_error else 'text-light' }}" title="License &amp; Keys">
+                        <i class="mi-round mi-vpn-key" style="font-size: 24px"></i>
+                    </a>
+                </div>
                 <div>
                     {% if license_modules.Shape %}
                     <a href="{{ url_for('file_manager.index') }}" class="btn btn-link text-decoration-none text-light" title="File Manager">
