@@ -136,6 +136,15 @@ Send a movement status value from SHAPE to a ZION device and display it on a das
 - **GEAR** provides voice and gesture capabilities; **SKIN** is optional wearable input.
 
 Device compatibility depends on drivers, interfaces and message types. See the [product overview](https://thetactigon.com/shape/) for deployment options and services.
+## Demos
+
+https://github.com/user-attachments/assets/289190a4-b99e-4846-98fb-f5328ba6a5e6
+
+
+
+https://github.com/user-attachments/assets/11bf4ea2-867c-4b69-9839-d279dcef72f9
+
+
 
 ## Extend SHAPE
 
