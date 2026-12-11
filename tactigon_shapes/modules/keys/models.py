@@ -50,13 +50,11 @@ class ShapeModule(str, Enum):
     """Unica fonte di verita' dei moduli: il value e' la chiave nel claim "module" e nei template."""
     CHORDS_LLM = "ChordLLM"
     CHORDS_ML = "ChordML"
-    TSKIN = "TSkin"
     BRACCIO = "Braccio"
     IRONBOY = "IronBoy"
     ZION = "Zion"
     MQTT = "MQTT"
     ROS = "ROS"
-    SHAPE = "Shape"
 
 @dataclass
 class LicensePayload:
