@@ -159,6 +159,7 @@ class TSkin(WorkerExtension[TSkinConfigWrapper, TSkinWorker]):
         model = self.get_model(hand, model_name)
         
         if not model:
+            self._logger.warning("Gesture model %s for hand %s not found.", model_name, hand.value)
             return None
         
         return GestureConfig(
