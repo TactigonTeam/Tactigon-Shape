@@ -34,8 +34,8 @@ from tactigon_shapes.modules.ollama.models import (
     LLMPromptRequest, LLMChatRequest, LLMPromptResponse, LLMMessageRole
 )
 
+NUM_RETRIES = 3
 APPLICATION_JSON = 'application/json'
-
 HEADERS = {
     "accept": APPLICATION_JSON,
 }
@@ -61,7 +61,7 @@ class Ollama(Extension[OllamaConfig]):
         self._model_list = []
 
         retries = 0
-        while retries < 6:
+        while retries < NUM_RETRIES:
             self._version = self.get_version()
             if self._version is not None:
                 break
@@ -70,6 +70,9 @@ class Ollama(Extension[OllamaConfig]):
             time.sleep(0.5)
             retries += 1
 
+        if self._version is None:
+            self._logger.error("Failed to connect to Ollama")
+            return
         self.get_models()
 
     def reset(self):
