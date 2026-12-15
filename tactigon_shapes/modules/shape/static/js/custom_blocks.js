@@ -1706,8 +1706,8 @@ from datetime import datetime
 from pynput.keyboard import HotKey
 from std_msgs.msg import String, Int16, Int32, UInt16, UInt32, Bool, Byte, Float32, Float64, Int8, UInt8, Int64, UInt64, ColorRGBA
 from tactigon_ironboy.models import IronBoyCommand
-from tactigon_shapes.modules.shapes.module import ShapeModule
-from tactigon_shapes.modules.shapes.queue import LoggingQueue
+from tactigon_shapes.modules.shape.module import ShapeModule
+from tactigon_shapes.modules.shape.queue import LoggingQueue
 from tactigon_shapes.modules.tskin.models import HotWord
 from tactigon_shapes.modules.braccio.models import Wrist, Gripper
 from tactigon_shapes.modules.zion.models import Scope, AlarmSeverity, AlarmSearchStatus

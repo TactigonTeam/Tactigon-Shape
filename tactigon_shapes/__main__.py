@@ -28,10 +28,6 @@ logging.basicConfig(
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
 
-if os.environ.get("BLE_DEBUG", "0") == "1":
-    for _name in ("Ble", "TSkin", "bleak", "Bluetooth"):
-        logging.getLogger(_name).setLevel(logging.DEBUG)
-
 def run():
     parser = argparse.ArgumentParser("Tactigon Shapes")
     parser.add_argument("-A", "--address", help="Server address", type=str, default="0.0.0.0")
