@@ -28,27 +28,27 @@ volumes:
   open-webui:
 
 services:
-  # ollama:
-  #   image: ollama/ollama:0.12.10
-  #   container_name: ollama
-  #   restart: unless-stopped
-  #   networks:
-  #     - tactigon-net
-  #   ports:
-  #     - "11434:11434"
-  #   volumes:
-  #     - ollama_data:/root/.ollama
-  #   entrypoint: 
-  #     [
-  #       "/bin/bash",
-  #       "-c",
-  #       "ollama serve & sleep 5 && ollama pull mistral && wait",
-  #     ]
-  #   healthcheck:
-  #     test: ["CMD-SHELL", "ollama list | grep -q mistral"]
-  #     interval: 10s
-  #     timeout: 10s
-  #     retries: 180
+  ollama:
+    image: ollama/ollama:0.12.10
+    container_name: ollama
+    restart: unless-stopped
+    networks:
+      - tactigon-net
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    entrypoint: 
+      [
+        "/bin/bash",
+        "-c",
+        "ollama serve & sleep 5 && ollama pull mistral && wait",
+      ]
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list | grep -q mistral"]
+      interval: 10s
+      timeout: 10s
+      retries: 180
 
   tactigon-shapes:
     # image: nextdeveloper/tactigon-shapes
