@@ -25,10 +25,10 @@ from typing import Callable
 
 import paho.mqtt.client as mqtt_client
 
-from tactigon_shapes.interfaces.interface import Interface
+from tactigon_shapes.extensions.extension import Extension
 from tactigon_shapes.modules.mqtt.models import MQTTConfig
 
-class MQTTClient(Interface[MQTTConfig]):
+class MQTT(Extension[MQTTConfig]):
     """MQTT client interface. Configured per Shape through `configure`, cleaned with `reset`."""
     userdata: dict
 

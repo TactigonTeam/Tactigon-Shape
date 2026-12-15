@@ -25,7 +25,7 @@ from datetime import datetime
 
 from typing import Any
 
-from tactigon_shapes.interfaces.interface import InterfaceConfig
+from tactigon_shapes.extensions.extension import ExtensionConfig
 from tactigon_shapes.modules.ollama.models import OllamaConfig
 from tactigon_shapes.modules.mqtt.models import MQTTConfig, MQTTSubscription
 from tactigon_shapes.modules.ros2.models import Ros2ShapeConfig, Ros2Subscription
@@ -122,7 +122,7 @@ class ShapeConfig:
 
 
 @dataclass
-class ShapeConfigWrapper(InterfaceConfig):
+class ShapeConfigWrapper(ExtensionConfig):
     shapes: list[ShapeConfig]
 
     @classmethod

@@ -10,17 +10,17 @@ import logging
 import pandas as pd
 from numbers import Number
 from datetime import datetime
-from tactigon_shapes.modules.shapes.extension import ShapesPostAction, LoggingQueue
-from tactigon_shapes.modules.braccio.extension import BraccioInterface, CommandStatus, Wrist, Gripper
+from tactigon_shapes.modules.shape.extension import ShapesPostAction, LoggingQueue
+from tactigon_shapes.modules.braccio.extension import Braccio, CommandStatus, Wrist, Gripper
 from tactigon_shapes.modules.zion.extension import ZionInterface, Scope, AlarmSearchStatus, AlarmSeverity
-from tactigon_shapes.modules.ros2.extension import Ros2Interface
+from tactigon_shapes.modules.ros2.extension import ROS2
 from tactigon_shapes.modules.ros2.models import RosMessageTypes, String, Bool, Float64, Int64
 from tactigon_shapes.modules.tskin.models import TSkin, Gesture, Touch, OneFingerGesture, TwoFingerGesture, TSpeechObject, TSpeech, HotWord
-from tactigon_shapes.modules.ironboy.extension import IronBoyInterface, IronBoyCommand
-from tactigon_shapes.modules.ollama.extension import OllamaInterface
+from tactigon_shapes.modules.ironboy.extension import IronBoy, IronBoyCommand
+from tactigon_shapes.modules.ollama.extension import Ollama
 from tactigon_shapes.modules.ollama.models import LLMPromptRequest
-from tactigon_shapes.modules.mqtt.extension import MQTTClient
-from tactigon_shapes.modules.chords.extension import ChordLLMInterface, ChordMLInterface
+from tactigon_shapes.modules.mqtt.extension import MQTT
+from tactigon_shapes.modules.chords.extension import ChordLLM, ChordML
 from tactigon_shapes.modules.chords.models import ChordLLMAgentStateEnum, ChordsMLModelStateEnum
 from pynput.keyboard import Controller as KeyboardController, HotKey, KeyCode
 from typing import Union, Any
@@ -100,7 +100,7 @@ def keyboard_press(keyboard: KeyboardController, commands: list[KeyCode]):
         _k = k.char if isinstance(k, KeyCode) and k.char else k
         keyboard.release(_k)
 
-def braccio_move(braccio: BraccioInterface | None, logging_queue: LoggingQueue, x: float, y: float, z: float):
+def braccio_move(braccio: Braccio | None, logging_queue: LoggingQueue, x: float, y: float, z: float):
     if braccio:
         res = braccio.move(x, y, z)
         if res:
@@ -113,7 +113,7 @@ def braccio_move(braccio: BraccioInterface | None, logging_queue: LoggingQueue, 
     else:
         debug(logging_queue, "Braccio not configured")
 
-def braccio_wrist(braccio: BraccioInterface | None, logging_queue: LoggingQueue, wrist: Wrist):
+def braccio_wrist(braccio: Braccio | None, logging_queue: LoggingQueue, wrist: Wrist):
     if braccio:
         res = braccio.wrist(wrist)
         if res:
@@ -126,7 +126,7 @@ def braccio_wrist(braccio: BraccioInterface | None, logging_queue: LoggingQueue,
     else:
         debug(logging_queue, "Braccio not configured")
 
-def braccio_gripper(braccio: BraccioInterface | None, logging_queue: LoggingQueue, gripper: Gripper):
+def braccio_gripper(braccio: Braccio | None, logging_queue: LoggingQueue, gripper: Gripper):
     if braccio:
         res = braccio.gripper(gripper)
         if res:
@@ -210,7 +210,7 @@ def debug(logging_queue: LoggingQueue, msg: Any):
     else:
         logging_queue.debug(str(msg).replace("\n","<br>"))
 
-def iron_boy_command(ironboy: IronBoyInterface | None, logging_queue: LoggingQueue, cmd: IronBoyCommand, reps: int = 1):
+def iron_boy_command(ironboy: IronBoy | None, logging_queue: LoggingQueue, cmd: IronBoyCommand, reps: int = 1):
     if ironboy:
         command = ironboy.command(cmd,reps)
 
@@ -219,7 +219,7 @@ def iron_boy_command(ironboy: IronBoyInterface | None, logging_queue: LoggingQue
     else:
         debug(logging_queue, "ironboy not configured")
 
-def ollama_prompt(ollama: OllamaInterface | None, prompt: str, context: str = ""):
+def ollama_prompt(ollama: Ollama | None, prompt: str, context: str = ""):
     if not ollama:
         return
 
@@ -230,37 +230,37 @@ def ollama_prompt(ollama: OllamaInterface | None, prompt: str, context: str = ""
 
     return ollama.prompt(prompt_object)
 
-def ros2_run(ros2: Ros2Interface | None, command: str):
+def ros2_run(ros2: ROS2 | None, command: str):
     if not ros2:
         return
 
     ros2.run(command)
 
-def ros2_publish(ros2: Ros2Interface | None, topic: str, message: RosMessageTypes):
+def ros2_publish(ros2: ROS2 | None, topic: str, message: RosMessageTypes):
     if not ros2:
         return
     
     ros2.publish(topic, message)
 
-def mqtt_publish(mqtt: MQTTClient | None, topic: str, payload: Any):
+def mqtt_publish(mqtt: MQTT | None, topic: str, payload: Any):
     if not mqtt:
         return
     
     mqtt.publish(topic, payload)
 
-def mqtt_register(mqtt: MQTTClient | None):
+def mqtt_register(mqtt: MQTT | None):
     if not mqtt:
         return
     
     mqtt.register()
 
-def mqtt_unregister(mqtt: MQTTClient | None):
+def mqtt_unregister(mqtt: MQTT | None):
     if not mqtt:
         return
     
     mqtt.unregister()
 
-def ros2_get_topics(ros2: Ros2Interface | None):
+def ros2_get_topics(ros2: ROS2 | None):
     """
     Returns a list of lists containing the name and the type of the active ROS2 topics.
     """
@@ -270,7 +270,7 @@ def ros2_get_topics(ros2: Ros2Interface | None):
     result = ros2.get_topics()
     return result if result is not None else []
 
-def ros2_get_nodes(ros2: Ros2Interface | None):
+def ros2_get_nodes(ros2: ROS2 | None):
     """
     Returns a list of strings containing the name of the active ROS2 nodes.
     """
@@ -280,7 +280,7 @@ def ros2_get_nodes(ros2: Ros2Interface | None):
     result = ros2.get_nodes()
     return result if result is not None else []
 
-def ros2_is_ready(ros2: Ros2Interface | None) -> bool:
+def ros2_is_ready(ros2: ROS2 | None) -> bool:
     if not ros2:
         return True # Avoid blocking if ros2 is not configured
     return ros2.is_ros2_node_ready()
@@ -293,7 +293,7 @@ def get_marker_id(payload) -> int:
         marker_id = -1
     return marker_id
 
-def chords_ml_train(chords_ml: ChordMLInterface | None, description: str, data: pd.DataFrame | None, features: list, targets: list):
+def chords_ml_train(chords_ml: ChordML | None, description: str, data: pd.DataFrame | None, features: list, targets: list):
     if not chords_ml:
         return {}
 
@@ -302,7 +302,7 @@ def chords_ml_train(chords_ml: ChordMLInterface | None, description: str, data: 
 
     return chords_ml.train(description, data, features, targets)
 
-def chords_ml_retrain(chords_ml: ChordMLInterface | None, model_desc: str, new_description: str, data: pd.DataFrame | None, features: list, targets: list):
+def chords_ml_retrain(chords_ml: ChordML | None, model_desc: str, new_description: str, data: pd.DataFrame | None, features: list, targets: list):
     if not chords_ml:
         return {}
 
@@ -311,7 +311,7 @@ def chords_ml_retrain(chords_ml: ChordMLInterface | None, model_desc: str, new_d
 
     return chords_ml.retrain(model_desc, new_description, data, features, targets)
 
-def chords_ml_predict(chords_ml: ChordMLInterface | None, model_desc: str, data: pd.DataFrame | None) -> dict:
+def chords_ml_predict(chords_ml: ChordML | None, model_desc: str, data: pd.DataFrame | None) -> dict:
     if not chords_ml:
         return {}
 
@@ -320,55 +320,55 @@ def chords_ml_predict(chords_ml: ChordMLInterface | None, model_desc: str, data:
 
     return chords_ml.predict(model_desc, data)
 
-def chords_ml_get_model_state(chords_ml: ChordMLInterface | None, model_id: str):
+def chords_ml_get_model_state(chords_ml: ChordML | None, model_id: str):
     if not chords_ml:
         return None
 
     return chords_ml.get_model_state(model_id)
 
-def chords_ml_get_models_info(chords_ml: ChordMLInterface | None):
+def chords_ml_get_models_info(chords_ml: ChordML | None):
     if not chords_ml:
         return []
 
     return chords_ml.get_models_info()
 
-def chords_ml_log(chords_ml: ChordMLInterface | None, model_id: str):
+def chords_ml_log(chords_ml: ChordML | None, model_id: str):
     if not chords_ml:
         return None
 
     return chords_ml.get_log(model_id)
 
-def chords_ml_load_dataframe(chords_ml: ChordMLInterface | None, directory: str, file_path: str) -> pd.DataFrame | None:
+def chords_ml_load_dataframe(chords_ml: ChordML | None, directory: str, file_path: str) -> pd.DataFrame | None:
     if not chords_ml:
         return None
 
     return chords_ml.get_dataframe(file_path)
 
-def chords_llm_stream(chords_llm: ChordLLMInterface | None, user_input: str):
+def chords_llm_stream(chords_llm: ChordLLM | None, user_input: str):
     if not chords_llm:
         return None
 
     return chords_llm.stream(user_input)
 
-def chords_llm_parse_json(chords_llm: ChordLLMInterface | None, llm_output):
+def chords_llm_parse_json(chords_llm: ChordLLM | None, llm_output):
     if not chords_llm:
         return None
 
     return chords_llm.parse_json(llm_output)
 
-def chords_llm_upload(chords_llm: ChordLLMInterface | None, file_path: str) -> bool:
+def chords_llm_upload(chords_llm: ChordLLM | None, file_path: str) -> bool:
     if not chords_llm:
         return False
     
     return chords_llm.upload(file_path)
 
-def chords_llm_rag(chords_llm: ChordLLMInterface | None) -> bool:
+def chords_llm_rag(chords_llm: ChordLLM | None) -> bool:
     if not chords_llm:
         return False
     
     return chords_llm.rag()
 
-def chords_llm_get_chat_status(chords_llm: ChordLLMInterface | None) -> ChordLLMAgentStateEnum | None:
+def chords_llm_get_chat_status(chords_llm: ChordLLM | None) -> ChordLLMAgentStateEnum | None:
     if not chords_llm:
         return None
 
@@ -409,14 +409,14 @@ pos_gripper = True
 def tactigon_shape_function(
         tskin: TSkin | None,
         keyboard: KeyboardController,
-        braccio: BraccioInterface | None,
+        braccio: Braccio | None,
         zion: ZionInterface | None,
-        ros2: Ros2Interface | None,
-        ironboy: IronBoyInterface | None,
-        ollama: OllamaInterface | None,
-        mqtt: MQTTClient | None,
-        chords_llm: ChordLLMInterface | None,
-        chords_ml: ChordMLInterface | None,
+        ros2: ROS2 | None,
+        ironboy: IronBoy | None,
+        ollama: Ollama | None,
+        mqtt: MQTT | None,
+        chords_llm: ChordLLM | None,
+        chords_ml: ChordML | None,
         logging_queue: LoggingQueue):
 
     global pos_x, pos_y, pos_z, can_move, pos_wrist, pos_gripper

@@ -23,11 +23,11 @@ import asyncio
 from os import path
 from bleak import BleakScanner
 from tactigon_gear import GestureConfig, Hand, OneFingerGesture, SocketConfig, TSkinConfig, TSpeech, TwoFingerGesture
-from tactigon_gear.tskin import TSkin
+from tactigon_gear.tskin import TSkin as TSkinBase
 from tactigon_gear.tskin_socket import TSkinSocket
 
-from tactigon_shapes.interfaces.worker_interface import WorkerInterface
-from tactigon_shapes.interfaces.workers import ABCWorker
+from tactigon_shapes.extensions.worker_extension import WorkerExtension
+from tactigon_shapes.extensions.workers import ABCWorker
 from tactigon_shapes.modules.tskin.models import Scorer, TSkinConfigWrapper, TSkinModel
 
 
@@ -37,7 +37,7 @@ DEFAULT_SOCKET_CONFIG = SocketConfig("0.0.0.0")
 
 class TSkinWorker(ABCWorker):
     """Adapter exposing the TSkin (or TSkinSocket) thread through the worker API."""
-    tskin: TSkin
+    tskin: TSkinBase
 
     def __init__(self, config: TSkinConfigWrapper):
         super().__init__()
@@ -45,7 +45,7 @@ class TSkinWorker(ABCWorker):
         if not config.config:
             raise ValueError("TSkin configuration incomplete.")
 
-        self.tskin = TSkinSocket(config.config, config.socket) if config.socket else TSkin(config.config)
+        self.tskin = TSkinSocket(config.config, config.socket) if config.socket else TSkinBase(config.config)
 
     @property
     def running(self) -> bool:
@@ -64,7 +64,7 @@ class TSkinWorker(ABCWorker):
         self.tskin.join(timeout)
 
 
-class TSkinInterface(WorkerInterface[TSkinConfigWrapper, TSkinWorker]):
+class TSkin(WorkerExtension[TSkinConfigWrapper, TSkinWorker]):
     @staticmethod
     def walk(args, s: TSpeech, level: int = 0, parent: str = "_init_"):
         if level > len(args) - 1:
@@ -78,14 +78,14 @@ class TSkinInterface(WorkerInterface[TSkinConfigWrapper, TSkinWorker]):
                 args[level][parent].append(hw.word)
             if s.children:
                 for child in s.children.t_speech:
-                    TSkinInterface.walk(args, child, level + 1, hw.word)
+                    TSkin.walk(args, child, level + 1, hw.word)
 
     @property
     def connected(self) -> bool:
         return self.tskin is not None and self.tskin.connected
 
     @property
-    def tskin(self) -> TSkin | None:
+    def tskin(self) -> TSkinBase | None:
         return self._worker.tskin if self._worker else None
 
     @property

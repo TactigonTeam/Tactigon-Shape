@@ -21,7 +21,7 @@
 from queue import Queue
 from typing import Any
 
-from tactigon_shapes.modules.shapes.models import DebugMessage
+from tactigon_shapes.modules.shape.models import DebugMessage
 
 
 class LoggingQueue(Queue):

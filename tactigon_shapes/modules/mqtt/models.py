@@ -23,7 +23,7 @@ from dataclasses import dataclass, field
 
 from typing import Any, List
 
-from tactigon_shapes.interfaces.interface import InterfaceConfig
+from tactigon_shapes.extensions.extension import ExtensionConfig
 
 @dataclass
 class MQTTMessage:
@@ -53,7 +53,7 @@ class MQTTSubscription:
         )
 
 @dataclass
-class MQTTConfig(InterfaceConfig):
+class MQTTConfig(ExtensionConfig):
     broker_url: str
     broker_port: int
     node_name: str

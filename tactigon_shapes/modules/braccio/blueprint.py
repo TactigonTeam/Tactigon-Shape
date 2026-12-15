@@ -21,8 +21,8 @@
 import json
 from flask import Blueprint, render_template, redirect, url_for, flash
 
-from tactigon_shapes.interfaces.interface import get_interface
-from tactigon_shapes.modules.braccio.extension import BraccioConfig, BraccioInterface
+from tactigon_shapes.extensions.extension import get_interface
+from tactigon_shapes.modules.braccio.extension import BraccioConfig, Braccio
 
 from tactigon_shapes.utils.extensions import stop_extensions
 from tactigon_shapes.utils.request_utils import get_from_request
@@ -31,11 +31,11 @@ bp = Blueprint("braccio", __name__, url_prefix="/braccio", template_folder="temp
 
 @bp.before_request
 def manage():
-    stop_extensions(BraccioInterface.__name__)
+    stop_extensions(Braccio.__name__)
 
 @bp.route("/")
 def index():
-    app = get_interface(BraccioInterface)
+    app = get_interface(Braccio)
 
     if not app:
         flash("Braccio interface not running", category="danger")
@@ -45,7 +45,7 @@ def index():
 
 @bp.route("/scan")
 def scan():
-    app = get_interface(BraccioInterface)
+    app = get_interface(Braccio)
 
     if not app:
         return json.dumps({"error": "Braccio interface not running"}), 500
@@ -54,7 +54,7 @@ def scan():
 
 @bp.route("/save", methods=["POST"])
 def save():
-    app = get_interface(BraccioInterface)
+    app = get_interface(Braccio)
 
     if not app:
         flash("Braccio interface not running", category="danger")
@@ -79,7 +79,7 @@ def save():
 
 @bp.route("/remove")
 def remove():
-    app = get_interface(BraccioInterface)
+    app = get_interface(Braccio)
 
     if not app:
         flash("Braccio interface not running", category="danger")
@@ -92,7 +92,7 @@ def remove():
 
 @bp.route("/start")
 def start():
-    app = get_interface(BraccioInterface)
+    app = get_interface(Braccio)
 
     if not app:
         flash("Braccio interface not running", category="danger")
@@ -108,7 +108,7 @@ def start():
 
 @bp.route("/stop")
 def stop():
-    app = get_interface(BraccioInterface)
+    app = get_interface(Braccio)
 
     if not app:
         flash("Braccio interface not running", category="danger")

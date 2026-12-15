@@ -29,7 +29,7 @@ from tactigon_ironboy.models import IronBoyCommand
 
 
 from tactigon_shapes.modules.braccio.models import Gripper, Wrist
-from tactigon_shapes.modules.shapes.context import ShapeContext
+from tactigon_shapes.modules.shape.context import ShapeContext
 from tactigon_shapes.modules.tskin.models import Gesture
 from tactigon_shapes.modules.chords.models import ChordLLMAgentStateEnum
 from tactigon_shapes.modules.ollama.models import LLMPromptRequest

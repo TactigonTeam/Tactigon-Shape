@@ -24,7 +24,7 @@ from enum import Enum
 from datetime import datetime
 from dataclasses import dataclass, field
 
-from tactigon_shapes.interfaces.interface import InterfaceConfig
+from tactigon_shapes.extensions.extension import ExtensionConfig
 
 
 def parse_datetime(date_string: str | None) -> datetime:
@@ -46,7 +46,7 @@ class LLMMessageRole(str, Enum):
 
 
 @dataclass
-class OllamaConfig(InterfaceConfig):
+class OllamaConfig(ExtensionConfig):
     url: str
     model: str
 

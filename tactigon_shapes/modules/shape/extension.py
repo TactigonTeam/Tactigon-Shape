@@ -36,25 +36,25 @@ from werkzeug.datastructures import FileStorage
 from pynput.keyboard import Controller as KeyboardController
 
 
-from tactigon_shapes.modules.shapes.context import ShapeContext
-from tactigon_shapes.modules.shapes.module import ShapeModule
-from tactigon_shapes.modules.shapes.queue import LoggingQueue
+from tactigon_shapes.modules.shape.context import ShapeContext
+from tactigon_shapes.modules.shape.module import ShapeModule
+from tactigon_shapes.modules.shape.queue import LoggingQueue
 
-from tactigon_shapes.interfaces.interface import get_interface
-from tactigon_shapes.interfaces.workers import ThreadWorker
-from tactigon_shapes.interfaces.worker_interface import WorkerInterface
-from tactigon_shapes.modules.shapes.models import ShapeConfig, DebugMessage, Program, ShapeConfigWrapper
-from tactigon_shapes.modules.braccio.extension import BraccioInterface
+from tactigon_shapes.extensions.extension import get_interface
+from tactigon_shapes.extensions.workers import ThreadWorker
+from tactigon_shapes.extensions.worker_extension import WorkerExtension
+from tactigon_shapes.modules.shape.models import ShapeConfig, DebugMessage, Program, ShapeConfigWrapper
+from tactigon_shapes.modules.braccio.extension import Braccio
 from tactigon_shapes.modules.zion.extension import ZionInterface
-from tactigon_shapes.modules.tskin.extension import TSkinInterface
+from tactigon_shapes.modules.tskin.extension import TSkin
 from tactigon_shapes.modules.tskin.models import OneFingerGesture, TwoFingerGesture, TSpeechObject
-from tactigon_shapes.modules.ironboy.extension import IronBoyInterface
-from tactigon_shapes.modules.ollama.extension import OllamaInterface
-from tactigon_shapes.modules.mqtt.extension import MQTTClient, mqtt_client
-from tactigon_shapes.modules.ros2.extension import Ros2Interface
+from tactigon_shapes.modules.ironboy.extension import IronBoy
+from tactigon_shapes.modules.ollama.extension import Ollama
+from tactigon_shapes.modules.mqtt.extension import MQTT, mqtt_client
+from tactigon_shapes.modules.ros2.extension import ROS2
 from tactigon_shapes.modules.ros2.models import Ros2Subscription, RosMessage, get_message_data
 from tactigon_shapes.modules.file_manager.extension import FileManager
-from tactigon_shapes.modules.chords.extension import ChordLLMInterface, ChordMLInterface
+from tactigon_shapes.modules.chords.extension import ChordLLM, ChordML
 
 IMPORT_FOLDER_NAME = 'import'
 IMPORT_DESCRIPTION = "Please click 'edit code' button and click save to generate the python code."
@@ -62,7 +62,7 @@ IMPORT_DESCRIPTION = "Please click 'edit code' button and click save to generate
 ShapeFunction = Callable[..., Any]
 
 
-class ShapeThread(ThreadWorker):
+class ShapeWorker(ThreadWorker):
     _app: ShapeConfig
 
     MODULE_NAME: str = "ShapeThreadModule"
@@ -152,7 +152,7 @@ class ShapeThread(ThreadWorker):
         spec.loader.exec_module(self.module)  # type: ignore
 
 
-class ShapesExtension(WorkerInterface[ShapeConfigWrapper, ShapeThread]):
+class Shape(WorkerExtension[ShapeConfigWrapper, ShapeWorker]):
     keyboard: KeyboardController
     current_id: UUID | None = None
     in_flight_log: DebugMessage | None = None
@@ -174,14 +174,14 @@ class ShapesExtension(WorkerInterface[ShapeConfigWrapper, ShapeThread]):
         self.function_list = [("Left arrow", "<left>"), ("Right arrow", "<right>"), ("Up arrow", "<up>"), ("Down arrow", "<down>"), ("Del", "<delete>"), ("Esc", "<esc>"), ("Enter", "<enter>")] + [(F"f{k+1}", F"<f{k+1}>") for k in range(12)]
 
     def load_context(self, app: Flask):
-        ShapeContext.set_extension_safe(TSkinInterface.__name__, get_interface(TSkinInterface, app))
-        ShapeContext.set_extension_safe(BraccioInterface.__name__, get_interface(BraccioInterface, app))
+        ShapeContext.set_extension_safe(TSkin.__name__, get_interface(TSkin, app))
+        ShapeContext.set_extension_safe(Braccio.__name__, get_interface(Braccio, app))
         ShapeContext.set_extension_safe(ZionInterface.__name__, get_interface(ZionInterface, app))
-        ShapeContext.set_extension_safe(Ros2Interface.__name__, get_interface(Ros2Interface, app))
-        ShapeContext.set_extension_safe(IronBoyInterface.__name__, get_interface(IronBoyInterface, app))
+        ShapeContext.set_extension_safe(ROS2.__name__, get_interface(ROS2, app))
+        ShapeContext.set_extension_safe(IronBoy.__name__, get_interface(IronBoy, app))
         ShapeContext.set_extension_safe(FileManager.__name__, get_interface(FileManager, app))
-        ShapeContext.set_extension_safe(ChordLLMInterface.__name__, get_interface(ChordLLMInterface, app))
-        ShapeContext.set_extension_safe(ChordMLInterface.__name__, get_interface(ChordMLInterface, app))
+        ShapeContext.set_extension_safe(ChordLLM.__name__, get_interface(ChordLLM, app))
+        ShapeContext.set_extension_safe(ChordML.__name__, get_interface(ChordML, app))
 
     def get_log(self) -> DebugMessage | None:
         if self.in_flight_log:
@@ -360,14 +360,14 @@ class ShapesExtension(WorkerInterface[ShapeConfigWrapper, ShapeThread]):
         return next((c for c in self.shapes if c.id != config_id and c.name.strip().lower() == name.strip().lower()), None)
 
     def get_shape_blocks(self) -> dict:
-        tskin_interface = ShapeContext().get_extension(TSkinInterface)
-        braccio_interface = ShapeContext().get_extension(BraccioInterface)
+        tskin_interface = ShapeContext().get_extension(TSkin)
+        braccio_interface = ShapeContext().get_extension(Braccio)
         zion_interface = ShapeContext().get_extension(ZionInterface)
-        ros2_interface = ShapeContext().get_extension(Ros2Interface)
-        ironboy_interface = ShapeContext().get_extension(IronBoyInterface)
+        ros2_interface = ShapeContext().get_extension(ROS2)
+        ironboy_interface = ShapeContext().get_extension(IronBoy)
         file_manager = ShapeContext().get_extension(FileManager)
-        chords_llm = ShapeContext().get_extension(ChordLLMInterface)
-        chords_ml = ShapeContext().get_extension(ChordMLInterface)
+        chords_llm = ShapeContext().get_extension(ChordLLM)
+        chords_ml = ShapeContext().get_extension(ChordML)
 
         return {
             "keyboard": {
@@ -382,14 +382,14 @@ class ShapesExtension(WorkerInterface[ShapeConfigWrapper, ShapeThread]):
             "file_manager": file_manager.get_shape_blocks() if file_manager else None,
             "chords_llm": chords_llm.get_shape_blocks() if chords_llm else None,
             "chords_ml": chords_ml.get_shape_blocks() if chords_ml else None,
-            "ollama": OllamaInterface.get_shape_blocks()
+            "ollama": Ollama.get_shape_blocks()
         }
     
     def get_speech_block_config(self, tspeechobject: TSpeechObject) -> list:
         args = []
 
         for s in tspeechobject.t_speech:
-            TSkinInterface.walk(args, s)
+            TSkin.walk(args, s)
 
         return args
 
@@ -405,14 +405,14 @@ class ShapesExtension(WorkerInterface[ShapeConfigWrapper, ShapeThread]):
             code=self.get_code(uuid)
         )
 
-    def create_worker(self, config: ShapeConfigWrapper) -> ShapeThread:
+    def create_worker(self, config: ShapeConfigWrapper) -> ShapeWorker:
         shape = next((s for s in config.shapes if s.id == self.current_id), None)
 
         if not shape:
             raise ValueError(f"Configuration not found for {self.current_id}")
 
         self._logger.info(f"Starting Shape {shape.name}")
-        return ShapeThread(
+        return ShapeWorker(
             app=shape,
             code_path=self.get_shape_code_path(shape.id),
         )

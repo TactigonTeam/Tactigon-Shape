@@ -30,11 +30,11 @@ from threading import Thread, Event as ThreadEvent
 from multiprocessing import Process, Event as MPEvent
 
 
-from tactigon_shapes.interfaces.interface_config import C
-from tactigon_shapes.interfaces.interface import Interface
+from tactigon_shapes.extensions.extension_config import C
+from tactigon_shapes.extensions.extension import Extension
 
 
-class ConfigurableInterface(Interface[C]):
+class ConfigurableExtension(Extension[C]):
     """Abstract interface bound to a config type: `class MyInterface(Interface[MyConfig])`.
     `config_class` is resolved automatically from the generic argument.
     """
@@ -42,10 +42,8 @@ class ConfigurableInterface(Interface[C]):
     _config: C | None = None
 
     def __init__(self, config_path: str, app: Flask | None = None):
-        self._logger = logging.getLogger(self.name)
         self._config_path = config_path
-        self.configure()
-        self.post_init()
+        super().__init__()
         if app:
             self.init_app(app)
 

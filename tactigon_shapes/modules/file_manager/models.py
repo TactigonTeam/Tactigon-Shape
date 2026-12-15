@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from datetime import datetime
 
-from tactigon_shapes.interfaces.interface import InterfaceConfig
+from tactigon_shapes.extensions.extension import ExtensionConfig
 
 class ItemType(str, Enum):
     FILE = "file"
@@ -137,7 +137,7 @@ class ItemBuilder:
         return item.FromJSON(json)
 
 @dataclass
-class FileManagerConfig(InterfaceConfig):
+class FileManagerConfig(ExtensionConfig):
     base_path: str
     directories: list[DirectoryItem] = field(default_factory=list)
 

@@ -20,7 +20,7 @@
 
 from flask import Blueprint, redirect, render_template, flash, url_for
 
-from tactigon_shapes.interfaces.interface import get_interface
+from tactigon_shapes.extensions.extension import get_interface
 from tactigon_shapes.modules.zion.extension import ZionInterface
 from tactigon_shapes.modules.zion.models import ZionConfig
 

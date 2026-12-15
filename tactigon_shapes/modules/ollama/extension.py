@@ -26,7 +26,7 @@ import time
 
 from typing import Generator, Any
 
-from tactigon_shapes.interfaces.interface import Interface
+from tactigon_shapes.extensions.extension import Extension
 from tactigon_shapes.modules.ollama.models import (
     OllamaConfig,
     LLMChatResponse, LLMModelPullRequest, 
@@ -40,7 +40,7 @@ HEADERS = {
     "accept": APPLICATION_JSON,
 }
 
-class OllamaInterface(Interface[OllamaConfig]):
+class Ollama(Extension[OllamaConfig]):
     """Ollama interface. Configured per Shape through `configure`, cleaned with `reset`."""
     _config: OllamaConfig | None
     _version: str | None

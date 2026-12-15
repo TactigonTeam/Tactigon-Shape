@@ -23,8 +23,8 @@ from functools import wraps
 from flask import request, flash
 from typing import Any
 
-from tactigon_shapes.interfaces.interface import get_interface
-from tactigon_shapes.modules.shapes.extension import ShapesExtension
+from tactigon_shapes.extensions.extension import get_interface
+from tactigon_shapes.modules.shape.extension import Shape
 
 
 def get_from_request(name: str) -> str | None:
@@ -48,7 +48,7 @@ def check_empty_inputs(local_variables: Any) -> bool:
 def stop_shape(func):
     @wraps(func)
     def wrapper(*args, **kwargs):
-        _shapes = get_interface(ShapesExtension)
+        _shapes = get_interface(Shape)
         if _shapes and _shapes.running:
             _shapes.stop()
             flash("Running Shape has been stopped to access the configuration.", category="warning")
@@ -57,7 +57,7 @@ def stop_shape(func):
 
 # chiamata per tutto un blueprint
 def stop_running_shape():
-    _shapes = get_interface(ShapesExtension)
+    _shapes = get_interface(Shape)
     if _shapes and (_shapes.running or _shapes.current_id):
         _shapes.stop()
         flash("Running Shape has been stopped to access the configuration.", category="warning")

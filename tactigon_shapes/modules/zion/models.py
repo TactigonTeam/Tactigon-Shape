@@ -21,7 +21,7 @@
 from enum import Enum
 from dataclasses import dataclass
 
-from tactigon_shapes.interfaces.interface import InterfaceConfig
+from tactigon_shapes.extensions.extension import ExtensionConfig
 
 
 class Scope(Enum):
@@ -137,7 +137,7 @@ class DeviceAlarm:
         }
 
 @dataclass
-class ZionConfig(InterfaceConfig):
+class ZionConfig(ExtensionConfig):
     username: str
     password: str
     url: str = "https://zion.nextind.eu/"

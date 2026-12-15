@@ -20,12 +20,12 @@
 
 from flask import current_app
 
-from tactigon_shapes.interfaces.worker_interface import WorkerInterface
+from tactigon_shapes.extensions.worker_extension import WorkerExtension
 
 def stop_extensions(exclude: str | None = None):
     for extension_name in current_app.extensions:
         extension = current_app.extensions[extension_name]
 
-        if isinstance(extension, WorkerInterface) and extension_name != exclude:
+        if isinstance(extension, WorkerExtension) and extension_name != exclude:
             current_app.logger.info(f"Stopping extension: {extension_name}")
             extension.stop()

@@ -22,7 +22,7 @@ from abc import ABC, abstractmethod
 from typing import TypeVar
 
 
-class InterfaceConfig(ABC):
+class ExtensionConfig(ABC):
     @abstractmethod
     def toJSON(self) -> dict:
         pass
@@ -40,4 +40,4 @@ class InterfaceConfig(ABC):
     def Default(cls):
         return None
 
-C = TypeVar("C", bound=InterfaceConfig)
+C = TypeVar("C", bound=ExtensionConfig)

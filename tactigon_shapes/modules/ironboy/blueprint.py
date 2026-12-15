@@ -23,8 +23,8 @@ import asyncio
 from bleak import BleakScanner
 from flask import Blueprint, render_template, redirect, url_for, flash
 
-from tactigon_shapes.interfaces.interface import get_interface
-from tactigon_shapes.modules.ironboy.extension import IronBoyInterface
+from tactigon_shapes.extensions.extension import get_interface
+from tactigon_shapes.modules.ironboy.extension import IronBoy
 from tactigon_shapes.modules.ironboy.models import IronBoyConfigWrapper
 
 from tactigon_shapes.utils.extensions import stop_extensions
@@ -34,11 +34,11 @@ bp = Blueprint("ironboy", __name__, url_prefix="/ironboy", template_folder="temp
 
 @bp.before_request
 def manage():
-    stop_extensions(IronBoyInterface.__name__)
+    stop_extensions(IronBoy.__name__)
 
 @bp.route("/")
 def index():
-    app = get_interface(IronBoyInterface)
+    app = get_interface(IronBoy)
 
     if not app:
         flash("Iron Boy interface not running", category="danger")
@@ -48,7 +48,7 @@ def index():
 
 @bp.route("/scan")
 def scan():
-    app = get_interface(IronBoyInterface)
+    app = get_interface(IronBoy)
 
     if not app:
         flash("Iron Boy interface not running", category="danger")
@@ -64,7 +64,7 @@ def scan():
 
 @bp.route("/save", methods=["POST"])
 def save():
-    app = get_interface(IronBoyInterface)
+    app = get_interface(IronBoy)
 
     if not app:
         flash("Iron Boy interface not running", category="danger")
@@ -89,7 +89,7 @@ def save():
 
 @bp.route("/remove")
 def remove():
-    app = get_interface(IronBoyInterface)
+    app = get_interface(IronBoy)
 
     if not app:
         flash("Iron Boy interface not running", category="danger")
@@ -102,7 +102,7 @@ def remove():
 
 @bp.route("/start")
 def start():
-    app = get_interface(IronBoyInterface)
+    app = get_interface(IronBoy)
 
     if not app:
         flash("Iron Boy interface not running", category="danger")
@@ -118,7 +118,7 @@ def start():
 
 @bp.route("/stop")
 def stop():
-    app = get_interface(IronBoyInterface)
+    app = get_interface(IronBoy)
 
     if not app:
         flash("Iron Boy interface not running", category="danger")

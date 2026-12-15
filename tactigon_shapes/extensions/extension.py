@@ -30,17 +30,17 @@ from threading import Thread, Event as ThreadEvent
 from multiprocessing import Process, Event as MPEvent
 
 
-from tactigon_shapes.interfaces.interface_config import InterfaceConfig, C
+from tactigon_shapes.extensions.extension_config import ExtensionConfig, C
 
 
-class Interface(ABC, Generic[C]):
+class Extension(ABC, Generic[C]):
     _config_class: type[C]
 
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
         for base in getattr(cls, "__orig_bases__", ()):
             origin = get_origin(base)
-            if isinstance(origin, type) and issubclass(origin, Interface):
+            if isinstance(origin, type) and issubclass(origin, Extension):
                 config_type = get_args(base)[0]
                 if isinstance(config_type, type):
                     cls._config_class = config_type
@@ -49,7 +49,6 @@ class Interface(ABC, Generic[C]):
         self._logger = logging.getLogger(self.name)
         self.configure(config)
         self.post_init()
-
     
     @property
     def name(self) -> str:
@@ -71,7 +70,7 @@ class Interface(ABC, Generic[C]):
         pass
 
 
-T = TypeVar("T", bound=Interface)
+T = TypeVar("T", bound=Extension)
 
 
 def get_interface(interface: type[T], app: Flask = current_app) -> T | None:
@@ -81,5 +80,5 @@ def get_interface(interface: type[T], app: Flask = current_app) -> T | None:
     return None
 
 
-def get_interface_name(interface: type[Interface]) -> str:
+def get_interface_name(interface: type[Extension]) -> str:
     return interface.__name__

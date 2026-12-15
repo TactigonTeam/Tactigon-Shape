@@ -26,8 +26,8 @@ import time
 
 from typing import Callable, Any
 
-from tactigon_shapes.interfaces.worker_interface import WorkerInterface
-from tactigon_shapes.interfaces.workers import ProcessWorker
+from tactigon_shapes.extensions.worker_extension import WorkerExtension
+from tactigon_shapes.extensions.workers import ProcessWorker
 from tactigon_shapes.modules.ros2.models import Ros2Config, Ros2Command, Ros2ShapeConfig, RosMessage, NodeAction, NodeActions, RosMessageTypes, get_message_name
 
 class ShapeNode(Node):
@@ -79,7 +79,7 @@ class ShapeNode(Node):
             return result
         return wrapper
 
-class Ros2Process(ProcessWorker):
+class ROS2Worker(ProcessWorker):
     _thread: None | Thread = None
     _thread_stop_event: ThreadEvent
 
@@ -356,7 +356,7 @@ class ProcessManager:
             process.wait(timeout=5)
             self._processes.remove(process)
 
-class Ros2Interface(WorkerInterface[Ros2Config, Ros2Process]):
+class ROS2(WorkerExtension[Ros2Config, ROS2Worker]):
     _process_manager: ProcessManager
 
     _shape_config: Ros2ShapeConfig | None = None
@@ -428,11 +428,11 @@ class Ros2Interface(WorkerInterface[Ros2Config, Ros2Process]):
 
         return True
 
-    def create_worker(self, config: Ros2Config) -> Ros2Process:
+    def create_worker(self, config: Ros2Config) -> ROS2Worker:
         if self._shape_config is None:
             raise ValueError("Ros2ShapeConfig is required to start the ROS2 process")
 
-        return Ros2Process(self._shape_config, self._shape_callback)
+        return ROS2Worker(self._shape_config, self._shape_callback)
 
     def start(self, config: Ros2ShapeConfig, fn: Callable[[RosMessage], None] | None = None):
         self._shape_config = config

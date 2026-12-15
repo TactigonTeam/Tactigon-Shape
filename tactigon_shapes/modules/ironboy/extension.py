@@ -19,20 +19,20 @@
 
 
 import time
-from tactigon_ironboy import IronBoy, IronBoyCommand
+from tactigon_ironboy import IronBoy as IronBoyBase, IronBoyCommand
 
 from tactigon_shapes.modules.ironboy.models import IronBoyConfigWrapper
-from tactigon_shapes.interfaces.worker_interface import WorkerInterface
-from tactigon_shapes.interfaces.workers import ABCWorker
+from tactigon_shapes.extensions.worker_extension import WorkerExtension
+from tactigon_shapes.extensions.workers import ABCWorker
 
 
 class IronBoyWorker(ABCWorker):
     """Adapter exposing the IronBoy thread through the worker API."""
-    ironboy: IronBoy
+    ironboy: IronBoyBase
 
     def __init__(self, config: IronBoyConfigWrapper):
         super().__init__()
-        self.ironboy = IronBoy(config)
+        self.ironboy = IronBoyBase(config)
 
     @property
     def running(self) -> bool:
@@ -52,7 +52,7 @@ class IronBoyWorker(ABCWorker):
             self.ironboy.stop(timeout)
 
 
-class IronBoyInterface(WorkerInterface[IronBoyConfigWrapper, IronBoyWorker]):
+class IronBoy(WorkerExtension[IronBoyConfigWrapper, IronBoyWorker]):
     @property
     def executing(self) -> bool:
         return self._worker.ironboy.executing if self._worker else False

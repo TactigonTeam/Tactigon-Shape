@@ -20,8 +20,8 @@
 
 from platform import system
 
-from tactigon_shapes.modules.ollama.extension import OllamaInterface
-from tactigon_shapes.modules.shapes.context import ShapeContext
+from tactigon_shapes.modules.ollama.extension import Ollama
+from tactigon_shapes.modules.shape.context import ShapeContext
 
 platform_name = system()
 __version__ = f"5.5.0.3"
@@ -39,21 +39,21 @@ from geventwebsocket.handler import WebSocketHandler
 from tactigon_shapes.config import app_config
 from tactigon_shapes.models import BASE_PATH, TACTIGON_GEAR
 
-from tactigon_shapes.interfaces.interface import get_interface
+from tactigon_shapes.extensions.extension import get_interface
 
-from tactigon_shapes.modules.socketio import SocketApp, get_socket_app
-from tactigon_shapes.modules.tskin.extension import TSkinInterface
-from tactigon_shapes.modules.braccio.extension import BraccioInterface
-from tactigon_shapes.modules.shapes.extension import ShapesExtension
+from tactigon_shapes.modules.socketio import Socket, get_socket_app
+from tactigon_shapes.modules.tskin.extension import TSkin
+from tactigon_shapes.modules.braccio.extension import Braccio
+from tactigon_shapes.modules.shape.extension import Shape
 from tactigon_shapes.modules.zion.extension import ZionInterface
 # from tactigon_shapes.modules.tskin.manager import load_tskin, start_tskin, stop_tskin, TSKIN_EXTENSION
-from tactigon_shapes.modules.ironboy.extension import IronBoyInterface
-from tactigon_shapes.modules.ros2.extension import Ros2Interface
+from tactigon_shapes.modules.ironboy.extension import IronBoy
+from tactigon_shapes.modules.ros2.extension import ROS2
 from tactigon_shapes.modules.file_manager.extension import FileManager
-from tactigon_shapes.modules.chords.extension import ChordLLMInterface, ChordMLInterface
+from tactigon_shapes.modules.chords.extension import ChordLLM, ChordML
 
 from tactigon_shapes.utils.extensions import stop_extensions
-from tactigon_shapes.utils.bluetooth import wait_for_bluetooth
+from tactigon_shapes.utils.bluetooth import install_connect_gate, wait_for_bluetooth
 
 class TactigonShapes:
     url: str
@@ -77,7 +77,7 @@ class TactigonShapes:
     def load_blueprints(flask_app: Flask):
         from tactigon_shapes import main
         from tactigon_shapes.modules.tskin.blueprint import bp as tskin_bp
-        from tactigon_shapes.modules.shapes.blueprint import bp as shapes_bp
+        from tactigon_shapes.modules.shape.blueprint import bp as shapes_bp
         from tactigon_shapes.modules.braccio.blueprint import bp as braccio_bp
         from tactigon_shapes.modules.zion.blueprint import bp as zion_bp
         from tactigon_shapes.modules.ros2.blueprint import bp as ros2_bp
@@ -97,11 +97,11 @@ class TactigonShapes:
 
     @staticmethod
     def load_shared_context() -> dict:
-        tskin_interface = get_interface(TSkinInterface)
-        braccio_interface = get_interface(BraccioInterface)
+        tskin_interface = get_interface(TSkin)
+        braccio_interface = get_interface(Braccio)
         zion_interface = get_interface(ZionInterface)
-        ironboy_interface = get_interface(IronBoyInterface)
-        chord_llm_interface = get_interface(ChordLLMInterface)
+        ironboy_interface = get_interface(IronBoy)
+        chord_llm_interface = get_interface(ChordLLM)
 
         if tskin_interface:
             tskin_config = tskin_interface.tskin_config
@@ -163,25 +163,26 @@ class TactigonShapes:
         flask_app = Flask(__name__, template_folder="templates", static_folder="static")
         flask_app.config.from_object(app_config)
 
+        install_connect_gate()
         wait_for_bluetooth()
 
         with flask_app.app_context():
             self.load_blueprints(flask_app)
 
             flask_app.debug = debug
-            TSkinInterface(path.join(BASE_PATH, "config", "tskin"), flask_app)
-            BraccioInterface(path.join(BASE_PATH, "config", "braccio"), flask_app)
+            TSkin(path.join(BASE_PATH, "config", "tskin"), flask_app)
+            Braccio(path.join(BASE_PATH, "config", "braccio"), flask_app)
             ZionInterface(path.join(BASE_PATH, "config", "zion"), flask_app)
-            Ros2Interface(path.join(BASE_PATH, "config", "ros2"), flask_app)
-            IronBoyInterface(path.join(BASE_PATH, "config", "ironboy"), flask_app)
+            ROS2(path.join(BASE_PATH, "config", "ros2"), flask_app)
+            IronBoy(path.join(BASE_PATH, "config", "ironboy"), flask_app)
             FileManager(path.join(BASE_PATH, "config", "file_manager"), flask_app)
-            ChordLLMInterface(path.join(BASE_PATH, "config", "chords"), flask_app)
-            ChordMLInterface(path.join(BASE_PATH, "config", "chords"), flask_app)
+            ChordLLM(path.join(BASE_PATH, "config", "chords"), flask_app)
+            ChordML(path.join(BASE_PATH, "config", "chords"), flask_app)
 
-            shapes_app = ShapesExtension(path.join(BASE_PATH, "config", "shapes"), flask_app)
+            shapes_app = Shape(path.join(BASE_PATH, "config", "shapes"), flask_app)
             shapes_app.load_context(flask_app)
 
-            socket_app = SocketApp(flask_app)
+            socket_app = Socket(flask_app)
             socket_app.load_interfaces(flask_app)
            
             shapes_app.autostart()

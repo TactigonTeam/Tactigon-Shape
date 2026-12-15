@@ -29,12 +29,12 @@ from queue import Queue
 
 from typing import Tuple
 
-from tactigon_shapes.interfaces.worker_interface import WorkerInterface
-from tactigon_shapes.interfaces.workers import ThreadWorker
+from tactigon_shapes.extensions.worker_extension import WorkerExtension
+from tactigon_shapes.extensions.workers import ThreadWorker
 from tactigon_shapes.modules.braccio.middleware import Solver
 from tactigon_shapes.modules.braccio.models import BraccioConfig, BraccioCommand, BraccioPosition, CommandStatus, Wrist, Gripper
 
-class Braccio(ThreadWorker):
+class BraccioWorker(ThreadWorker):
     TICK: float = 0.1
     CMD: str = "6E400002-B5A3-F393-E0A9-E50E24DCCA9E"
     STATUS: str = "6E400003-B5A3-F393-E0A9-E50E24DCCA9E"
@@ -74,7 +74,7 @@ class Braccio(ThreadWorker):
 
     @staticmethod
     def get_cmd_bytes(command: BraccioCommand):
-        return Braccio.get_cmd_string(command).encode()
+        return BraccioWorker.get_cmd_string(command).encode()
 
     def run(self):
         self.loop = asyncio.new_event_loop()
@@ -89,9 +89,9 @@ class Braccio(ThreadWorker):
             self.client = BleakClient(self.config.address)
             try:
                 await self.client.connect()
-                await self.client.start_notify(Braccio.STATUS, self.update)
+                await self.client.start_notify(BraccioWorker.STATUS, self.update)
             except Exception as e:
-                self._logger.error("Braccio %s connection error: %s", self.config.address, e)
+                self._logger.error("Braccio %s connection error: %r", self.config.address, e)
 
             while self.client.is_connected:
                 if self._stop_event.is_set():
@@ -212,7 +212,7 @@ class Braccio(ThreadWorker):
         return self.send_command(BraccioCommand.Off())
 
 
-class BraccioInterface(WorkerInterface[BraccioConfig, Braccio]):    
+class Braccio(WorkerExtension[BraccioConfig, BraccioWorker]):    
     @property
     def connected(self) -> bool:
         return bool(self._worker.connected) if self._worker else False
@@ -230,8 +230,8 @@ class BraccioInterface(WorkerInterface[BraccioConfig, Braccio]):
             "gripper": [[e.name.capitalize(), e.name] for e in Gripper]
         }
 
-    def create_worker(self, config: BraccioConfig) -> Braccio:
-        return Braccio(config)
+    def create_worker(self, config: BraccioConfig) -> BraccioWorker:
+        return BraccioWorker(config)
 
     def start(self):
         super().start()

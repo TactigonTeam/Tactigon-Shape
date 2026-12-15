@@ -20,7 +20,7 @@
 from flask import render_template, redirect, url_for, flash, request, send_file
 from flask.blueprints import Blueprint
 
-from tactigon_shapes.interfaces.interface import get_interface
+from tactigon_shapes.extensions.extension import get_interface
 from tactigon_shapes.modules.file_manager.extension import FileManager
 from tactigon_shapes.modules.file_manager.models import ItemAlreadyExists, ItemBuilder, DirectoryItem
 from tactigon_shapes.utils.request_utils import get_from_request

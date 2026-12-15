@@ -22,11 +22,11 @@ from os import path
 from datetime import datetime, time
 from dataclasses import dataclass, field
 
-from tactigon_gear import TSkinSocket as TSkin, TSkinConfig, GestureConfig, SocketConfig
+from tactigon_gear import TSkinSocket as TSkinBase, TSkinConfig, GestureConfig, SocketConfig
 from tactigon_gear.models.tskin import Gesture, Hand, Angle, Touch, OneFingerGesture, TwoFingerGesture
 from tactigon_gear.models.audio import TSpeechObject, TSpeech, HotWord
 
-from tactigon_shapes.interfaces.interface import InterfaceConfig
+from tactigon_shapes.extensions.extension import ExtensionConfig
 
 
 @dataclass
@@ -118,7 +118,7 @@ class Scorer:
         }
 
 @dataclass
-class TSkinConfigWrapper(InterfaceConfig):
+class TSkinConfigWrapper(ExtensionConfig):
     config: TSkinConfig | None = None
     socket: SocketConfig | None = None
     models: list[TSkinModel] = field(default_factory=list)

@@ -19,8 +19,8 @@
 
 from tactigon_ironboy import IronBoyConfig
 
-from tactigon_shapes.interfaces.interface_config import InterfaceConfig
+from tactigon_shapes.extensions.extension_config import ExtensionConfig
 
-class IronBoyConfigWrapper(IronBoyConfig, InterfaceConfig):
+class IronBoyConfigWrapper(IronBoyConfig, ExtensionConfig):
     def valid(self) -> bool:
         return bool(self.address and self.name)

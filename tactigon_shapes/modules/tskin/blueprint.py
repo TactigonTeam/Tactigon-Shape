@@ -22,8 +22,8 @@ import sys
 import json
 from flask import Blueprint, render_template, redirect, url_for, request, flash
 
-from tactigon_shapes.interfaces.interface import get_interface
-from tactigon_shapes.modules.tskin.extension import DEFAULT_SCORER_CONFIG, DEFAULT_SOCKET_CONFIG, TSkinInterface
+from tactigon_shapes.extensions.extension import get_interface
+from tactigon_shapes.modules.tskin.extension import DEFAULT_SCORER_CONFIG, DEFAULT_SOCKET_CONFIG, TSkin
 from tactigon_shapes.modules.tskin.models import Hand, SocketConfig
 
 from tactigon_shapes.utils.extensions import stop_extensions
@@ -41,7 +41,7 @@ def add():
 
 @bp.route("socket_settings", methods=["GET", "POST"])
 def socket_settings():
-    tskin_interface = get_interface(TSkinInterface)
+    tskin_interface = get_interface(TSkin)
 
     if not tskin_interface:
         flash("TSkin interface not available", "danger")
@@ -78,7 +78,7 @@ def socket_settings():
 
 @bp.route("speech_settings", methods=["GET", "POST"])
 def speech_settings():
-    tskin_interface = get_interface(TSkinInterface)
+    tskin_interface = get_interface(TSkin)
 
     if not tskin_interface:
         flash("TSkin interface not available", "danger")
@@ -108,7 +108,7 @@ def speech_settings():
 
 @bp.route("scan", methods=["GET"])
 def scan():
-    tskin_interface = get_interface(TSkinInterface)
+    tskin_interface = get_interface(TSkin)
     tskin_list = []
 
     if tskin_interface:
@@ -129,7 +129,7 @@ def hand():
 
 @bp.route("model", methods=["POST"])
 def model():
-    tskin_interface = get_interface(TSkinInterface)
+    tskin_interface = get_interface(TSkin)
 
     if not tskin_interface:
         flash("TSkin interface not available", "danger")
@@ -156,7 +156,7 @@ def model():
 
 @bp.route("/remove", methods=["GET"])
 def remove():
-    tskin_interface = get_interface(TSkinInterface)
+    tskin_interface = get_interface(TSkin)
 
     if not tskin_interface:
         flash("TSkin interface not available", "danger")
@@ -168,7 +168,7 @@ def remove():
 
 @bp.route("save", methods=["POST"])
 def save():
-    tskin_interface = get_interface(TSkinInterface)
+    tskin_interface = get_interface(TSkin)
 
     if not tskin_interface:
         flash("TSkin interface not available", "danger")

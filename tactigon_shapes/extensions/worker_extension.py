@@ -21,12 +21,12 @@ from typing import Generic
 from abc import abstractmethod
 
 
-from tactigon_shapes.interfaces.interface_config import C
-from tactigon_shapes.interfaces.configurable_interface import ConfigurableInterface
-from tactigon_shapes.interfaces.workers import W
+from tactigon_shapes.extensions.extension_config import C
+from tactigon_shapes.extensions.configurable_extension import ConfigurableExtension
+from tactigon_shapes.extensions.workers import W
 
 
-class WorkerInterface(ConfigurableInterface[C], Generic[C, W]):
+class WorkerExtension(ConfigurableExtension[C], Generic[C, W]):
     """Interface that owns a worker (thread or process) and keeps its reference:
     `class MyInterface(WorkerInterface[MyConfig, MyWorker])`.
     """

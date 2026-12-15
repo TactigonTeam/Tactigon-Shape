@@ -25,11 +25,11 @@ from datetime import datetime
 from flask import Blueprint, render_template, flash, redirect, url_for,request, send_file
 
 from tactigon_shapes.config import allowed_extensions
-from tactigon_shapes.interfaces.interface import get_interface
-from tactigon_shapes.modules.shapes.extension import ShapesExtension
+from tactigon_shapes.extensions.extension import get_interface
+from tactigon_shapes.modules.shape.extension import Shape
 
 
-from tactigon_shapes.modules.shapes.extension import ShapeConfig, Program, ShapesExtension
+from tactigon_shapes.modules.shape.extension import ShapeConfig, Program, Shape
 from tactigon_shapes.modules.mqtt.models import MQTTConfig, MQTTSubscription
 from tactigon_shapes.modules.ollama.models import OllamaConfig
 from tactigon_shapes.modules.ros2.models import Ros2Subscription, Ros2Publisher, Ros2ShapeConfig
@@ -41,7 +41,7 @@ bp = Blueprint("shapes", __name__, url_prefix="/shapes", template_folder="templa
 @bp.route("/")
 @bp.route("/<string:program_id>")
 def index(program_id: str | None = None):
-    _shapes = get_interface(ShapesExtension)
+    _shapes = get_interface(Shape)
 
     if not _shapes:
         flash("Shapes app not found", category="danger")
@@ -70,7 +70,7 @@ def index(program_id: str | None = None):
 
 @bp.route("/add", methods=["POST"])
 def add():
-    _shapes = get_interface(ShapesExtension)
+    _shapes = get_interface(Shape)
 
     if not _shapes:
         flash("Shapes app not found", category="danger")
@@ -151,7 +151,7 @@ def add():
 
 @bp.route("/<string:program_id>/edit")
 def edit(program_id: str):
-    _shapes = get_interface(ShapesExtension)
+    _shapes = get_interface(Shape)
 
     if not _shapes:
         flash("Shapes app not found", category="danger")
@@ -180,7 +180,7 @@ def edit(program_id: str):
 
 @bp.route("/<string:program_id>/save/config", methods=["POST"])
 def save_config(program_id: str):
-    _shapes = get_interface(ShapesExtension)
+    _shapes = get_interface(Shape)
 
     if not _shapes:
         flash(f"Shapes app not found!", category="danger")
@@ -278,7 +278,7 @@ def save_config(program_id: str):
 
 @bp.route("/<string:program_id>/clone/config", methods=["POST"])
 def clone_config(program_id: str):
-    _shapes = get_interface(ShapesExtension)
+    _shapes = get_interface(Shape)
 
     if not _shapes:
         flash(f"Shapes app not found!", category="danger")
@@ -335,7 +335,7 @@ def clone_config(program_id: str):
 
 @bp.route("/<string:program_id>/save/program", methods=["POST"])
 def save_program(program_id: str):
-    _shapes = get_interface(ShapesExtension)
+    _shapes = get_interface(Shape)
 
     if not _shapes:
         flash(f"Shapes app not found!", category="danger")
@@ -386,7 +386,7 @@ def save_program(program_id: str):
 
 @bp.route("/<string:program_id>/start")
 def start(program_id: str):
-    _shapes = get_interface(ShapesExtension)
+    _shapes = get_interface(Shape)
 
     if not _shapes:
         flash(f"Shapes app not found!", category="danger")
@@ -410,7 +410,7 @@ def start(program_id: str):
 
 @bp.route("/<string:program_id>/stop")
 def stop(program_id: str):
-    _shapes = get_interface(ShapesExtension)
+    _shapes = get_interface(Shape)
 
     if not _shapes:
         flash(f"Shapes app not found!", category="danger")
@@ -432,7 +432,7 @@ def stop(program_id: str):
 
 @bp.route("/<string:program_id>/delete")
 def delete(program_id: str):
-    _shapes = get_interface(ShapesExtension)
+    _shapes = get_interface(Shape)
 
     if not _shapes:
         flash(f"Shapes app not found!", category="danger")
@@ -452,7 +452,7 @@ def delete(program_id: str):
 @bp.route("/import", methods=["POST"])
 
 def import_shape():
-    _shapes = get_interface(ShapesExtension)
+    _shapes = get_interface(Shape)
 
     if not _shapes:
         flash(f"Shapes app not found!", category="danger")
@@ -479,7 +479,7 @@ def import_shape():
 
 @bp.route("/<string:program_id>/export")
 def export_shape(program_id: str):
-    _shapes = get_interface(ShapesExtension)
+    _shapes = get_interface(Shape)
 
     if not _shapes:
         flash("Shapes app not found!", category="danger")
@@ -503,7 +503,7 @@ def export_shape(program_id: str):
     
 @bp.route("/<string:program_id>/autostart/<int:enabled>")
 def autostart(program_id: str, enabled: int):
-    _shapes = get_interface(ShapesExtension)
+    _shapes = get_interface(Shape)
 
     if not _shapes:
         flash("Shapes app not found!", category="danger")

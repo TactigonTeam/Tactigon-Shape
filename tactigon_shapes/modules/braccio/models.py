@@ -21,7 +21,7 @@
 from enum import Enum
 from dataclasses import dataclass
 
-from tactigon_shapes.interfaces.interface import InterfaceConfig
+from tactigon_shapes.extensions.extension import ExtensionConfig
 
 class Wrist(Enum):
     HORIZONTAL = 90
@@ -46,7 +46,7 @@ class CommandStatus(Enum):
     TIMEOUT = "99"
 
 @dataclass
-class BraccioConfig(InterfaceConfig):
+class BraccioConfig(ExtensionConfig):
     name: str
     address: str
 

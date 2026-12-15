@@ -23,36 +23,33 @@ from threading import Thread, Event
 from flask import Flask
 from flask_socketio import SocketIO
 
-from tactigon_shapes.interfaces.interface import get_interface
-from tactigon_shapes.modules.tskin.extension import TSkinInterface
-from tactigon_shapes.modules.ironboy.extension import IronBoyInterface
-from tactigon_shapes.modules.braccio.extension import BraccioInterface
-from tactigon_shapes.modules.shapes.extension import ShapesExtension
-from tactigon_shapes.modules.ollama.extension import OllamaInterface
-from tactigon_shapes.modules.tskin.models import TSkin
+from tactigon_shapes.extensions.extension import get_interface
+from tactigon_shapes.modules.tskin.extension import TSkin
+from tactigon_shapes.modules.ironboy.extension import IronBoy
+from tactigon_shapes.modules.braccio.extension import Braccio
+from tactigon_shapes.modules.shape.extension import Shape
 
-class SocketApp(SocketIO):
+class Socket(SocketIO):
     _TICK: float = 0.02
     socket_thread: Thread | None
     _stop_event: Event
-    _shapes_app: ShapesExtension | None = None
-    _tskin: TSkin | None = None
-    _braccio_interface: BraccioInterface | None = None
-    _ironboy_interface: IronBoyInterface | None = None
-    _tskin_interface: TSkinInterface | None = None
+    _shapes_app: Shape | None = None
+    _braccio_interface: Braccio | None = None
+    _ironboy_interface: IronBoy | None = None
+    _tskin_interface: TSkin | None = None
     _last_connection_status: bool | None
 
     def __init__(self, app: Flask | None = None, **kwargs):
         self.socket_thread = None
         self._stop_event = Event()
         self._last_connection_status = None
-        self._logger = logging.getLogger(SocketApp.__name__)
+        self._logger = logging.getLogger(Socket.__name__)
 
         SocketIO.__init__(self, app, **kwargs)
 
     def init_app(self, app: Flask, *args, **kwargs):
         SocketIO.init_app(self, app, *args, **kwargs)
-        app.extensions[SocketApp.__name__] = self
+        app.extensions[Socket.__name__] = self
 
         self._stop_event.clear()
         self.socket_thread = self.start_background_task(target=self.socket_emit_function)
@@ -63,13 +60,13 @@ class SocketApp(SocketIO):
 
     @property
     def name(self) -> str:
-        return SocketApp.__name__
+        return Socket.__name__
 
     def load_interfaces(self, app: Flask):
-        self._shapes_app = get_interface(ShapesExtension, app)
-        self._braccio_interface = get_interface(BraccioInterface, app)
-        self._ironboy_interface = get_interface(IronBoyInterface, app)
-        self._tskin_interface = get_interface(TSkinInterface, app)
+        self._shapes_app = get_interface(Shape, app)
+        self._braccio_interface = get_interface(Braccio, app)
+        self._ironboy_interface = get_interface(IronBoy, app)
+        self._tskin_interface = get_interface(TSkin, app)
 
     def stop(self):
         """
@@ -115,6 +112,6 @@ class SocketApp(SocketIO):
                 if msg:
                     self.emit("logging", msg.toJSON(), callback=self._shapes_app.logging_read)
 
-            self.sleep(SocketApp._TICK)  # type: ignore
+            self.sleep(Socket._TICK)  # type: ignore
 
         logging.info("Stopped SocketIO thread")
