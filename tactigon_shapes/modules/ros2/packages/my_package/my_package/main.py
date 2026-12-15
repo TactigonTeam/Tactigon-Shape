@@ -11,7 +11,6 @@
 # Stefano Barbareschi
 #********************************************************************************
 
-import sys
 import rclpy
 from rclpy.logging import get_logger
 
@@ -22,10 +21,6 @@ from std_msgs.msg import String
 class MyNode(Node):
     def __init__(self):
         super().__init__("my_node")
-
-        print("Starting My node ------")
-        self.get_logger().info("Starting My Node...")
-
         self._subscriber = self.create_subscription(
             String,
             "/my_subscription",
@@ -53,14 +48,7 @@ class MyNode(Node):
         self._publisher.publish(response)
         
 
-l = get_logger(MyNode.__name__)
 def main(args=None):
-
-    print("Starting My node ")
-
-    l.error("Starting My node ")
-    
-    
     spin_node(args)
 
 def spin_node( args=None):

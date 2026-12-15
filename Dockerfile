@@ -43,8 +43,6 @@ WORKDIR /app
 COPY ros/msgs /app/msgs
 COPY tactigon_shapes/modules/ros2/packages/my_package /app/my_package
 
-RUN rm -rf /app/build /app/install /app/log
-
 SHELL ["/bin/bash", "-c"]
 RUN rm -rf /app/build /app/install /app/log && \
     source /opt/vulcanexus/jazzy/setup.bash && \
