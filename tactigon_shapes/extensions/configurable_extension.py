@@ -42,8 +42,10 @@ class ConfigurableExtension(Extension[C]):
     _config: C | None = None
 
     def __init__(self, config_path: str, app: Flask | None = None):
+        self._logger = logging.getLogger(self.name)
         self._config_path = config_path
-        super().__init__()
+        self.configure()
+        self.post_init()
         if app:
             self.init_app(app)
 
@@ -65,7 +67,7 @@ class ConfigurableExtension(Extension[C]):
     def init_app(self, flask_app: Flask):
         flask_app.extensions[self.name] = self
 
-    def configure(self):        
+    def configure(self):
         if path.exists(self.config_file):
             with open(self.config_file, "r") as f:
                 self._config = self._config_class.FromJSON(json.load(f))
