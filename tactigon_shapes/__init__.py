@@ -20,6 +20,7 @@
 
 from platform import system
 from tactigon_shapes.modules.keys.extension import ShapeAuth
+from tactigon_shapes.modules.keys.models import ShapeModuleNameEnum
 from tactigon_shapes.modules.shape.context import ShapeContext
 
 platform_name = system()
@@ -161,7 +162,7 @@ class TactigonShapes:
     def create_app(self, debug: bool = False):
         flask_app = Flask(__name__, template_folder="templates", static_folder="static")
         flask_app.config.from_object(app_config)
-
+        auth = ShapeAuth()
         install_connect_gate()
         wait_for_bluetooth()
 
@@ -169,16 +170,24 @@ class TactigonShapes:
             self.load_blueprints(flask_app)
             flask_app.debug = debug
 
-            for cls, folder in ( (TSkin, "tskin"), (Braccio, "braccio"), (ZionInterface, "zion"), (ROS2, "ros2"),
-                (IronBoy, "ironboy"), (ChordLLM, "chords"), (ChordML, "chords"),(FileManager, "file_manager") ):
-                if ShapeAuth().check_auth(cls.__name__):
+            extensions = (
+                (ShapeModuleNameEnum.TSKIN,        TSkin,         "tskin"),
+                (ShapeModuleNameEnum.BRACCIO,      Braccio,       "braccio"),
+                (ShapeModuleNameEnum.ZION,         ZionInterface, "zion"),
+                (ShapeModuleNameEnum.ROS2,         ROS2,          "ros2"),
+                (ShapeModuleNameEnum.IRONBOY,      IronBoy,       "ironboy"),
+                (ShapeModuleNameEnum.CHORDS_LLM,   ChordLLM,      "chords"),
+                (ShapeModuleNameEnum.CHORDS_ML,    ChordML,       "chords"),
+                (ShapeModuleNameEnum.FILE_MANAGER, FileManager,   "file_manager"),
+            )
+            for module, cls, folder in extensions:
+                if auth.check_auth(module):
                     cls(path.join(BASE_PATH, "config", folder), flask_app)
 
-            shapes_app = None
-            if ShapeAuth().check_auth(Shape.__name__):
-                shapes_app = Shape(path.join(BASE_PATH, "config", "shapes"), flask_app)
-                shapes_app.load_context(flask_app)
-                
+
+            shapes_app = Shape(path.join(BASE_PATH, "config", "shapes"), flask_app)
+            shapes_app.load_context(flask_app)
+            
             socket_app = Socket(flask_app)
             socket_app.load_interfaces(flask_app)
             

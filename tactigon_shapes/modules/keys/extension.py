@@ -104,15 +104,18 @@ class ShapeAuth:
 
     def _fail(self, message: str) -> None:
         self._error_message = message
-        logger.error(message)
+        logger.error("[AUTH] %s", message)
 
     def check_auth(self, extension_name: ShapeModuleNameEnum | str) -> bool:
+        logger.info("[AUTH] Checking authorization for extension: %s", extension_name)
         if self._payload is None:
             return False
 
         try:
             module = ShapeModuleNameEnum(extension_name)
+
         except ValueError:
+            logger.warning("[AUTH] Unknown extension name: %s", extension_name)
             return False
 
         return self._payload.modules.get(module.value, False)

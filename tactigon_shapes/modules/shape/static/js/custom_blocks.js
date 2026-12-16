@@ -32,14 +32,16 @@ function get_options_safe(arr) {
 function loadCustomBlocks(data) {
     console.log(data)
     loadShapesBlocks();
-    loadTSkinBlocks(data.tskin);
-    loadSpeechBlocks(data.tskin);
+    if (data.tskin) {
+        loadTSkinBlocks(data.tskin);
+        loadSpeechBlocks(data.tskin);
+    }
     loadKeyboardBlocks(data.keyboard);
-    loadBraccioBlocks(data.braccio);
-    loadZionBlocks(data.zion);
-    loadRos2Blocks(data.ros2);
-    loadIronBoyBlocks(data.ironboy);
-    loadOllamaBlocks(data.ollama);
+    if (data.braccio)  loadBraccioBlocks(data.braccio);
+    if (data.zion)     loadZionBlocks(data.zion);
+    if (data.ros2)     loadRos2Blocks(data.ros2);
+    if (data.ironboy)  loadIronBoyBlocks(data.ironboy);
+    if (data.ollama)   loadOllamaBlocks(data.ollama);
     loadMQTTBlocks();
     loadDictionaryBlocks();
     loadCameraBlocks();
@@ -1018,6 +1020,9 @@ function loadZionBlocks(zion) {
 }
 
 function loadRos2Blocks(ros2blocks) {
+    if (!ros2blocks) {
+        return;
+    }
     const blocksDefinitions = Blockly.common.createBlockDefinitionsFromJsonArray([
         {
             "type": "ros2_command",
@@ -1411,13 +1416,16 @@ function loadCameraBlocks() {
 }
 
 function loadChordsBlocks(chords_ml, chords_llm, file_manager) {
+    if (!chords_ml && !chords_llm) {
+        return;
+    }
     let directory = [];            
     let df_options = {};
     let rag_options = {};
 
     file_manager.forEach(el => {
         const basePath = el['directory']['base_path'];
-        directory.push([el['directory']['name'], el['directory']['base_path']]);
+        directory.push([el['directory']['name'], basePath]);
 
         df_options[el['directory']['base_path']] = [['---', '']];
         rag_options[el['directory']['base_path']] = [['---', '']];
@@ -1426,15 +1434,19 @@ function loadChordsBlocks(chords_ml, chords_llm, file_manager) {
             const extension = f['path'].split('.').pop().toLowerCase();
             const f_path = f['path'].replace(basePath, '').replace(/^\//, '');
 
-            if (chords_ml.valid_extensions.includes(extension)){
+            if (chords_ml?.valid_extensions?.includes(extension)){
                 df_options[basePath].push([f_path, f['path']]);
             }
             
-            if (chords_llm.valid_extensions.includes(extension)){
+            if (chords_llm?.valid_extensions?.includes(extension)){
                 rag_options[basePath].push([f_path, f['path']]);
             }
         });
     });
+    if (directory.length === 0) {
+        directory = DEFAULT_OPTIONS;
+    }
+
     
     const blocksDefinitions = Blockly.common.createBlockDefinitionsFromJsonArray([
         {
