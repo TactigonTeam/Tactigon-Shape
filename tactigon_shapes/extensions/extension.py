@@ -38,11 +38,11 @@ class Extension(ABC, Generic[C]):
     _config_class: type[C]
 
     # perche ConfigurableException non usa super.__init__() ? 
-    def __new__(cls, *args, **kwargs):
-        from tactigon_shapes.modules.keys.extension import ShapeAuth
-        if not ShapeAuth().check_auth(cls.__name__):
-            raise PermissionError(f"Access denied to {cls.__name__}")
-        return super().__new__(cls)
+    # def __new__(cls, *args, **kwargs):
+    #     from tactigon_shapes.modules.keys.extension import ShapeAuth
+    #     if not ShapeAuth().check_auth(cls.__name__):
+    #         raise PermissionError(f"Access denied to {cls.__name__}")
+    #     return super().__new__(cls)
     
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)

@@ -19,6 +19,7 @@
 
 
 from platform import system
+from tactigon_shapes.modules.keys.extension import ShapeAuth
 from tactigon_shapes.modules.shape.context import ShapeContext
 
 platform_name = system()
@@ -166,24 +167,23 @@ class TactigonShapes:
 
         with flask_app.app_context():
             self.load_blueprints(flask_app)
-
             flask_app.debug = debug
-            TSkin(path.join(BASE_PATH, "config", "tskin"), flask_app)
-            Braccio(path.join(BASE_PATH, "config", "braccio"), flask_app)
-            ZionInterface(path.join(BASE_PATH, "config", "zion"), flask_app)
-            ROS2(path.join(BASE_PATH, "config", "ros2"), flask_app)
-            IronBoy(path.join(BASE_PATH, "config", "ironboy"), flask_app)
-            FileManager(path.join(BASE_PATH, "config", "file_manager"), flask_app)
-            ChordLLM(path.join(BASE_PATH, "config", "chords"), flask_app)
-            ChordML(path.join(BASE_PATH, "config", "chords"), flask_app)
 
-            shapes_app = Shape(path.join(BASE_PATH, "config", "shapes"), flask_app)
-            shapes_app.load_context(flask_app)
+            for cls, folder in ( (TSkin, "tskin"), (Braccio, "braccio"), (ZionInterface, "zion"), (ROS2, "ros2"),
+                (IronBoy, "ironboy"), (ChordLLM, "chords"), (ChordML, "chords"),(FileManager, "file_manager") ):
+                if ShapeAuth().check_auth(cls.__name__):
+                    cls(path.join(BASE_PATH, "config", folder), flask_app)
 
+            shapes_app = None
+            if ShapeAuth().check_auth(Shape.__name__):
+                shapes_app = Shape(path.join(BASE_PATH, "config", "shapes"), flask_app)
+                shapes_app.load_context(flask_app)
+                
             socket_app = Socket(flask_app)
             socket_app.load_interfaces(flask_app)
-           
-            shapes_app.autostart()
+            
+            if shapes_app:
+                shapes_app.autostart()
 
             @flask_app.route('/favicon.ico')
             def favicon():
