@@ -1,0 +1,4 @@
+---
+debug: true
+subscription_topic: example2_subscription
+publish_topic: example2_publish

@@ -1,8 +1,7 @@
 .vscode/
 .idea
 
-/config/shapes/import
-/config/shapes/export
+/config/shapes/
 install/
 log/
 

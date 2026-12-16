@@ -110,5 +110,395 @@
       "subscriptions": []
     },
     "mqtt_config": null
+  },
+  {
+    "id": "74b14454696244708c8c212313ca91a8",
+    "name": "Use CHORDS with Tactigon SHAPE",
+    "created_on": "2026-11-30T16:25:18.170003",
+    "modified_on": "2026-12-01T09:19:27.734177",
+    "description": "",
+    "readonly": false,
+    "prompt": "",
+    "ollama_config": null,
+    "ros2_config": {
+      "node_name": "Build a Visual RAG Workflow with SHAPE",
+      "publishers": [],
+      "subscriptions": []
+    },
+    "mqtt_config": {
+      "broker_url": "broker.emqx.io",
+      "broker_port": 1883,
+      "node_name": "",
+      "node_type": "",
+      "max_reconnect_count": 5,
+      "reconnect_delay": 1,
+      "reconnect_rate": 2,
+      "protocol_version": 5,
+      "callback_api_version": 2,
+      "subscriptions": [
+        {
+          "topic": "factory/line/sensors/errors",
+          "function": "factory_line_sensors_errors",
+          "payload_reference": "payload"
+        }
+      ]
+    }
+  },
+  {
+    "id": "12e43b4158394e4a8713df0c0e29001b",
+    "name": "Build a Visual RAG Workflow with SHAPE",
+    "created_on": "2026-12-01T09:19:40.115450",
+    "modified_on": "2026-12-01T13:04:07.457341",
+    "description": "",
+    "readonly": false,
+    "prompt": "",
+    "ollama_config": null,
+    "ros2_config": {
+      "node_name": "Build a Visual RAG Workflow with SHAPE",
+      "publishers": [],
+      "subscriptions": []
+    },
+    "mqtt_config": {
+      "broker_url": "broker.emqx.io",
+      "broker_port": 1883,
+      "node_name": "",
+      "node_type": "",
+      "max_reconnect_count": 5,
+      "reconnect_delay": 1,
+      "reconnect_rate": 2,
+      "protocol_version": 5,
+      "callback_api_version": 2,
+      "subscriptions": [
+        {
+          "topic": "factory/line/sensors/errors",
+          "function": "factory_line_sensors_errors",
+          "payload_reference": "payload"
+        }
+      ]
+    }
+  },
+  {
+    "id": "e522896155f2410c839b25086babc8e7",
+    "name": "Slot Machine with ROS 2, T-Skin, IronBoy and Braccio",
+    "created_on": "2026-12-02T08:19:34.829017",
+    "modified_on": "2026-12-02T13:40:10.452728",
+    "description": "",
+    "readonly": false,
+    "prompt": "",
+    "ollama_config": null,
+    "ros2_config": {
+      "node_name": "Slot Machine with ROS 2, T-Skin, IronBoy and Braccio",
+      "publishers": [],
+      "subscriptions": [
+        {
+          "topic": "/test",
+          "function": "_test",
+          "payload_reference": "payload",
+          "message_type": "String",
+          "qos_profile": 10
+        }
+      ]
+    },
+    "mqtt_config": null
+  },
+  {
+    "id": "874846cdfcaf4407bce437995a8e6cee",
+    "name": "Getting started with ROS 2 in Tactigon SHAPE",
+    "created_on": "2026-12-02T08:48:30.379772",
+    "modified_on": "2026-12-02T10:18:29.928657",
+    "description": "",
+    "readonly": false,
+    "prompt": "",
+    "ollama_config": null,
+    "ros2_config": {
+      "node_name": "8u0h",
+      "publishers": [
+        {
+          "topic": "/test",
+          "message_type": "String",
+          "qos_profile": 10
+        }
+      ],
+      "subscriptions": []
+    },
+    "mqtt_config": null
+  },
+  {
+    "id": "6df3bd35893b42ddb262bbf415e2234b",
+    "name": "Moving Braccio",
+    "created_on": "2026-12-02T13:40:23.148253",
+    "modified_on": "2026-12-02T13:40:23.148257",
+    "description": "",
+    "readonly": false,
+    "prompt": "",
+    "ollama_config": null,
+    "ros2_config": null,
+    "mqtt_config": null
+  },
+  {
+    "id": "88fa6a796831483da60f47492e5c07f7",
+    "name": "Slot Machine with MQTT, T-Skin (speech), IronBoy and Braccio Shape",
+    "created_on": "2026-12-02T13:55:03.822394",
+    "modified_on": "2026-12-02T14:13:35.345526",
+    "description": "",
+    "readonly": false,
+    "prompt": "",
+    "ollama_config": null,
+    "ros2_config": {
+      "node_name": "Slot Machine with MQTT, T-Skin (speech), IronBoy and Braccio Shape",
+      "publishers": [],
+      "subscriptions": [
+        {
+          "topic": "/test",
+          "function": "_test",
+          "payload_reference": "payload",
+          "message_type": "String",
+          "qos_profile": 10
+        }
+      ]
+    },
+    "mqtt_config": {
+      "broker_url": "broker.emqx.io",
+      "broker_port": 1883,
+      "node_name": "",
+      "node_type": "",
+      "max_reconnect_count": 5,
+      "reconnect_delay": 1,
+      "reconnect_rate": 2,
+      "protocol_version": 5,
+      "callback_api_version": 2,
+      "subscriptions": []
+    }
+  },
+  {
+    "id": "fa22801f146e4f8ab712cc0efa462382",
+    "name": "Slot Machine with MQTT, T-Skin (speech), IronBoy and Braccio Shape Shape [test]",
+    "created_on": "2026-12-02T14:20:55.611919",
+    "modified_on": "2026-12-02T14:22:09.397857",
+    "description": "",
+    "readonly": false,
+    "prompt": "",
+    "ollama_config": null,
+    "ros2_config": {
+      "node_name": "Slot Machine with MQTT, T-Skin (speech), IronBoy and Braccio Shape Shape [test]",
+      "publishers": [],
+      "subscriptions": [
+        {
+          "topic": "/test",
+          "function": "_test",
+          "payload_reference": "payload",
+          "message_type": "String",
+          "qos_profile": 10
+        }
+      ]
+    },
+    "mqtt_config": {
+      "broker_url": "broker.emqx.io",
+      "broker_port": 1883,
+      "node_name": "",
+      "node_type": "",
+      "max_reconnect_count": 5,
+      "reconnect_delay": 1,
+      "reconnect_rate": 2,
+      "protocol_version": 5,
+      "callback_api_version": 2,
+      "subscriptions": []
+    }
+  },
+  {
+    "id": "a9b6065614944a04a9fc4feeef16e460",
+    "name": "Roll the dice",
+    "created_on": "2026-12-02T14:48:07.285655",
+    "modified_on": "2026-12-11T14:33:26.878615",
+    "description": "",
+    "readonly": false,
+    "prompt": "",
+    "ollama_config": null,
+    "ros2_config": {
+      "node_name": "Roll the dice",
+      "publishers": [],
+      "subscriptions": []
+    },
+    "mqtt_config": null
+  },
+  {
+    "id": "789866b3eef8490a8307dd0b5c187e5a",
+    "name": "Gesture-Based Control and Telemetry Monitoring using SHAPE and MQTT (T-Skin, Iron Boy & Braccio)",
+    "created_on": "2026-12-03T09:47:13.355001",
+    "modified_on": "2026-12-03T16:18:20.641550",
+    "description": "",
+    "readonly": false,
+    "prompt": "",
+    "ollama_config": null,
+    "ros2_config": {
+      "node_name": "Gesture-Based Control and Telemetry Monitoring using SHAPE and MQTT (T-Skin, Iron Boy & Braccio)",
+      "publishers": [],
+      "subscriptions": []
+    },
+    "mqtt_config": {
+      "broker_url": "broker.emqx.io",
+      "broker_port": 1883,
+      "node_name": "",
+      "node_type": "",
+      "max_reconnect_count": 5,
+      "reconnect_delay": 1,
+      "reconnect_rate": 2,
+      "protocol_version": 5,
+      "callback_api_version": 2,
+      "subscriptions": [
+        {
+          "topic": "/robot/mqtt/test",
+          "function": "_robot_mqtt_test",
+          "payload_reference": "payload"
+        }
+      ]
+    }
+  },
+  {
+    "id": "eab7921e06804b83a7fa756d4fd340d5",
+    "name": "ROS 2",
+    "created_on": "2026-12-04T09:11:39.568884",
+    "modified_on": "2026-12-04T11:25:46.203968",
+    "description": "",
+    "readonly": false,
+    "prompt": "",
+    "ollama_config": null,
+    "ros2_config": {
+      "node_name": "ROS 2",
+      "publishers": [],
+      "subscriptions": [
+        {
+          "topic": "/camera_tracking/pointing",
+          "function": "_camera_tracking_pointing",
+          "payload_reference": "payload",
+          "message_type": "Marker",
+          "qos_profile": 10
+        }
+      ]
+    },
+    "mqtt_config": null
+  },
+  {
+    "id": "99f8bc3ec0744feea9cf4b2b2315d501",
+    "name": "Gru",
+    "created_on": "2026-12-04T13:55:15.129917",
+    "modified_on": "2026-12-09T09:23:36.472620",
+    "description": "",
+    "readonly": false,
+    "prompt": "",
+    "ollama_config": null,
+    "ros2_config": {
+      "node_name": "Gru",
+      "publishers": [],
+      "subscriptions": [
+        {
+          "topic": "/camera_tracking/pointing",
+          "function": "_camera_tracking_pointing",
+          "payload_reference": "payload",
+          "message_type": "Marker",
+          "qos_profile": 10
+        }
+      ]
+    },
+    "mqtt_config": null
+  },
+  {
+    "id": "f00e177d37c14b65b58d20d54d0a48c2",
+    "name": "Test Example Node",
+    "created_on": "2026-12-09T09:54:42.896093",
+    "modified_on": "2026-12-14T15:13:14.235609",
+    "description": "",
+    "readonly": false,
+    "prompt": "",
+    "ollama_config": null,
+    "ros2_config": {
+      "node_name": "Test Example Node",
+      "publishers": [
+        {
+          "topic": "example2_subscription",
+          "message_type": "String",
+          "qos_profile": 10
+        }
+      ],
+      "subscriptions": [
+        {
+          "topic": "example2_publish",
+          "function": "example2_publish",
+          "payload_reference": "payload",
+          "message_type": "String",
+          "qos_profile": 10
+        }
+      ]
+    },
+    "mqtt_config": null
+  },
+  {
+    "id": "757ca0a9a4e2486fa80617fd41d7b1fa",
+    "name": "Test Braccio ROS 2",
+    "created_on": "2026-12-10T13:47:28.057081",
+    "modified_on": "2026-12-10T14:27:04.480355",
+    "description": "",
+    "readonly": false,
+    "prompt": "",
+    "ollama_config": null,
+    "ros2_config": {
+      "node_name": "Test Braccio ROS 2",
+      "publishers": [
+        {
+          "topic": "/braccio_command",
+          "message_type": "String",
+          "qos_profile": 10
+        }
+      ],
+      "subscriptions": []
+    },
+    "mqtt_config": {
+      "broker_url": "broker.emqx.io",
+      "broker_port": 1883,
+      "node_name": "",
+      "node_type": "",
+      "max_reconnect_count": 5,
+      "reconnect_delay": 1,
+      "reconnect_rate": 2,
+      "protocol_version": 5,
+      "callback_api_version": 2,
+      "subscriptions": [
+        {
+          "topic": "/mqtt_communication",
+          "function": "_mqtt_communication",
+          "payload_reference": "payload"
+        }
+      ]
+    }
+  },
+  {
+    "id": "c7b7316d2e3a4b438a328ddeed726cd4",
+    "name": ".",
+    "created_on": "2026-12-11T09:52:07.817193",
+    "modified_on": "2026-12-15T12:34:19.997894",
+    "description": "",
+    "readonly": false,
+    "prompt": "",
+    "ollama_config": null,
+    "ros2_config": {
+      "node_name": ".",
+      "publishers": [
+        {
+          "topic": "/my_subscription",
+          "message_type": "String",
+          "qos_profile": 10
+        }
+      ],
+      "subscriptions": [
+        {
+          "topic": "/my_publish",
+          "function": "_my_publish",
+          "payload_reference": "payload",
+          "message_type": "String",
+          "qos_profile": 10
+        }
+      ]
+    },
+    "mqtt_config": null
   }
 ]
