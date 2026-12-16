@@ -28,8 +28,7 @@ from flask import Flask, current_app
 from abc import ABC, abstractmethod
 from threading import Thread, Event as ThreadEvent
 from multiprocessing import Process, Event as MPEvent
-from typing import ClassVar
-from tactigon_shapes.modules.keys.extension import ShapeAuth, ShapeModuleNameEnum
+
 
 
 from tactigon_shapes.extensions.extension_config import ExtensionConfig, C
@@ -40,6 +39,7 @@ class Extension(ABC, Generic[C]):
 
     # perche ConfigurableException non usa super.__init__() ? 
     def __new__(cls, *args, **kwargs):
+        from tactigon_shapes.modules.keys.extension import ShapeAuth
         if not ShapeAuth().check_auth(cls.__name__):
             raise PermissionError(f"Access denied to {cls.__name__}")
         return super().__new__(cls)

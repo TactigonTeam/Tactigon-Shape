@@ -19,8 +19,6 @@
 
 
 from platform import system
-
-from tactigon_shapes.modules.ollama.extension import Ollama
 from tactigon_shapes.modules.shape.context import ShapeContext
 
 platform_name = system()
