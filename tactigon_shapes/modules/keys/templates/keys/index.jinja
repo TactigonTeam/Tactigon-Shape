@@ -1,0 +1,67 @@
+{% extends "base.jinja" %}
+
+{% block style %}
+{% endblock %}
+
+{% block body %}
+{% set enabled_count = modules.values() | select("equalto", true) | list | length %}
+{% set total_count = modules | length %}
+
+<div class="d-flex flex-fill scrollarea">
+    <div class="container my-3">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>License &amp; Extensions</span>
+                <span class="badge {{ 'bg-success' if enabled_count > 0 else 'bg-danger' }}">
+                    {{ enabled_count }} / {{ total_count }} active
+                </span>
+            </div>
+
+            <div class="card-body pb-4">
+                <div class="d-flex flex-column align-items-center gap-3">
+                    <div class="mi-outlined mi-vpn-key" style="font-size: 96px;"></div>
+
+                    {% if error_message %}
+                        <div class="alert alert-danger w-100 mb-0 d-flex align-items-center gap-2" role="alert">
+                            <i class="mi-round mi-error-outline"></i>
+                            <span>{{ error_message }}</span>
+                        </div>
+                    {% endif %}
+
+                    {% if modules %}
+                        <div class="list-group w-100">
+                            {% for module, allowed in modules.items() %}
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div class="d-flex align-items-center gap-2">
+                                        {% if allowed %}
+                                            <i class="mi-round mi-check-circle text-success"></i>
+                                        {% else %}
+                                            <i class="mi-round mi-cancel text-danger"></i>
+                                        {% endif %}
+                                        <span class="fw-semibold">{{ module }}</span>
+                                    </div>
+
+                                    {% if allowed %}
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                            Authorized
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">
+                                            Not authorized
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted mb-0">No modules found in license state.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block script %}
+{% endblock %}

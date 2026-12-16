@@ -1,4 +1,12 @@
 {
-  "keys_directory": ".",
-  "public_key": ""
+    "jwt_file": "shape.key",
+    "public_key_file": "shape-public.pem",
+    "algorithm": "RS256",
+    "leeway_seconds": 300,
+    "required_claims": [
+        "exp",
+        "iat",
+        "jti",
+        "module"
+    ]
 }
