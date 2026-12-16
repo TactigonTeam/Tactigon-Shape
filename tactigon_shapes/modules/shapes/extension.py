@@ -107,7 +107,7 @@ class ShapeThread(ExtensionThread):
             chords_ml: ChordMLInterface | None, 
             logging_queue: LoggingQueue,
             mqtt_enabled: bool = False,
-            ollama_enabled: bool = False,
+            ollama_enabled: bool = True,
         ):
         self._keyboard = keyboard
         self._tskin = tskin
@@ -630,9 +630,7 @@ class ShapesApp(ExtensionApp):
                         logging_queue=self.logging_queue,
                         # mqtt e ollama li controlliamo qui perche sono configurati per singolo shape
                         mqtt_enabled=self._shape_auth.check_auth(ShapeModule.MQTT) if self._shape_auth else False,
-                        ollama_enabled=self._shape_auth.check_auth(ShapeModule.SHAPE) if self._shape_auth else False, 
-                        # controlla ollama tramite shape per essere sempre true, se domani vogliamo isolarlo
-                        # aggiungiamo un nuovo ShapeModule e un nuova kv in metadata stripe
+                        ollama_enabled=True,
                     ) 
                     self.thread.start()
                 except Exception as e:
