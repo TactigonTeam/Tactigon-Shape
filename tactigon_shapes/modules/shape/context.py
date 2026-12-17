@@ -27,7 +27,7 @@ from tactigon_shapes.modules.shape.queue import LoggingQueue
 from tactigon_shapes.extensions.extension import T, Extension
 from tactigon_shapes.modules.shape.models import ShapeConfig
 from tactigon_shapes.modules.braccio.extension import Braccio
-from tactigon_shapes.modules.zion.extension import ZionInterface
+from tactigon_shapes.modules.zion.extension import Zion
 from tactigon_shapes.modules.tskin.extension import TSkin
 from tactigon_shapes.modules.ironboy.extension import IronBoy
 from tactigon_shapes.modules.ollama.extension import Ollama
@@ -77,8 +77,8 @@ class ShapeContext:
         return braccio
 
     @staticmethod
-    def zion() -> ZionInterface:
-        zion = ShapeContext.get_extension(ZionInterface)
+    def zion() -> Zion:
+        zion = ShapeContext.get_extension(Zion)
         if not zion:
             raise RuntimeError("Zion interface not available")
         return zion

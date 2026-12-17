@@ -29,7 +29,7 @@ from tactigon_shapes.modules.zion.models import AlarmStatus, ZionConfig, Device,
 
 APPLICATION_JSON = 'application/json'
 
-class ZionInterface(ConfigurableExtension[ZionConfig]):
+class Zion(ConfigurableExtension[ZionConfig]):
     devices: list[Device] = []
 
     @property

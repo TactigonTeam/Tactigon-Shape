@@ -21,7 +21,7 @@
 from flask import Blueprint, redirect, render_template, flash, url_for
 
 from tactigon_shapes.extensions.extension import get_interface
-from tactigon_shapes.modules.zion.extension import ZionInterface
+from tactigon_shapes.modules.zion.extension import Zion
 from tactigon_shapes.modules.zion.models import ZionConfig
 
 from tactigon_shapes.config import app_config
@@ -35,7 +35,7 @@ def manage():
 
 @bp.route("/")
 def index(edit: bool = False):
-    app = get_interface(ZionInterface)
+    app = get_interface(Zion)
 
     if not app:
         flash("Zion interface not running", category="danger")
@@ -48,7 +48,7 @@ def index(edit: bool = False):
 
 @bp.route("/edit")
 def edit():
-    app = get_interface(ZionInterface)
+    app = get_interface(Zion)
 
     if not app:
         flash("Zion interface not running", category="danger")
@@ -58,7 +58,7 @@ def edit():
 
 @bp.route("/save", methods=["POST"])
 def save():
-    app = get_interface(ZionInterface)
+    app = get_interface(Zion)
 
     if not app:
         flash("Zion interface not running", category="danger")
@@ -88,7 +88,7 @@ def save():
 
 @bp.route("/remove")
 def remove():
-    app = get_interface(ZionInterface)
+    app = get_interface(Zion)
 
     if not app:
         flash("Zion interface not running", category="danger")
@@ -101,7 +101,7 @@ def remove():
 
 @bp.route("/devices/refresh")
 def refresh_devices():
-    app = get_interface(ZionInterface)
+    app = get_interface(Zion)
 
     if not app:
         flash("Zion interface not running", category="danger")

@@ -12,7 +12,7 @@ from numbers import Number
 from datetime import datetime
 from tactigon_shapes.modules.shape.extension import ShapesPostAction, LoggingQueue
 from tactigon_shapes.modules.braccio.extension import Braccio, CommandStatus, Wrist, Gripper
-from tactigon_shapes.modules.zion.extension import ZionInterface, Scope, AlarmSearchStatus, AlarmSeverity
+from tactigon_shapes.modules.zion.extension import Zion, Scope, AlarmSearchStatus, AlarmSeverity
 from tactigon_shapes.modules.ros2.extension import ROS2
 from tactigon_shapes.modules.ros2.models import RosMessageTypes, String, Bool, Float64, Int64
 from tactigon_shapes.modules.tskin.models import TSkin, Gesture, Touch, OneFingerGesture, TwoFingerGesture, TSpeechObject, TSpeech, HotWord
@@ -139,7 +139,7 @@ def braccio_gripper(braccio: Braccio | None, logging_queue: LoggingQueue, grippe
     else:
         debug(logging_queue, "Braccio not configured")
 
-def zion_device_last_telemetry(zion: ZionInterface | None, device_id: str, keys: str) -> dict:
+def zion_device_last_telemetry(zion: Zion | None, device_id: str, keys: str) -> dict:
     if not zion:
         return {}
     
@@ -150,7 +150,7 @@ def zion_device_last_telemetry(zion: ZionInterface | None, device_id: str, keys:
 
     return data
 
-def zion_device_attr(zion: ZionInterface | None, device_id: str, scope: Scope, keys: str) -> dict:
+def zion_device_attr(zion: Zion | None, device_id: str, scope: Scope, keys: str) -> dict:
     if not zion:
         return {}
     
@@ -161,7 +161,7 @@ def zion_device_attr(zion: ZionInterface | None, device_id: str, scope: Scope, k
 
     return data
 
-def zion_device_alarm(zion: ZionInterface | None, device_id: str, severity: AlarmSeverity, search_status: AlarmSearchStatus) -> list[dict]:
+def zion_device_alarm(zion: Zion | None, device_id: str, severity: AlarmSeverity, search_status: AlarmSearchStatus) -> list[dict]:
     if not zion:
         return []
     
@@ -169,7 +169,7 @@ def zion_device_alarm(zion: ZionInterface | None, device_id: str, severity: Alar
 
     return [alarm.toJSON() for alarm in data]
 
-def zion_send_device_last_telemetry(zion: ZionInterface | None, device_id: str, key: str, data) -> bool:
+def zion_send_device_last_telemetry(zion: Zion | None, device_id: str, key: str, data) -> bool:
     if not zion:
         return False
 
@@ -178,13 +178,13 @@ def zion_send_device_last_telemetry(zion: ZionInterface | None, device_id: str, 
 
     return zion.send_device_last_telemetry(device_id, payload)
 
-def zion_delete_device_attr(zion: ZionInterface | None, device_id: str, scope: Scope, keys: str) -> bool:
+def zion_delete_device_attr(zion: Zion | None, device_id: str, scope: Scope, keys: str) -> bool:
     if not zion:
         return False
 
     return zion.delete_device_attr(device_id, scope, keys)
 
-def zion_send_device_attr(zion: ZionInterface | None, device_id: str, scope: Scope, key: str, data) -> bool:
+def zion_send_device_attr(zion: Zion | None, device_id: str, scope: Scope, key: str, data) -> bool:
     if not zion:
         return False
 
@@ -193,7 +193,7 @@ def zion_send_device_attr(zion: ZionInterface | None, device_id: str, scope: Sco
 
     return zion.send_device_attr(device_id, payload, scope)    
 
-def zion_send_device_alarm(zion: ZionInterface | None, device_id: str, name: str) -> bool:
+def zion_send_device_alarm(zion: Zion | None, device_id: str, name: str) -> bool:
     if not zion:
         return False
 
@@ -400,7 +400,7 @@ def tactigon_shape_function(
         tskin: TSkin | None,
         keyboard: KeyboardController,
         braccio: Braccio | None,
-        zion: ZionInterface | None,
+        zion: Zion | None,
         ros2: ROS2 | None,
         ironboy: IronBoy | None,
         ollama: Ollama | None,

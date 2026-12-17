@@ -45,7 +45,7 @@ from tactigon_shapes.modules.socketio import Socket, get_socket_app
 from tactigon_shapes.modules.tskin.extension import TSkin
 from tactigon_shapes.modules.braccio.extension import Braccio
 from tactigon_shapes.modules.shape.extension import Shape
-from tactigon_shapes.modules.zion.extension import ZionInterface
+from tactigon_shapes.modules.zion.extension import Zion
 # from tactigon_shapes.modules.tskin.manager import load_tskin, start_tskin, stop_tskin, TSKIN_EXTENSION
 from tactigon_shapes.modules.ironboy.extension import IronBoy
 from tactigon_shapes.modules.ros2.extension import ROS2
@@ -99,7 +99,7 @@ class TactigonShapes:
     def load_shared_context() -> dict:
         tskin_interface = get_interface(TSkin)
         braccio_interface = get_interface(Braccio)
-        zion_interface = get_interface(ZionInterface)
+        zion_interface = get_interface(Zion)
         ironboy_interface = get_interface(IronBoy)
         chord_llm_interface = get_interface(ChordLLM)
 
@@ -162,7 +162,10 @@ class TactigonShapes:
     def create_app(self, debug: bool = False):
         flask_app = Flask(__name__, template_folder="templates", static_folder="static")
         flask_app.config.from_object(app_config)
+        
         auth = ShapeAuth()
+        auth.init_app(flask_app) 
+        
         install_connect_gate()
         wait_for_bluetooth()
 
@@ -171,23 +174,14 @@ class TactigonShapes:
             flask_app.debug = debug
 
             extensions = (
-                (ShapeModuleNameEnum.TSKIN,        TSkin,         "tskin"),
-                (ShapeModuleNameEnum.BRACCIO,      Braccio,       "braccio"),
-                (ShapeModuleNameEnum.ZION,         ZionInterface, "zion"),
-                (ShapeModuleNameEnum.ROS2,         ROS2,          "ros2"),
-                (ShapeModuleNameEnum.IRONBOY,      IronBoy,       "ironboy"),
-                (ShapeModuleNameEnum.CHORDS_LLM,   ChordLLM,      "chords"),
-                (ShapeModuleNameEnum.CHORDS_ML,    ChordML,       "chords"),
-                (ShapeModuleNameEnum.FILE_MANAGER, FileManager,   "file_manager"),
+                (TSkin, "tskin"),       (Braccio, "braccio"), (Zion, "zion"),  (ROS2, "ros2"),
+                (IronBoy, "ironboy"),   (ChordLLM, "chords"), (ChordML, "chords"),      (FileManager, "file_manager")
             )
-            for module, cls, folder in extensions:
-                if auth.check_auth(module):
-                    cls(path.join(BASE_PATH, "config", folder), flask_app)
-
-
-            shapes_app = Shape(path.join(BASE_PATH, "config", "shapes"), flask_app)
-            shapes_app.load_context(flask_app)
-            
+            for cls, folder in extensions:                                          # inizializzo tutte le estensioni
+                cls(path.join(BASE_PATH, "config", folder), flask_app)
+                
+            shapes_app = Shape(path.join(BASE_PATH, "config", "shapes"), flask_app) # shapes_app mi serve a parte
+            shapes_app.load_context(flask_app)            
             socket_app = Socket(flask_app)
             socket_app.load_interfaces(flask_app)
             

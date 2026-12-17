@@ -45,7 +45,7 @@ from tactigon_shapes.extensions.workers import ThreadWorker
 from tactigon_shapes.extensions.worker_extension import WorkerExtension
 from tactigon_shapes.modules.shape.models import ShapeConfig, DebugMessage, Program, ShapeConfigWrapper
 from tactigon_shapes.modules.braccio.extension import Braccio
-from tactigon_shapes.modules.zion.extension import ZionInterface
+from tactigon_shapes.modules.zion.extension import Zion
 from tactigon_shapes.modules.tskin.extension import TSkin
 from tactigon_shapes.modules.tskin.models import OneFingerGesture, TwoFingerGesture, TSpeechObject
 from tactigon_shapes.modules.ironboy.extension import IronBoy
@@ -176,7 +176,7 @@ class Shape(WorkerExtension[ShapeConfigWrapper, ShapeWorker]):
     def load_context(self, app: Flask):
         ShapeContext.set_extension_safe(TSkin.__name__, get_interface(TSkin, app))
         ShapeContext.set_extension_safe(Braccio.__name__, get_interface(Braccio, app))
-        ShapeContext.set_extension_safe(ZionInterface.__name__, get_interface(ZionInterface, app))
+        ShapeContext.set_extension_safe(Zion.__name__, get_interface(Zion, app))
         ShapeContext.set_extension_safe(ROS2.__name__, get_interface(ROS2, app))
         ShapeContext.set_extension_safe(IronBoy.__name__, get_interface(IronBoy, app))
         ShapeContext.set_extension_safe(FileManager.__name__, get_interface(FileManager, app))
@@ -362,7 +362,7 @@ class Shape(WorkerExtension[ShapeConfigWrapper, ShapeWorker]):
     def get_shape_blocks(self) -> dict:
         tskin_interface = ShapeContext().get_extension(TSkin)
         braccio_interface = ShapeContext().get_extension(Braccio)
-        zion_interface = ShapeContext().get_extension(ZionInterface)
+        zion_interface = ShapeContext().get_extension(Zion)
         ros2_interface = ShapeContext().get_extension(ROS2)
         ironboy_interface = ShapeContext().get_extension(IronBoy)
         file_manager = ShapeContext().get_extension(FileManager)
