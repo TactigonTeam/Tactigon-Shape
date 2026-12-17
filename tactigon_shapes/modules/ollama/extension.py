@@ -52,11 +52,9 @@ class Ollama(Extension[OllamaConfig]):
         self._model_list = []
         super().__init__(config)
 
-    def configure(self, config: OllamaConfig | None = None):
-        if config is None:
+    def post_load_config(self):
+        if self._config is None:
             return
-
-        self._config = config
         self._version = None
         self._model_list = []
 

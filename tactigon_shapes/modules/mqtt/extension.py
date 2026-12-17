@@ -57,20 +57,19 @@ class MQTT(Extension[MQTTConfig]):
     def connected(self):
         return self.client.is_connected() if self.client else False
 
-    def configure(self, config: MQTTConfig | None = None):
-        if config is None:
+    def post_load_config(self):
+        if self._config is None:
             return
-
+        
         if self.client:
             raise RuntimeError("MQTT client is already configured")
 
-        self._config = config
         self._can_reconnect = True
-
+        
         self.client = mqtt_client.Client(
-            client_id=config.node_name,
-            callback_api_version=config.callback_api_version,
-            protocol=config.protocol_version,
+            client_id=self._config.node_name,
+            callback_api_version=self._config.callback_api_version,
+            protocol=self._config.protocol_version,
             userdata=self.userdata,
         )
         
@@ -78,8 +77,8 @@ class MQTT(Extension[MQTTConfig]):
         self.client.on_connect = self.on_connect
         self.client.on_message = self._on_message if self._on_message else self.on_message
 
-        self.client.connect(config.broker_url, config.broker_port)
-        self.client.loop_start()
+        self.client.connect(self._config.broker_url, self._config.broker_port)
+        self.client.loop_start()        
 
     def set_callback(self, on_message: Callable[[mqtt_client.Client, dict, mqtt_client.MQTTMessage], None]):
         if self.client:

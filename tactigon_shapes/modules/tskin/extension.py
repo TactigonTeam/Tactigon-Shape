@@ -26,6 +26,7 @@ from tactigon_gear import GestureConfig, Hand, OneFingerGesture, SocketConfig, T
 from tactigon_gear.tskin import TSkin as TSkinBase
 from tactigon_gear.tskin_socket import TSkinSocket
 
+from tactigon_shapes.config import data_path
 from tactigon_shapes.extensions.worker_extension import WorkerExtension
 from tactigon_shapes.extensions.workers import ABCWorker
 from tactigon_shapes.modules.tskin.models import Scorer, TSkinConfigWrapper, TSkinModel
@@ -59,7 +60,7 @@ class TSkinWorker(ABCWorker):
         self._logger.info("Starting TSkin %s", self.tskin.address)
         self.tskin.start()
 
-    def stop(self, timeout: float | None = None):
+    def stop(self, timeout: float | None = 10):
         self._logger.info("Stopping TSkin %s", self.tskin.address)
         self.tskin.join(timeout)
 
@@ -150,7 +151,7 @@ class TSkin(WorkerExtension[TSkinConfigWrapper, TSkinWorker]):
         self.save_config(self._config)
 
     def get_models(self, hand: Hand) -> list[TSkinModel]:
-        return [m for m in self._config.models if m.hand.value == hand] if self._config else []
+        return [m for m in self._config.models if m.hand == hand] if self._config else []
 
     def get_model(self, hand: Hand, model_name: str) -> TSkinModel | None:
         return next((m for m in self.get_models(hand) if m.name == model_name), None)
@@ -163,8 +164,8 @@ class TSkin(WorkerExtension[TSkinConfigWrapper, TSkinWorker]):
             return None
         
         return GestureConfig(
-            model_path=path.join("models", model.name, "model.pickle"),
-            encoder_path=path.join("models", model.name, "encoder.pickle"),
+            model_path=path.join(data_path, model.name, "model.pickle"),
+            encoder_path=path.join(data_path, model.name, "encoder.pickle"),
             name=model.name,
             created_at=model.date,
         )
@@ -224,11 +225,13 @@ class TSkin(WorkerExtension[TSkinConfigWrapper, TSkinWorker]):
         devices = asyncio.run(find_devices())
         return [{"name": d.name, "id": d.address, "address": d.address} for d in devices]
 
-    @staticmethod
-    def _get_tap_block_config() -> list:
-        return [[e.name.replace("_", " "), e.name] 
-                for fin_gesture in (OneFingerGesture, TwoFingerGesture)
-                for e in fin_gesture if "TAP" in e.name]
+    def     _get_tap_block_config(self) -> list:
+        if not self._config or not self._config.config:
+            return []
+
+        model_name = self._config.config.gesture_config.name if self._config.config.gesture_config else None
+
+        return [(g.gesture.name, g.label) for g in next((m.touchs for m in self._config.models if m.name == model_name), [])]
 
     def _get_gesture_block_config(self) -> list:
         if not self._config or not self._config.config:
@@ -239,8 +242,11 @@ class TSkin(WorkerExtension[TSkinConfigWrapper, TSkinWorker]):
         return [(g.gesture, g.label) for g in next((m.gestures for m in self._config.models if m.name == model_name), [])]
 
     def _get_speech_block_config(self) -> list:
-        if not self._config or not self._config.config:
+        if not self._config or not self._config.speech:
             return []
 
-        # return [(s.name, s.label) for s in self._config.speech_config] if self._config.config.speech_config else []
-        return []
+        args = []
+        for s in self._config.speech.t_speech:
+            TSkin.walk(args, s)
+
+        return args

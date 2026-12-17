@@ -62,9 +62,12 @@ class Extension(ABC, Generic[C]):
     def name(self) -> str:
         return type(self).__name__
 
-    @abstractmethod
-    def configure(self, config: C | None = None):
+    def post_load_config(self):
         pass
+
+    def configure(self, config: C | None = None):
+        self._config = config
+        self.post_load_config()
 
     @abstractmethod
     def reset(self):

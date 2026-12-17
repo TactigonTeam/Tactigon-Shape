@@ -42,10 +42,9 @@ class ConfigurableExtension(Extension[C]):
     _config: C | None = None
 
     def __init__(self, config_path: str, app: Flask | None = None):
-        self._logger = logging.getLogger(self.name)
         self._config_path = config_path
-        self.configure()
-        self.post_init()
+        config = self.load_config()
+        super().__init__(config)
         if app:
             self.init_app(app)
 
@@ -61,21 +60,16 @@ class ConfigurableExtension(Extension[C]):
     def config(self) -> C | None:
         return self._config
 
-    def post_load_config(self):
-        pass
-
     def init_app(self, flask_app: Flask):
         flask_app.extensions[self.name] = self
 
-    def configure(self):
+    def load_config(self) -> C | None:
         if path.exists(self.config_file):
             with open(self.config_file, "r") as f:
-                self._config = self._config_class.FromJSON(json.load(f))
                 self._logger.debug("%s configuration loaded. %s", self.name, self._config)
-        else:
-            self._config = None
+                return self._config_class.FromJSON(json.load(f))
 
-        self.post_load_config()
+        return None
 
     def save_config(self, config: C):
         if not path.exists(self._config_path):

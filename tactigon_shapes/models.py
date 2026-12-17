@@ -38,23 +38,6 @@ class AppConfig(object):
 
     @classmethod
     def Default(cls, file_path):
-        gestures = [
-            ModelGesture("up", "Up"),
-            ModelGesture("down", "Down"),
-            ModelGesture("push", "Push"),
-            ModelGesture("pull", "Pull"),
-            ModelGesture("twist", "Twist"),
-            ModelGesture("circle", "Circle"),
-            ModelGesture("swipe_r", "Swipe right"),
-            ModelGesture("swipe_l", "Swipe left"),
-        ]
-        touchs = [
-            ModelTouch(OneFingerGesture.SINGLE_TAP, "Tap"),
-            ModelTouch(OneFingerGesture.TAP_AND_HOLD, "Tap and hold"),
-        ]
-        scorer = [
-            Scorer("shapes", "shapes.scorer", "shapes.json")
-        ]
         return cls(
             DEBUG=True,
             SECRET_KEY="change-me",
