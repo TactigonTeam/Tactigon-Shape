@@ -35,7 +35,6 @@ from tactigon_shapes.modules.mqtt.extension import MQTT
 from tactigon_shapes.modules.ros2.extension import ROS2
 from tactigon_shapes.modules.file_manager.extension import FileManager
 from tactigon_shapes.modules.chords.extension import ChordLLM, ChordML
-from tactigon_shapes.modules.keys.extension import ShapeAuth
 
 
 class ShapeContext:
