@@ -156,53 +156,6 @@ class TSkinConfigWrapper(ExtensionConfig):
     speech: TSpeechObject | None = None
 
     @classmethod
-    def Default(cls, address: str, hand: Hand, name: str, model: TSkinModel):
-        scorer = [
-            Scorer("shapes", "shapes.scorer", "shapes.json")
-        ]
-        return cls(
-            config=TSkinConfig(
-                address=address,
-                hand=hand,
-                name=name,
-                gesture_config=GestureConfig(
-                    model_path=path.join("models", model.name, "model.pickle"),
-                    encoder_path=path.join("models", model.name, "encoder.pickle"),
-                    name=model.name,
-                    created_at=model.date,
-                ),
-            ),
-            socket=SocketConfig(
-                host="0.0.0.0"
-            ),
-            models=[
-                TSkinModel("MODEL_01_LEFT", Hand.LEFT, datetime.now(), ModelGesture.default_gestures(), ModelTouch.default_touchs()),
-                TSkinModel("MODEL_01_RIGHT", Hand.RIGHT, datetime.now(), ModelGesture.default_gestures(), ModelTouch.default_touchs()),
-            ],
-            scorers=scorer,
-            selected_scorer="shapes",
-            speech=TSpeechObject(
-                [
-                    TSpeech(
-                        [HotWord("pick"), HotWord("place")],
-                        TSpeechObject(
-                            [
-                                TSpeech(
-                                    [HotWord("position")],
-                                    TSpeechObject(
-                                        [
-                                            TSpeech([HotWord("star"), HotWord("circle"), HotWord("square")])
-                                        ]
-                                    )       
-                                )
-                            ]
-                        )
-                    )
-                ]
-            )
-        )
-
-    @classmethod
     def FromJSON(cls, json: dict):
         return cls(
             config=TSkinConfig.FromJSON(json["config"]) if "config" in json and json["config"] is not None else None,

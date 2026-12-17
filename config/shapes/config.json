@@ -97,7 +97,7 @@
             "modified_on": "2026-12-15T17:33:13.535916",
             "description": "",
             "readonly": false,
-            "autostart": true,
+            "autostart": false,
             "prompt": "",
             "knowledge_base": "",
             "ollama_config": null,
@@ -124,6 +124,24 @@
                     }
                 ]
             }
+        },
+        {
+            "id": "b6e8a054b7fb42a68e38ed8787a2168e",
+            "name": "test2",
+            "created_on": "2026-12-17T17:13:43.358675",
+            "modified_on": "2026-12-17T17:13:58.921065",
+            "description": "",
+            "readonly": false,
+            "autostart": false,
+            "prompt": "",
+            "knowledge_base": "",
+            "ollama_config": null,
+            "ros2_config": {
+                "node_name": "test2",
+                "publishers": [],
+                "subscriptions": []
+            },
+            "mqtt_config": null
         }
     ]
 }

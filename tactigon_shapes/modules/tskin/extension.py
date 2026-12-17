@@ -164,8 +164,8 @@ class TSkin(WorkerExtension[TSkinConfigWrapper, TSkinWorker]):
             return None
         
         return GestureConfig(
-            model_path=path.join(data_path, model.name, "model.pickle"),
-            encoder_path=path.join(data_path, model.name, "encoder.pickle"),
+            model_path=path.join(data_path, "models", model.name, "model.pickle"),
+            encoder_path=path.join(data_path, "models", model.name, "encoder.pickle"),
             name=model.name,
             created_at=model.date,
         )

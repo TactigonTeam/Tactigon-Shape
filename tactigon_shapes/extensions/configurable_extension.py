@@ -66,7 +66,6 @@ class ConfigurableExtension(Extension[C]):
     def load_config(self) -> C | None:
         if path.exists(self.config_file):
             with open(self.config_file, "r") as f:
-                self._logger.debug("%s configuration loaded. %s", self.name, self._config)
                 return self._config_class.FromJSON(json.load(f))
 
         return None
@@ -79,7 +78,7 @@ class ConfigurableExtension(Extension[C]):
             json.dump(config.toJSON(), f, indent=4)
 
         self._logger.info("%s configuration saved.", self.name)
-        self.configure()
+        self.configure(self.load_config())
 
     def reset(self):
         """ remove config file and reloads it
