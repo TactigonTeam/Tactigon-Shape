@@ -26,11 +26,7 @@ JWT_REQUIRED_CLAIMS = ["exp", "iat", "jti", "module"]
 class AuthConfig:
     jwt_file: str = JWT_FILE_NAME
     public_key_file: str = PUBLIC_KEY_FILE_NAME
-    algorithm: str = JWT_ALGORITHM
     leeway_seconds: int = JWT_LEEWAY_SECONDS
-    required_claims: list[str] = field(
-        default_factory=lambda: list(JWT_REQUIRED_CLAIMS)
-    )
 
     @classmethod
     def default(cls) -> "AuthConfig":
@@ -41,11 +37,9 @@ class AuthConfig:
         return cls(
             jwt_file=json_data.get("jwt_file", JWT_FILE_NAME),
             public_key_file=json_data.get("public_key_file", PUBLIC_KEY_FILE_NAME),
-            algorithm=json_data.get("algorithm", JWT_ALGORITHM),
             leeway_seconds=json_data.get("leeway_seconds", JWT_LEEWAY_SECONDS),
-            required_claims=json_data.get("required_claims", list(JWT_REQUIRED_CLAIMS)),
         )
-
+        
 class ShapeModuleNameEnum(str, Enum):
     CHORDS_LLM = "ChordLLM"
     CHORDS_ML = "ChordML"

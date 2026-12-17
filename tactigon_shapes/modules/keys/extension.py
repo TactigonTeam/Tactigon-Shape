@@ -9,6 +9,8 @@ from flask import Flask
 from tactigon_shapes.models import BASE_PATH
 from tactigon_shapes.modules.keys.models import (
     CONFIG_FILE_NAME,
+    JWT_ALGORITHM,
+    JWT_REQUIRED_CLAIMS,
     AuthConfig,
     LicensePayload,
     ShapeModuleNameEnum,
@@ -30,7 +32,7 @@ class ShapeAuth:
                 instance = super().__new__(cls)
                 instance._config = AuthConfig.default()
                 instance._payload = None
-                instance._error_message = None
+                instance._error_message = "The Shape license has not been loaded."
                 cls._instance = instance
             return cls._instance
 
@@ -78,8 +80,9 @@ class ShapeAuth:
         return jwt.decode(
             token,
             public_key,
-            algorithms=[self._config.algorithm],
-            options={"require": self._config.required_claims, "verify_exp": False},
+            algorithms=[JWT_ALGORITHM],
+            options={"require": list(JWT_REQUIRED_CLAIMS), "verify_exp": False},
+            leeway=self._config.leeway_seconds,
         )
 
     def load(self) -> None:

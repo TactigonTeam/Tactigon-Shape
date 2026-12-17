@@ -39,11 +39,11 @@ class Extension(ABC, Generic[C]):
     
     def __new__(cls, *args, **kwargs):
         from tactigon_shapes.modules.keys.extension import ShapeAuth
-        if not ShapeAuth().check_auth(cls.shape_module or cls.__name__):
+        if not ShapeAuth().check_auth(cls.__name__):
             logging.getLogger(cls.__name__).warning("%s not loaded: not enabled by the Shape license", cls.__name__)
             return None
         return super().__new__(cls)
-    
+
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
         for base in getattr(cls, "__orig_bases__", ()):
