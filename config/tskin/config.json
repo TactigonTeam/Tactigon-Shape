@@ -1,5 +1,11 @@
 {
-    "config": null,
+    "config": {
+        "address": "C0:83:3B:34:24:38",
+        "hand": "right",
+        "name": "TSKIN50",
+        "touch_config": null,
+        "gesture_config": null
+    },
     "socket": {
         "host": "0.0.0.0",
         "port": 50007,

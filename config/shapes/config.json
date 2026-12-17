@@ -94,10 +94,10 @@
             "id": "7f58bb7848a0416e9f87d4f9000401d6",
             "name": "test",
             "created_on": "2026-11-30T10:46:24.905898",
-            "modified_on": "2026-12-02T10:08:51.602466",
+            "modified_on": "2026-12-16T08:47:55.260489",
             "description": "",
             "readonly": false,
-            "autostart": true,
+            "autostart": false,
             "prompt": "",
             "knowledge_base": "",
             "ollama_config": null,
@@ -123,6 +123,88 @@
                         "payload_reference": "payload"
                     }
                 ]
+            }
+        },
+        {
+            "id": "8733dd60bfe94dcabd7cb8af348616ef",
+            "name": "buy",
+            "created_on": "2026-12-16T08:38:33.348691",
+            "modified_on": "2026-12-16T09:16:43.108074",
+            "description": "",
+            "readonly": false,
+            "autostart": false,
+            "prompt": "",
+            "knowledge_base": "",
+            "ollama_config": null,
+            "ros2_config": {
+                "node_name": "buy",
+                "publishers": [],
+                "subscriptions": []
+            },
+            "mqtt_config": null
+        },
+        {
+            "id": "35f8441d85344f74b59904c37de3bf4f",
+            "name": "zion",
+            "created_on": "2026-12-16T09:17:01.390103",
+            "modified_on": "2026-12-16T09:22:26.828654",
+            "description": "",
+            "readonly": false,
+            "autostart": false,
+            "prompt": "",
+            "knowledge_base": "",
+            "ollama_config": null,
+            "ros2_config": {
+                "node_name": "zion",
+                "publishers": [],
+                "subscriptions": []
+            },
+            "mqtt_config": null
+        },
+        {
+            "id": "69ac6bf9e6eb4887aefef5738bd45851",
+            "name": "4ywe5",
+            "created_on": "2026-12-16T09:24:16.465138",
+            "modified_on": "2026-12-16T10:05:56.221552",
+            "description": "",
+            "readonly": false,
+            "autostart": false,
+            "prompt": "",
+            "knowledge_base": "",
+            "ollama_config": {
+                "url": "44.194.94.219",
+                "model": "mistral:latest"
+            },
+            "ros2_config": {
+                "node_name": "4ywe5",
+                "publishers": [
+                    {
+                        "topic": "/test",
+                        "message_type": "String",
+                        "qos_profile": 10
+                    }
+                ],
+                "subscriptions": [
+                    {
+                        "topic": "/camera_tracking/pointing",
+                        "function": "_camera_tracking_pointing",
+                        "payload_reference": "payload",
+                        "message_type": "String",
+                        "qos_profile": 10
+                    }
+                ]
+            },
+            "mqtt_config": {
+                "broker_url": "broker.emqx.io",
+                "broker_port": 1883,
+                "node_name": "",
+                "node_type": "",
+                "max_reconnect_count": 5,
+                "reconnect_delay": 1,
+                "reconnect_rate": 2,
+                "protocol_version": 5,
+                "callback_api_version": 2,
+                "subscriptions": []
             }
         }
     ]
