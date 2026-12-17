@@ -45,11 +45,11 @@ def tactigon_shape_function():
     if ggg != '':
         ShapeModule.debug(ggg)
         ggg = ''
+    if ShapeModule.check_touch("Tap"):
+        ShapeModule.debug(ShapeModule.check_speech([HotWord("pick"), HotWord("position"), [HotWord("star"), HotWord("circle"), HotWord("square")]]))
     ShapeModule.braccio_gripper(Gripper['OPEN'])
     ShapeModule.iron_boy_command(IronBoyCommand.WAVE, 1)
     ShapeModule.braccio_gripper(Gripper['CLOSE'])
-    ShapeModule.iron_boy_command(IronBoyCommand.WAVE, 1)
-    time.sleep(5)
 
     return True
 

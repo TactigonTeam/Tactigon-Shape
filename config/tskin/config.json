@@ -1,5 +1,16 @@
 {
-    "config": null,
+    "config": {
+        "address": "C0:83:3B:34:24:38",
+        "hand": "right",
+        "name": "TSKIN50",
+        "touch_config": null,
+        "gesture_config": {
+            "model_path": "data/models/MODEL_01_RIGHT/model.pickle",
+            "encoder_path": "data/models/MODEL_01_RIGHT/encoder.pickle",
+            "name": "MODEL_01_RIGHT",
+            "created_at": "2025-10-27T16:01:57.599950"
+        }
+    },
     "socket": {
         "host": "0.0.0.0",
         "port": 50007,
@@ -13,45 +24,55 @@
             "gestures": [
                 {
                     "gesture": "up",
-                    "label": "Up"
+                    "label": "Up",
+                    "description": null
                 },
                 {
                     "gesture": "down",
-                    "label": "Down"
+                    "label": "Down",
+                    "description": null
                 },
                 {
                     "gesture": "push",
-                    "label": "Push"
+                    "label": "Push",
+                    "description": null
                 },
                 {
                     "gesture": "pull",
-                    "label": "Pull"
+                    "label": "Pull",
+                    "description": null
                 },
                 {
                     "gesture": "twist",
-                    "label": "Twist"
+                    "label": "Twist",
+                    "description": null
                 },
                 {
                     "gesture": "circle",
-                    "label": "Circle"
+                    "label": "Circle",
+                    "description": null
                 },
                 {
                     "gesture": "swipe_r",
-                    "label": "Swipe right"
+                    "label": "Swipe right",
+                    "description": null
                 },
                 {
                     "gesture": "swipe_l",
-                    "label": "Swipe left"
+                    "label": "Swipe left",
+                    "description": null
                 }
             ],
             "touchs": [
                 {
-                    "gesture": 1,
-                    "label": "Tap"
+                    "gesture": "SINGLE_TAP",
+                    "label": "Tap",
+                    "description": null
                 },
                 {
-                    "gesture": 2,
-                    "label": "Tap and hold"
+                    "gesture": "TAP_AND_HOLD",
+                    "label": "Tap and hold",
+                    "description": null
                 }
             ]
         },
@@ -62,45 +83,55 @@
             "gestures": [
                 {
                     "gesture": "up",
-                    "label": "Up"
+                    "label": "Up",
+                    "description": null
                 },
                 {
                     "gesture": "down",
-                    "label": "Down"
+                    "label": "Down",
+                    "description": null
                 },
                 {
                     "gesture": "push",
-                    "label": "Push"
+                    "label": "Push",
+                    "description": null
                 },
                 {
                     "gesture": "pull",
-                    "label": "Pull"
+                    "label": "Pull",
+                    "description": null
                 },
                 {
                     "gesture": "twist",
-                    "label": "Twist"
+                    "label": "Twist",
+                    "description": null
                 },
                 {
                     "gesture": "circle",
-                    "label": "Circle"
+                    "label": "Circle",
+                    "description": null
                 },
                 {
                     "gesture": "swipe_r",
-                    "label": "Swipe right"
+                    "label": "Swipe right",
+                    "description": null
                 },
                 {
                     "gesture": "swipe_l",
-                    "label": "Swipe left"
+                    "label": "Swipe left",
+                    "description": null
                 }
             ],
             "touchs": [
                 {
-                    "gesture": 1,
-                    "label": "Tap"
+                    "gesture": "SINGLE_TAP",
+                    "label": "Tap",
+                    "description": null
                 },
                 {
-                    "gesture": 2,
-                    "label": "Tap and hold"
+                    "gesture": "TAP_AND_HOLD",
+                    "label": "Tap and hold",
+                    "description": null
                 }
             ]
         }

@@ -35,6 +35,19 @@ class ModelGesture:
     label: str
     description: str | None = None
 
+    @staticmethod
+    def default_gestures() -> list["ModelGesture"]:
+        return [
+            ModelGesture("up", "Up"),
+            ModelGesture("down", "Down"),
+            ModelGesture("push", "Push"),
+            ModelGesture("pull", "Pull"),
+            ModelGesture("twist", "Twist"),
+            ModelGesture("circle", "Circle"),
+            ModelGesture("swipe_r", "Swipe right"),
+            ModelGesture("swipe_l", "Swipe left"),
+        ]
+
     @classmethod
     def FromJSON(cls, json: dict):
         return cls(
@@ -47,26 +60,42 @@ class ModelGesture:
         return {
             "gesture": self.gesture,
             "label": self.label,
+            "description": self.description
         }
 
 @dataclass
 class ModelTouch:
-    gesture: OneFingerGesture
+    gesture: OneFingerGesture | TwoFingerGesture
     label: str
     description: str | None = None
 
+    @staticmethod
+    def default_touchs() -> list["ModelTouch"]:
+        return [
+            ModelTouch(OneFingerGesture.SINGLE_TAP, "Tap"),
+            ModelTouch(OneFingerGesture.TAP_AND_HOLD, "Tap and hold"),
+        ]
+
     @classmethod
     def FromJSON(cls, json: dict):
+        g = json["gesture"]
+        if isinstance(g, int):  # legacy configs stored the enum value
+            gesture = OneFingerGesture(g)
+        elif g in OneFingerGesture.__members__:
+            gesture = OneFingerGesture[g]
+        else:
+            gesture = TwoFingerGesture[g]
         return cls(
-            OneFingerGesture(json["gesture"]),
+            gesture,
             json["label"],
             json["description"] if "description" in json and json["description"] else None
         )
     
     def toJSON(self) -> dict:
         return {
-            "gesture": self.gesture.value,
-            "label": self.label
+            "gesture": self.gesture.name,
+            "label": self.label,
+            "description": self.description
         }
 
 @dataclass
@@ -128,20 +157,6 @@ class TSkinConfigWrapper(ExtensionConfig):
 
     @classmethod
     def Default(cls, address: str, hand: Hand, name: str, model: TSkinModel):
-        gestures = [
-            ModelGesture("up", "Up"),
-            ModelGesture("down", "Down"),
-            ModelGesture("push", "Push"),
-            ModelGesture("pull", "Pull"),
-            ModelGesture("twist", "Twist"),
-            ModelGesture("circle", "Circle"),
-            ModelGesture("swipe_r", "Swipe right"),
-            ModelGesture("swipe_l", "Swipe left"),
-        ]
-        touchs = [
-            ModelTouch(OneFingerGesture.SINGLE_TAP, "Tap"),
-            ModelTouch(OneFingerGesture.TAP_AND_HOLD, "Tap and hold"),
-        ]
         scorer = [
             Scorer("shapes", "shapes.scorer", "shapes.json")
         ]
@@ -161,8 +176,8 @@ class TSkinConfigWrapper(ExtensionConfig):
                 host="0.0.0.0"
             ),
             models=[
-                TSkinModel("MODEL_01_LEFT", Hand.LEFT, datetime.now(), gestures, touchs),
-                TSkinModel("MODEL_01_RIGHT", Hand.RIGHT, datetime.now(), gestures, touchs),
+                TSkinModel("MODEL_01_LEFT", Hand.LEFT, datetime.now(), ModelGesture.default_gestures(), ModelTouch.default_touchs()),
+                TSkinModel("MODEL_01_RIGHT", Hand.RIGHT, datetime.now(), ModelGesture.default_gestures(), ModelTouch.default_touchs()),
             ],
             scorers=scorer,
             selected_scorer="shapes",

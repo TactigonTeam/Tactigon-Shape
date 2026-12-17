@@ -72,7 +72,7 @@ services:
       BLE_DEBUG: "1"
     volumes:
       - ./config:/app/config
-      - ./data/models:/app/models
+      - ./data/models:/app/data/models
       - ./data/file_manager:/app/data/file_manager
       - ./data/scorer:/app/speech
       - /tmp/.X11-unix:/tmp/.X11-unix
