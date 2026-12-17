@@ -45,7 +45,7 @@ from tactigon_shapes.modules.socketio import Socket, get_socket_app
 from tactigon_shapes.modules.tskin.extension import TSkin
 from tactigon_shapes.modules.braccio.extension import Braccio
 from tactigon_shapes.modules.shape.extension import Shape
-from tactigon_shapes.modules.zion.extension import ZionInterface
+from tactigon_shapes.modules.zion.extension import Zion
 # from tactigon_shapes.modules.tskin.manager import load_tskin, start_tskin, stop_tskin, TSKIN_EXTENSION
 from tactigon_shapes.modules.ironboy.extension import IronBoy
 from tactigon_shapes.modules.ros2.extension import ROS2
@@ -99,7 +99,7 @@ class TactigonShapes:
     def load_shared_context() -> dict:
         tskin_interface = get_interface(TSkin)
         braccio_interface = get_interface(Braccio)
-        zion_interface = get_interface(ZionInterface)
+        zion_interface = get_interface(Zion)
         ironboy_interface = get_interface(IronBoy)
         chord_llm_interface = get_interface(ChordLLM)
 
@@ -172,7 +172,7 @@ class TactigonShapes:
             flask_app.debug = debug
             TSkin(path.join(BASE_PATH, "config", "tskin"), flask_app)
             Braccio(path.join(BASE_PATH, "config", "braccio"), flask_app)
-            ZionInterface(path.join(BASE_PATH, "config", "zion"), flask_app)
+            Zion(path.join(BASE_PATH, "config", "zion"), flask_app)
             ROS2(path.join(BASE_PATH, "config", "ros2"), flask_app)
             IronBoy(path.join(BASE_PATH, "config", "ironboy"), flask_app)
             FileManager(path.join(BASE_PATH, "config", "file_manager"), flask_app)
