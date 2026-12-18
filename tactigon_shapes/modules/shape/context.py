@@ -21,6 +21,7 @@
 from threading import Lock
 from typing import Callable
 from pynput.keyboard import Controller as KeyboardController
+from functools import wraps
 
 
 from tactigon_shapes.modules.shape.queue import LoggingQueue
@@ -36,6 +37,8 @@ from tactigon_shapes.modules.ros2.extension import ROS2
 from tactigon_shapes.modules.file_manager.extension import FileManager
 from tactigon_shapes.modules.chords.extension import ChordLLM, ChordML
 
+USES_ATTR = "__shape_extension__"
+
 
 class ShapeContext:
     _instance: "ShapeContext | None" = None
@@ -43,6 +46,7 @@ class ShapeContext:
     _extensions: dict[str, Extension | None] = {}
     _ros2_callbacks: dict[str, Callable] = {}
     _mqtt_callbacks: dict[str, Callable] = {}
+    _loaded: set[type[Extension]] = set()
 
     keyboard: KeyboardController = KeyboardController()
     logging: LoggingQueue = LoggingQueue()
@@ -53,6 +57,21 @@ class ShapeContext:
                 if cls._instance is None:
                     cls._instance = super().__new__(cls)
         return cls._instance
+
+    @staticmethod
+    def uses(ext_type: type[Extension]):
+        """Injects the extension as first argument and tags the function with it,
+        so that `ShapeContext.load` can start only the extensions a program uses."""
+        def decorator(func: Callable):
+            @wraps(func)
+            def wrapper(*args, **kwargs):
+                ext = ShapeContext.get_extension(ext_type)
+                if not ext:
+                    raise RuntimeError(f"{ext_type.__name__} interface not available")
+                return func(ext, *args, **kwargs)
+            setattr(wrapper, USES_ATTR, ext_type)
+            return wrapper
+        return decorator
 
     @staticmethod
     def tskin_safe() -> TSkin | None:
@@ -168,54 +187,76 @@ class ShapeContext:
             callback()
 
     @staticmethod
-    def load(app: ShapeConfig, on_message: Callable, on_ros2_message: Callable):
-        if app.mqtt_config:
+    def mark_loaded(ext_type: type[Extension]):
+        ShapeContext._loaded.add(ext_type)
+
+    @staticmethod
+    def load(
+        app: ShapeConfig,
+        on_message: Callable,
+        on_ros2_message: Callable,
+        required: set[type[Extension]] | None = None,
+    ):
+        """Starts the extensions used by the program. `required=None` starts all of them."""
+        def needed(ext: type[Extension]) -> bool:
+            return required is None or ext in required
+
+        if needed(MQTT) and app.mqtt_config:
+            ShapeContext.mark_loaded(MQTT)
             mqtt = ShapeContext.set_extension(MQTT.__name__, MQTT(app.mqtt_config))
             mqtt.set_callback(on_message)
 
-        if app.ollama_config:
+        if needed(Ollama) and app.ollama_config:
+            ShapeContext.mark_loaded(Ollama)
             ShapeContext.set_extension(Ollama.__name__, Ollama(app.ollama_config))
 
         ros2 = ShapeContext.get_extension(ROS2)
-        if app.ros2_config and ros2 and ros2.configured:
+        if needed(ROS2) and app.ros2_config and ros2 and ros2.configured:
+            ShapeContext.mark_loaded(ROS2)
             ros2.start(app.ros2_config, on_ros2_message)
 
         chords_llm = ShapeContext.get_extension(ChordLLM)
-        if chords_llm and chords_llm.configured:
+        if needed(ChordLLM) and chords_llm and chords_llm.configured:
+            ShapeContext.mark_loaded(ChordLLM)
             chords_llm.init(app.prompt, app.knowledge_base)
 
         braccio = ShapeContext.get_extension(Braccio)
-        if braccio and braccio.configured:
+        if needed(Braccio) and braccio and braccio.configured:
+            ShapeContext.mark_loaded(Braccio)
             braccio.start()
 
         ironboy = ShapeContext.get_extension(IronBoy)
-        if ironboy and ironboy.configured:
+        if needed(IronBoy) and ironboy and ironboy.configured:
+            ShapeContext.mark_loaded(IronBoy)
             ironboy.start()
 
     @staticmethod
     def clear():
-        for name in (Ollama.__name__, MQTT.__name__):
-            ext = ShapeContext._extensions.pop(name, None)
-            if ext:
+        loaded = ShapeContext._loaded
+        ShapeContext._loaded = set()
+
+        for ext_type in (Ollama, MQTT):
+            ext = ShapeContext._extensions.pop(ext_type.__name__, None)
+            if ext and ext_type in loaded:
                 ext.reset()
 
         ros2 = ShapeContext.get_extension(ROS2)
-        if ros2:
+        if ros2 and ROS2 in loaded:
             ros2.stop()
 
         ShapeContext._ros2_callbacks.clear()
         ShapeContext._mqtt_callbacks.clear()
 
         chord_llm = ShapeContext.get_extension(ChordLLM)
-        if chord_llm :
+        if chord_llm and ChordLLM in loaded:
             chord_llm.deinit()
 
         braccio = ShapeContext.get_extension(Braccio)
-        if braccio and braccio.configured:
+        if braccio and Braccio in loaded and braccio.configured:
             braccio.stop()
 
         ironboy = ShapeContext.get_extension(IronBoy)
-        if ironboy and ironboy.configured:
+        if ironboy and IronBoy in loaded and ironboy.configured:
             ironboy.stop()
 
         while True:

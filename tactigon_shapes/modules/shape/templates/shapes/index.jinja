@@ -511,6 +511,7 @@
     function initializeBlockly() {
         var options = {
             readOnly: true,
+            media: "{{ url_for('shapes.static', filename='media/') }}",
             zoom: { startScale: 1.0, wheel: true },
             move: {
                 scrollbars: {

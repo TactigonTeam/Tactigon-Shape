@@ -225,13 +225,13 @@ class TSkin(WorkerExtension[TSkinConfigWrapper, TSkinWorker]):
         devices = asyncio.run(find_devices())
         return [{"name": d.name, "id": d.address, "address": d.address} for d in devices]
 
-    def     _get_tap_block_config(self) -> list:
+    def _get_tap_block_config(self) -> list:
         if not self._config or not self._config.config:
             return []
 
         model_name = self._config.config.gesture_config.name if self._config.config.gesture_config else None
 
-        return [(g.gesture.name, g.label) for g in next((m.touchs for m in self._config.models if m.name == model_name), [])]
+        return [(g.label, g.gesture.name) for g in next((m.touchs for m in self._config.models if m.name == model_name), [])]
 
     def _get_gesture_block_config(self) -> list:
         if not self._config or not self._config.config:
@@ -239,7 +239,7 @@ class TSkin(WorkerExtension[TSkinConfigWrapper, TSkinWorker]):
 
         model_name = self._config.config.gesture_config.name if self._config.config.gesture_config else None
 
-        return [(g.gesture, g.label) for g in next((m.gestures for m in self._config.models if m.name == model_name), [])]
+        return [(g.label, g.gesture) for g in next((m.gestures for m in self._config.models if m.name == model_name), [])]
 
     def _get_speech_block_config(self) -> list:
         if not self._config or not self._config.speech:

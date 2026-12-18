@@ -37,7 +37,7 @@ from pynput.keyboard import Controller as KeyboardController
 
 
 from tactigon_shapes.modules.shape.context import ShapeContext
-from tactigon_shapes.modules.shape.module import ShapeModule
+from tactigon_shapes.modules.shape.module import ShapeModule, find_required_extensions
 from tactigon_shapes.modules.shape.queue import LoggingQueue
 
 from tactigon_shapes.extensions.extension import get_interface
@@ -79,7 +79,10 @@ class ShapeWorker(ThreadWorker):
         ShapeModule.reset()
         self.load_module(code_path)
 
-        ShapeContext.load(self._app, self.on_message, self.on_ros2_message)
+        with open(code_path, encoding="utf-8") as f:
+            required = find_required_extensions(f.read())
+
+        ShapeContext.load(self._app, self.on_message, self.on_ros2_message, required)
 
         ThreadWorker.__init__(self)
     

@@ -7,7 +7,31 @@
         "id": ":|{Hr^|ZNWV=t$U?}pg#",
         "x": 30,
         "y": 30,
-        "deletable": false
+        "deletable": false,
+        "inputs": {
+          "setup_code": {
+            "block": {
+              "type": "variables_set",
+              "id": "@Lt)w4)b#Bb0H7sEMza0",
+              "fields": {
+                "VAR": {
+                  "id": "Z^47.2iYpV4fT6789UT}"
+                }
+              },
+              "inputs": {
+                "VALUE": {
+                  "block": {
+                    "type": "logic_boolean",
+                    "id": "iw-C+1_hcJv_7zm_.XFo",
+                    "fields": {
+                      "BOOL": "TRUE"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       },
       {
         "type": "tactigon_shape_function",
@@ -19,28 +43,35 @@
           "BODY": {
             "block": {
               "type": "controls_if",
-              "id": "S2s5UNsFfIv@|C/;k!tn",
+              "id": "YAR9NZKm4gTbon)!b5xs",
               "inputs": {
                 "IF0": {
                   "block": {
-                    "type": "tskin_touch_list",
-                    "id": "V=rotZT9=3{5;pLRkF-.",
+                    "type": "variables_get",
+                    "id": "PyuH8`G;p)[D1eua7MTS",
                     "fields": {
-                      "touch": "Tap"
+                      "VAR": {
+                        "id": "Z^47.2iYpV4fT6789UT}"
+                      }
                     }
                   }
                 },
                 "DO0": {
                   "block": {
-                    "type": "tactigon_shape_debug",
-                    "id": "E/e!}zx5-ZsQVb?kUB};",
+                    "type": "variables_set",
+                    "id": "mwT?6%PJ*Nmun$H8*|Ct",
+                    "fields": {
+                      "VAR": {
+                        "id": "Z^47.2iYpV4fT6789UT}"
+                      }
+                    },
                     "inputs": {
-                      "TEXT": {
-                        "shadow": {
-                          "type": "text",
-                          "id": "Mq0/O)V7.AG-WKTY4,IM",
+                      "VALUE": {
+                        "block": {
+                          "type": "logic_boolean",
+                          "id": ".%u?js;t/wN!O+p6^+/9",
                           "fields": {
-                            "TEXT": "Message"
+                            "BOOL": "FALSE"
                           }
                         }
                       }
@@ -56,9 +87,15 @@
         "type": "tactigon_shape_close",
         "id": "lctFx(m~89_a70o?G?S,",
         "x": 30,
-        "y": 300,
+        "y": 310,
         "deletable": false
       }
     ]
-  }
+  },
+  "variables": [
+    {
+      "name": "do",
+      "id": "Z^47.2iYpV4fT6789UT}"
+    }
+  ]
 }

@@ -846,6 +846,7 @@
     function initializeBlockly() {
         var options = {
             toolbox: document.getElementById("toolbox"),
+            media: "{{ url_for('shapes.static', filename='media/') }}",
             collapse: false,
             comments: false,
             disable: false,

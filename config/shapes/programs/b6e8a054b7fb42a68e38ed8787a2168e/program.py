@@ -22,14 +22,20 @@ from tactigon_shapes.modules.chords.models import ChordLLMAgentStateEnum, Chords
 
 # ---------- Generated code ---------------
 
+do = None
+
+
 def tactigon_shape_setup():
-    pass
+    global do
+    do = True
+
 ShapeModule.setup = tactigon_shape_setup
 
 
 def tactigon_shape_function():
-    if ShapeModule.check_touch("Tap"):
-        ShapeModule.debug('Message')
+    global do
+    if do:
+        do = False
 
     return True
 
@@ -37,5 +43,6 @@ ShapeModule.function = tactigon_shape_function
 
 
 def tactigon_shape_close():
-    pass
+    global do
+
 ShapeModule.close = tactigon_shape_close
