@@ -19,11 +19,12 @@
 
 import logging
 import argparse
+import os
 import signal
 from tactigon_shapes import TactigonShapes
 
 logging.basicConfig(
-    level=logging.INFO,
+    level=os.environ.get("LOG_LEVEL", "INFO").upper(),
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
 

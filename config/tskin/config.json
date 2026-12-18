@@ -1,0 +1,199 @@
+{
+    "config": {
+        "address": "C0:83:3F:39:21:57",
+        "hand": "right",
+        "name": "TSKIN50",
+        "touch_config": null,
+        "gesture_config": {
+            "model_path": "/home/dev01/projects/tactigon/Tactigon-Shape/data/models/MODEL_01_RIGHT/model.pickle",
+            "encoder_path": "/home/dev01/projects/tactigon/Tactigon-Shape/data/models/MODEL_01_RIGHT/encoder.pickle",
+            "name": "MODEL_01_RIGHT",
+            "created_at": "2025-10-27T16:01:57.599950"
+        }
+    },
+    "socket": {
+        "host": "0.0.0.0",
+        "port": 50007,
+        "ping": 5
+    },
+    "models": [
+        {
+            "name": "MODEL_01_LEFT",
+            "hand": "left",
+            "date": "2025-10-27T16:01:57.599945",
+            "gestures": [
+                {
+                    "gesture": "up",
+                    "label": "Up",
+                    "description": null
+                },
+                {
+                    "gesture": "down",
+                    "label": "Down",
+                    "description": null
+                },
+                {
+                    "gesture": "push",
+                    "label": "Push",
+                    "description": null
+                },
+                {
+                    "gesture": "pull",
+                    "label": "Pull",
+                    "description": null
+                },
+                {
+                    "gesture": "twist",
+                    "label": "Twist",
+                    "description": null
+                },
+                {
+                    "gesture": "circle",
+                    "label": "Circle",
+                    "description": null
+                },
+                {
+                    "gesture": "swipe_r",
+                    "label": "Swipe right",
+                    "description": null
+                },
+                {
+                    "gesture": "swipe_l",
+                    "label": "Swipe left",
+                    "description": null
+                }
+            ],
+            "touchs": [
+                {
+                    "gesture": "SINGLE_TAP",
+                    "label": "Tap",
+                    "description": null
+                },
+                {
+                    "gesture": "TAP_AND_HOLD",
+                    "label": "Tap and hold",
+                    "description": null
+                }
+            ]
+        },
+        {
+            "name": "MODEL_01_RIGHT",
+            "hand": "right",
+            "date": "2025-10-27T16:01:57.599950",
+            "gestures": [
+                {
+                    "gesture": "up",
+                    "label": "Up",
+                    "description": null
+                },
+                {
+                    "gesture": "down",
+                    "label": "Down",
+                    "description": null
+                },
+                {
+                    "gesture": "push",
+                    "label": "Push",
+                    "description": null
+                },
+                {
+                    "gesture": "pull",
+                    "label": "Pull",
+                    "description": null
+                },
+                {
+                    "gesture": "twist",
+                    "label": "Twist",
+                    "description": null
+                },
+                {
+                    "gesture": "circle",
+                    "label": "Circle",
+                    "description": null
+                },
+                {
+                    "gesture": "swipe_r",
+                    "label": "Swipe right",
+                    "description": null
+                },
+                {
+                    "gesture": "swipe_l",
+                    "label": "Swipe left",
+                    "description": null
+                }
+            ],
+            "touchs": [
+                {
+                    "gesture": "SINGLE_TAP",
+                    "label": "Tap",
+                    "description": null
+                },
+                {
+                    "gesture": "TAP_AND_HOLD",
+                    "label": "Tap and hold",
+                    "description": null
+                }
+            ]
+        }
+    ],
+    "scorers": [
+        {
+            "name": "shapes",
+            "scorer_file": "shapes.scorer",
+            "speech_file": "shapes.json"
+        }
+    ],
+    "selected_scorer": "shapes",
+    "speech": {
+        "t_speech": [
+            {
+                "hotwords": [
+                    {
+                        "word": "pick",
+                        "boost": 1
+                    },
+                    {
+                        "word": "place",
+                        "boost": 1
+                    }
+                ],
+                "children": {
+                    "t_speech": [
+                        {
+                            "hotwords": [
+                                {
+                                    "word": "position",
+                                    "boost": 1
+                                }
+                            ],
+                            "children": {
+                                "t_speech": [
+                                    {
+                                        "hotwords": [
+                                            {
+                                                "word": "star",
+                                                "boost": 1
+                                            },
+                                            {
+                                                "word": "circle",
+                                                "boost": 1
+                                            },
+                                            {
+                                                "word": "square",
+                                                "boost": 1
+                                            }
+                                        ],
+                                        "children": null
+                                    }
+                                ],
+                                "feedback": ""
+                            }
+                        }
+                    ],
+                    "feedback": ""
+                }
+            }
+        ],
+        "feedback": ""
+    }
+}
