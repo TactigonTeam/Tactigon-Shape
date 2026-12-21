@@ -126,25 +126,6 @@ services:
         - /var/run/dbus:/var/run/dbus
         - /tmp/.X11-unix:/tmp/.X11-unix
 
-  # keyboard-teleoperation:
-  #     build:
-  #       context: ./ros
-  #       dockerfile: nodes/keyboard_teleoperation/Dockerfile
-  #     container_name: keyboard-teleoperation
-  #     restart: unless-stopped
-  #     networks:
-  #       - tactigon-net 
-  #     privileged: true
-  #     environment:
-  #       - ROS_DOMAIN_ID=0
-  #       - SDL_AUDIODRIVER=dummy
-  #       - DISPLAY=${DISPLAY:-:0}
-  #     devices:
-  #       - /dev:/dev
-  #     volumes:
-  #       - /var/run/dbus:/var/run/dbus
-  #       - /tmp/.X11-unix:/tmp/.X11-unix
-
   # example-node:
   #   build:
   #     context: ./ros
