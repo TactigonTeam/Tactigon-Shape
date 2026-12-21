@@ -406,7 +406,7 @@
     "id": "f00e177d37c14b65b58d20d54d0a48c2",
     "name": "Test Example Node",
     "created_on": "2026-12-09T09:54:42.896093",
-    "modified_on": "2026-12-14T15:13:14.235609",
+    "modified_on": "2026-12-17T08:30:44.390279",
     "description": "",
     "readonly": false,
     "prompt": "",
@@ -493,6 +493,81 @@
         {
           "topic": "/my_publish",
           "function": "_my_publish",
+          "payload_reference": "payload",
+          "message_type": "String",
+          "qos_profile": 10
+        }
+      ]
+    },
+    "mqtt_config": null
+  },
+  {
+    "id": "9ad4a5ab24164955bcf4cf7406581347",
+    "name": "Federico Node",
+    "created_on": "2026-12-17T10:21:13.389069",
+    "modified_on": "2026-12-18T09:01:02.845915",
+    "description": "",
+    "readonly": false,
+    "prompt": "",
+    "ollama_config": null,
+    "ros2_config": {
+      "node_name": "Federico Node",
+      "publishers": [
+        {
+          "topic": "/shape_command",
+          "message_type": "String",
+          "qos_profile": 10
+        },
+        {
+          "topic": "/shape_command",
+          "message_type": "String",
+          "qos_profile": 10
+        }
+      ],
+      "subscriptions": [
+        {
+          "topic": "/my_topic",
+          "function": "_my_topic",
+          "payload_reference": "payload",
+          "message_type": "String",
+          "qos_profile": 10
+        }
+      ]
+    },
+    "mqtt_config": null
+  },
+  {
+    "id": "58da3557c8f048b583e38d88d92eafcb",
+    "name": "Test custom block timestamp",
+    "created_on": "2026-12-17T14:10:42.440902",
+    "modified_on": "2026-12-18T07:41:56.379887",
+    "description": "",
+    "readonly": false,
+    "prompt": "",
+    "ollama_config": null,
+    "ros2_config": {
+      "node_name": "Test custom block timestamp",
+      "publishers": [],
+      "subscriptions": []
+    },
+    "mqtt_config": null
+  },
+  {
+    "id": "78ed4b5abe2a4b56a12d18e02807264e",
+    "name": "MQTT Client SHAPE 2",
+    "created_on": "2026-12-18T09:01:24.750602",
+    "modified_on": "2026-12-18T13:03:12.353788",
+    "description": "",
+    "readonly": false,
+    "prompt": "",
+    "ollama_config": null,
+    "ros2_config": {
+      "node_name": "MQTT Client SHAPE 2",
+      "publishers": [],
+      "subscriptions": [
+        {
+          "topic": "/shape/data",
+          "function": "_shape_data",
           "payload_reference": "payload",
           "message_type": "String",
           "qos_profile": 10

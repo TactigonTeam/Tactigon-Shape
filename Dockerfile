@@ -42,6 +42,10 @@ WORKDIR /app
 
 COPY ros/msgs /app/msgs
 COPY tactigon_shapes/modules/ros2/packages/my_package /app/my_package
+COPY tactigon_shapes/modules/ros2/packages/federico_package /app/federico_package
+COPY tactigon_shapes/modules/ros2/packages/mqtt_connection_package /app/mqtt_connection_package
+
+
 
 SHELL ["/bin/bash", "-c"]
 RUN rm -rf /app/build /app/install /app/log && \

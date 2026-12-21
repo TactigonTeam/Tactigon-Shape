@@ -48,10 +48,11 @@ function loadCustomBlocks(response) {
     loadDictionaryBlocks();
     loadCameraBlocks();
     loadChordsBlocks(chords_ml, chords_llm, file_manager);
+    loadTimestampBlocks(); //blocchi Timestamp
 
 
 
-    const blocksDefinitions = Blockly.common.createBlockDefinitionsFromJsonArray([
+    const blocksDefinitions = Blockly.common.createBlockDefinitionsFromJsonArray([    
         {
             "type": "tactigon_shape_function",
             "message0": "Loop %1 do %2",
@@ -107,6 +108,29 @@ function loadCustomBlocks(response) {
         }
     ]);
     Blockly.common.defineBlocks(blocksDefinitions);
+}
+
+// blocchi Timestamp
+function loadTimestampBlocks() {
+    Blockly.defineBlocksWithJsonArray([
+        {
+            "type": "get_timestamp",
+            "message0": "GET TIMESTAMP | YYYY %1 MM %2 DD %3 \u00A0\u00A0\u00A0\u00A0 HH %4 : MM %5 : SS %6 .sss %7",
+            "args0": [
+                { "type": "field_checkbox", "name": "year", "checked": true },
+                { "type": "field_checkbox", "name": "month", "checked": true },
+                { "type": "field_checkbox", "name": "day", "checked": true },
+                { "type": "field_checkbox", "name": "hour", "checked": true },
+                { "type": "field_checkbox", "name": "minute", "checked": true },
+                { "type": "field_checkbox", "name": "second", "checked": true },
+                { "type": "field_checkbox", "name": "millisecond", "checked": true }
+            ],
+            "output": "String",
+            "colour": 30,
+            "tooltip": "Returns formatted datetime",
+            "helpUrl": ""
+        }
+    ]);
 }
 
 function loadShapesBlocks() {
@@ -2097,6 +2121,31 @@ def record_audio(tskin: TSkin | None, logging_queue: LoggingQueue, filename: str
 
     return False
 
+# blocchi Timestamp
+def get_timestamp(y, mo, d, h, mi, s, ms):
+    now = datetime.now()
+    
+    date_parts = []
+    if y: date_parts.append(now.strftime("%Y"))
+    if mo: date_parts.append(now.strftime("%m"))
+    if d: date_parts.append(now.strftime("%d"))
+
+    time_parts = []
+    if h: time_parts.append(now.strftime("%H"))
+    if mi: time_parts.append(now.strftime("%M"))
+    if s: time_parts.append(now.strftime("%S"))
+
+    result = "/".join(date_parts)
+    time_str = ":".join(time_parts)
+
+    if ms:
+        ms_str = f".{now.strftime('%f')[:3]}"
+        time_str = f"{time_str}{ms_str}" if time_str else ms_str
+
+    if result and time_str:
+        return f"{result} {time_str}"
+    return result or time_str
+
 # ---------- Generated code ---------------
 
 `;
@@ -2217,6 +2266,23 @@ function defineCustomGenerators() {
     defineMQTTGenerators();
     defineCameraGenerators();
     defineChordsGenerators();
+    defineTimestampGenerators(); // blocchi Timestamp
+
+}
+
+function defineTimestampGenerators() {
+    python.pythonGenerator.forBlock['get_timestamp'] = function(block, generator) {
+        const y = block.getFieldValue('year') === 'TRUE' ? 'True' : 'False';
+        const mo = block.getFieldValue('month') === 'TRUE' ? 'True' : 'False';
+        const d = block.getFieldValue('day') === 'TRUE' ? 'True' : 'False';
+        const h = block.getFieldValue('hour') === 'TRUE' ? 'True' : 'False';
+        const mi = block.getFieldValue('minute') === 'TRUE' ? 'True' : 'False';
+        const s = block.getFieldValue('second') === 'TRUE' ? 'True' : 'False';
+        const ms = block.getFieldValue('millisecond') === 'TRUE' ? 'True' : 'False';
+
+        const code = `get_timestamp(${y}, ${mo}, ${d}, ${h}, ${mi}, ${s}, ${ms})`;
+        return [code, Blockly.Python.ORDER_ATOMIC];
+    };
 }
 
 function defineShapesGenerators() {

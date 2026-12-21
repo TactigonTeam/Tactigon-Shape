@@ -1,8 +1,13 @@
 {
   "ros2_commands": [
     {
-      "package_name": "my_package",
-      "node_name": "my_node",
+      "package_name": "federico_package",
+      "node_name": "federico_node",
+      "parameter_file": "/app/config/ros2/parameters/config.yaml"
+    },
+    {
+      "package_name": "mqtt_connection_package",
+      "node_name": "mqtt_connection_node",
       "parameter_file": "/app/config/ros2/parameters/config.yaml"
     }
   ]

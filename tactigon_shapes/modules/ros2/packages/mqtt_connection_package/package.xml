@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>mqtt_connection_package</name>
+  <version>0.0.0</version>
+  <description>Federico's ROS2 package</description>
+  <maintainer email="federicodf@nextind.eu">FDF</maintainer>
+  <license>Apache-2.0</license>
+
+  <depend>rclpy</depend>
+  <depend>std_msgs</depend>
+
+  <exec_depend>python3-paho-mqtt</exec_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>
