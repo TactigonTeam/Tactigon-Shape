@@ -125,3 +125,25 @@ services:
       volumes:
         - /var/run/dbus:/var/run/dbus
         - /tmp/.X11-unix:/tmp/.X11-unix
+
+  # example-node:
+  #   build:
+  #     context: ./ros
+  #     dockerfile: nodes/example_node/Dockerfile
+  #   container_name: example_node_container
+  #   restart: unless-stopped
+  #   networks:
+  #     - tactigon-net
+  #   environment:
+  #     - ROS_DOMAIN_ID=0
+
+  # example-node-2:
+  #   build:
+  #     context: ./ros
+  #     dockerfile: nodes/example_node_2/Dockerfile
+  #   container_name: example_node_2_container
+  #   restart: unless-stopped
+  #   networks:
+  #     - tactigon-net
+  #   environment:
+  #     - ROS_DOMAIN_ID=0

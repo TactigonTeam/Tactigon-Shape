@@ -1,0 +1,3 @@
+federico_node:
+  ros__parameters:
+    default_value: 1
