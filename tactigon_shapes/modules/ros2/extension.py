@@ -343,8 +343,8 @@ class ProcessManager:
         self._logger.info(f"Running terminal command: {cmd}")
         process = subprocess.Popen(
             cmd.split(" "),
-            stdout=None,
-            stderr=None,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
             text=True,
             preexec_fn=os.setsid
         )
