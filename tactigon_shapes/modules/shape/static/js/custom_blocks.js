@@ -44,6 +44,7 @@ function loadCustomBlocks(data) {
     loadDictionaryBlocks();
     loadCameraBlocks();
     loadChordsBlocks(data.chords_ml, data.chords_llm, data.file_manager);
+    loadDateTimeBlocks(data.time_format); // Load date and time blocks
 
     
     const blocksDefinitions = Blockly.common.createBlockDefinitionsFromJsonArray([
@@ -101,6 +102,30 @@ function loadCustomBlocks(data) {
             "helpUrl": ""
         }
     ]);
+    Blockly.common.defineBlocks(blocksDefinitions);
+}
+
+// Load date and time blocks
+function loadDateTimeBlocks(timeFormat) {
+    const blocksDefinitions = Blockly.common.createBlockDefinitionsFromJsonArray([
+        {
+            "type": "get_time",
+            "message0": "GET TIME %1",
+            "args0": [
+                {
+                    "type": "field_dropdown",
+                    "name": "time_format",
+                    "options": timeFormat
+                }
+            ],
+            "output": "String",
+            "inputsInline": true,
+            "colour": 180,
+            "tooltip": "Returns the current date and time",
+            "helpUrl": ""
+        }
+    ]);
+
     Blockly.common.defineBlocks(blocksDefinitions);
 }
 
@@ -1707,6 +1732,7 @@ from pynput.keyboard import HotKey
 from std_msgs.msg import String, Int16, Int32, UInt16, UInt32, Bool, Byte, Float32, Float64, Int8, UInt8, Int64, UInt64, ColorRGBA
 from tactigon_ironboy.models import IronBoyCommand
 from tactigon_shapes.modules.shape.module import ShapeModule
+from tactigon_shapes.modules.shape.models import TimeFormat
 from tactigon_shapes.modules.shape.queue import LoggingQueue
 from tactigon_shapes.modules.tskin.models import HotWord
 from tactigon_shapes.modules.braccio.models import Wrist, Gripper
@@ -1799,6 +1825,16 @@ function defineCustomGenerators() {
     defineMQTTGenerators();
     defineCameraGenerators();
     defineChordsGenerators();
+    defineDateTimeGenerators(); // Register date and time generators
+}
+
+// Generate Python code for the GET TIME block.
+function defineDateTimeGenerators() {
+    python.pythonGenerator.forBlock['get_time'] = function (block, generator) {
+        const format = block.getFieldValue('time_format');
+        const code = `ShapeModule.get_time(TimeFormat.'${format}')`;
+        return [code, python.Order.ATOMIC];
+    };
 }
 
 function defineShapesGenerators() {

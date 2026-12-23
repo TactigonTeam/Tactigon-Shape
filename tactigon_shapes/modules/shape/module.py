@@ -19,6 +19,8 @@
 
 import ast
 import time
+import datetime
+from enum import Enum
 import types
 
 from typing import Any, Callable, Union
@@ -38,6 +40,7 @@ from tactigon_shapes.modules.zion.extension import Zion
 from tactigon_shapes.modules.chords.extension import ChordLLM, ChordML
 from tactigon_shapes.modules.braccio.models import Gripper, Wrist
 from tactigon_shapes.modules.shape.context import ShapeContext, USES_ATTR
+from tactigon_shapes.modules.shape.models import TimeFormat # Added TimeFormat
 from tactigon_shapes.extensions.extension import Extension
 from tactigon_shapes.modules.tskin.models import Gesture
 from tactigon_shapes.modules.chords.models import ChordLLMAgentStateEnum
@@ -456,3 +459,18 @@ class ShapeModule:
                     return True
 
         return False
+
+    # Returns the date and the time in the selected format
+    @staticmethod
+    def get_time(time_format: TimeFormat) -> str:
+
+        if time_format == "TIMESTAMP":
+            return str(time.time())
+
+        if time_format == "ISO":
+            return datetime.now().astimezone().isoformat()
+
+        if time_format == "ITALIAN":
+            return datetime().now().strftime("%d/%m/%Y %H:%M:%S")
+
+        return ""

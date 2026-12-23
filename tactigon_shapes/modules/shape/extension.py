@@ -43,7 +43,7 @@ from tactigon_shapes.modules.shape.queue import LoggingQueue
 from tactigon_shapes.extensions.extension import get_interface
 from tactigon_shapes.extensions.workers import ThreadWorker
 from tactigon_shapes.extensions.worker_extension import WorkerExtension
-from tactigon_shapes.modules.shape.models import ShapeConfig, DebugMessage, Program, ShapeConfigWrapper
+from tactigon_shapes.modules.shape.models import ShapeConfig, DebugMessage, Program, ShapeConfigWrapper, TimeFormat # Added TimeFormat
 from tactigon_shapes.modules.braccio.extension import Braccio
 from tactigon_shapes.modules.zion.extension import Zion
 from tactigon_shapes.modules.tskin.extension import TSkin
@@ -373,6 +373,9 @@ class Shape(WorkerExtension[ShapeConfigWrapper, ShapeWorker]):
         chords_ml = ShapeContext().get_extension(ChordML)
 
         return {
+            "time_format": [
+                (format.value, format.name) for format in TimeFormat
+            ],
             "keyboard": {
                 "mod_keys": self.hotkey_list,
                 "func_keys": self.function_list,
