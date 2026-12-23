@@ -3,6 +3,66 @@
     "languageVersion": 0,
     "blocks": [
       {
+        "type": "tactigon_shape_setup",
+        "id": "+w$jJj+7oReX1iY)T7Ft",
+        "x": 150,
+        "y": 30,
+        "deletable": false,
+        "inputs": {
+          "setup_code": {
+            "block": {
+              "type": "variables_set",
+              "id": "a#o,TUe1q/b5|=[jng_~",
+              "fields": {
+                "VAR": {
+                  "id": "!VuW@WL*,2C+6-f{ydGO"
+                }
+              },
+              "inputs": {
+                "VALUE": {
+                  "block": {
+                    "type": "lists_create_with",
+                    "id": "29xAk@6AO!]DY+)E%#=j",
+                    "extraState": {
+                      "itemCount": 0
+                    }
+                  }
+                }
+              },
+              "next": {
+                "block": {
+                  "type": "variables_set",
+                  "id": "nwaOdh^i};sy+eAlCy?e",
+                  "fields": {
+                    "VAR": {
+                      "id": "sg0ix]#cpVtn~abQ:sIY"
+                    }
+                  },
+                  "inputs": {
+                    "VALUE": {
+                      "block": {
+                        "type": "logic_boolean",
+                        "id": "n_SSb9pOGM;8yLM;#]0f",
+                        "fields": {
+                          "BOOL": "TRUE"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "tactigon_shape_close",
+        "id": ",{%/.lxbY}w)=i4kPAw{",
+        "x": 150,
+        "y": 1310,
+        "deletable": false
+      },
+      {
         "type": "tactigon_shape_function",
         "id": "0!($UF`7TQyU:=g^AFaC",
         "x": 151,
@@ -45,7 +105,12 @@
                       "VALUE": {
                         "block": {
                           "type": "tskin_listen",
-                          "id": "G0y,hE3BhY#B%tXmF5X2"
+                          "id": "G0y,hE3BhY#B%tXmF5X2",
+                          "fields": {
+                            "FIELD_0": "pick",
+                            "FIELD_1": "position",
+                            "FIELD_2": "---"
+                          }
                         }
                       }
                     },
@@ -728,7 +793,7 @@
                         "type": "tskin_gesture_list",
                         "id": "w?i),i9Ub3p:v?71q-3-",
                         "fields": {
-                          "gesture": ""
+                          "gesture": "up"
                         }
                       }
                     },
@@ -821,50 +886,6 @@
                         }
                       }
                     }
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      {
-        "type": "variables_set",
-        "id": "a#o,TUe1q/b5|=[jng_~",
-        "x": 150,
-        "y": 30,
-        "fields": {
-          "VAR": {
-            "id": "!VuW@WL*,2C+6-f{ydGO"
-          }
-        },
-        "inputs": {
-          "VALUE": {
-            "block": {
-              "type": "lists_create_with",
-              "id": "29xAk@6AO!]DY+)E%#=j",
-              "extraState": {
-                "itemCount": 0
-              }
-            }
-          }
-        },
-        "next": {
-          "block": {
-            "type": "variables_set",
-            "id": "nwaOdh^i};sy+eAlCy?e",
-            "fields": {
-              "VAR": {
-                "id": "sg0ix]#cpVtn~abQ:sIY"
-              }
-            },
-            "inputs": {
-              "VALUE": {
-                "block": {
-                  "type": "logic_boolean",
-                  "id": "n_SSb9pOGM;8yLM;#]0f",
-                  "fields": {
-                    "BOOL": "TRUE"
                   }
                 }
               }
