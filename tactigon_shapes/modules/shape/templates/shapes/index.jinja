@@ -560,12 +560,16 @@
         });
 
         $("#run_application").change(function () {
+            $("#loading_message").html("");
+            $("body").addClass("on_loading");
             window.location.href = this.checked
                     ? "{{ url_for('shapes.start', program_id=current_config.id) }}"
                     : "{{ url_for('shapes.stop', program_id=current_config.id) }}";
         });
 
         $("#autostart_application").change(function () {
+            $("#loading_message").html("");
+            $("body").addClass("on_loading");
             window.location.href = this.checked
                 ? "{{ url_for('shapes.autostart', program_id=current_config.id, enabled=1) }}"
                 : "{{ url_for('shapes.autostart', program_id=current_config.id, enabled=0) }}";

@@ -59,14 +59,18 @@ class ShapeContext:
         return cls._instance
 
     @staticmethod
-    def uses(ext_type: type[Extension]):
+    def _is_extension(interface: type) -> bool:
+        return isinstance(interface, type) and issubclass(interface, Extension) and interface is not Extension
+
+    @staticmethod
+    def uses(ext_type: type[T]):
         """Injects the extension as first argument and tags the function with it,
         so that `ShapeContext.load` can start only the extensions a program uses."""
         def decorator(func: Callable):
             @wraps(func)
             def wrapper(*args, **kwargs):
                 ext = ShapeContext.get_extension(ext_type)
-                if not ext:
+                if not ext and not ShapeContext._is_extension(ext_type):
                     raise RuntimeError(f"{ext_type.__name__} interface not available")
                 return func(ext, *args, **kwargs)
             setattr(wrapper, USES_ATTR, ext_type)

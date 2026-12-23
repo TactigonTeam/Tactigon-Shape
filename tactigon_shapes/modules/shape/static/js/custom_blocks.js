@@ -30,7 +30,6 @@ function get_options_safe(arr) {
 
 
 function loadCustomBlocks(data) {
-    console.log(data)
     loadShapesBlocks();
     loadTSkinBlocks(data.tskin);
     loadSpeechBlocks(data.tskin);

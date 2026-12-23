@@ -1,4 +1,3 @@
-#********************************************************************************
 # Copyright (c) 2025 Next Industries s.r.l.
 #
 # This program and the accompanying materials are made available under the
@@ -34,6 +33,7 @@ from types import ModuleType
 from flask import Flask
 from werkzeug.datastructures import FileStorage
 from pynput.keyboard import Controller as KeyboardController
+from queue import Empty
 
 
 from tactigon_shapes.modules.shape.context import ShapeContext
@@ -139,6 +139,8 @@ class ShapeWorker(ThreadWorker):
         except Exception as e:
             self._logger.error(e)
 
+    def stop(self):
+        super().stop()
         ShapeContext.clear()
 
     def load_module(self, source: str):
@@ -193,9 +195,13 @@ class Shape(WorkerExtension[ShapeConfigWrapper, ShapeWorker]):
         try:
             self.in_flight_log = ShapeContext.logging.get_nowait()
             return self.in_flight_log
-        except:
-            return None
-        
+        except Empty:
+            pass
+        except Exception as e:
+            self._logger.error(e)
+
+        return None
+
     def logging_read(self):
         self._logger.debug("Logging read acknowledged")
         if self.in_flight_log is None:
