@@ -40,7 +40,8 @@ RUN apt-get update && apt-get install -y \
 
 WORKDIR /app
 
-COPY ros/msgs /app/msgs 
+COPY ros/msgs /app/msgs
+COPY ros/nodes/mqtt_connection /app/mqtt_connection
 
 SHELL ["/bin/bash", "-c"]
 RUN source /opt/vulcanexus/jazzy/setup.bash && \

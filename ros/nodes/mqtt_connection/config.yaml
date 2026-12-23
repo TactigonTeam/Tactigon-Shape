@@ -1,0 +1,8 @@
+mqtt_connection_node:
+  ros__parameters:
+    broker: "broker.emqx.io"
+    port: 1883
+    mqtt_topic: "test/shape/data"
+    ros_topic:"/shape/data"
+    client_id: "tactigon_shape_mqtt"
+    keepalive: 60
