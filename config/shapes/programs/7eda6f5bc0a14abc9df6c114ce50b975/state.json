@@ -3,6 +3,44 @@
     "languageVersion": 0,
     "blocks": [
       {
+        "type": "tactigon_shape_setup",
+        "id": "+w$jJj+7oReX1iY)T7Ft",
+        "x": 150,
+        "y": 50,
+        "deletable": false,
+        "inputs": {
+          "setup_code": {
+            "block": {
+              "type": "variables_set",
+              "id": "LghL=!Un0A`Z!*qpZyI7",
+              "fields": {
+                "VAR": {
+                  "id": "IBP6RYkmV3:wK$-D6#6."
+                }
+              },
+              "inputs": {
+                "VALUE": {
+                  "block": {
+                    "type": "logic_boolean",
+                    "id": "E2{wmX]`HfS1Yp]gB7}8",
+                    "fields": {
+                      "BOOL": "TRUE"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "tactigon_shape_close",
+        "id": ",{%/.lxbY}w)=i4kPAw{",
+        "x": 130,
+        "y": 1010,
+        "deletable": false
+      },
+      {
         "type": "tactigon_shape_function",
         "id": "0!($UF`7TQyU:=g^AFaC",
         "x": 130,
@@ -28,7 +66,7 @@
                     "type": "tskin_touch_list",
                     "id": "ykf56lNo_}9Zdv0RG9QG",
                     "fields": {
-                      "touch": "none"
+                      "touch": "SINGLE_TAP"
                     }
                   }
                 },
@@ -578,28 +616,6 @@
                     }
                   }
                 }
-              }
-            }
-          }
-        }
-      },
-      {
-        "type": "variables_set",
-        "id": "LghL=!Un0A`Z!*qpZyI7",
-        "x": 150,
-        "y": 30,
-        "fields": {
-          "VAR": {
-            "id": "IBP6RYkmV3:wK$-D6#6."
-          }
-        },
-        "inputs": {
-          "VALUE": {
-            "block": {
-              "type": "logic_boolean",
-              "id": "E2{wmX]`HfS1Yp]gB7}8",
-              "fields": {
-                "BOOL": "TRUE"
               }
             }
           }

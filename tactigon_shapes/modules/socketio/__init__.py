@@ -21,7 +21,7 @@
 from functools import wraps
 from flask import current_app
 
-from tactigon_shapes.modules.socketio.extension import SocketApp
+from tactigon_shapes.modules.socketio.extension import Socket
 
-def get_socket_app() -> SocketApp:
-    return current_app.extensions[SocketApp.name]
+def get_socket_app() -> Socket:
+    return current_app.extensions[Socket.__name__]
