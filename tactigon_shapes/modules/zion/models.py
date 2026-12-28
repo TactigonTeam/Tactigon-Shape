@@ -21,6 +21,8 @@
 from enum import Enum
 from dataclasses import dataclass
 
+from tactigon_shapes.extensions.extension import ExtensionConfig
+
 
 class Scope(Enum):
     SERVER = "SERVER_SCOPE"
@@ -135,7 +137,7 @@ class DeviceAlarm:
         }
 
 @dataclass
-class ZionConfig:
+class ZionConfig(ExtensionConfig):
     username: str
     password: str
     url: str = "https://zion.nextind.eu/"
@@ -164,5 +166,5 @@ class ZionConfig:
             "url": self.url
         }
     
-    def is_valid(self) -> bool:
+    def valid(self) -> bool:
         return self.username != "" and self.password != "" and self.url != ""
