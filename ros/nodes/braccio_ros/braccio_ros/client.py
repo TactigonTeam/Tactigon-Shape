@@ -1,6 +1,7 @@
 import asyncio
 from concurrent.futures import Future
 from threading import Thread
+from typing import Callable
 
 from bleak import BleakClient
 
@@ -15,9 +16,11 @@ class BraccioClient:
     CHUNK_SIZE = 20
     RECONNECT_DELAY = 2.0
 
-    def __init__(self, address: str, logger):
+    def __init__(self, address: str, logger, on_first_connect: Callable[[], None] | None = None):
         self._address = address
         self._logger = logger
+        self._on_first_connect = on_first_connect
+        self._first_connect_done = False
         self._loop = asyncio.new_event_loop()
         self._thread = Thread(target=self._loop.run_forever, daemon=True)
         self._client: BleakClient | None = None
@@ -61,6 +64,11 @@ class BraccioClient:
                 await self._client.connect()
                 await self._client.start_notify(self.STATUS, self._on_status)
                 self._logger.info(f"Braccio {self._address} connected")
+
+                if not self._first_connect_done:
+                    self._first_connect_done = True
+                    if self._on_first_connect:
+                        self._on_first_connect()
             except Exception as e:
                 self._logger.error(f"Braccio {self._address} connection error: {e!r}")
 

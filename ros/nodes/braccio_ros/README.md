@@ -106,7 +106,8 @@ Coordinates are in millimetres, with the origin at the base of the arm. `y` must
 
 - Commands are executed one at a time, in the order they are received.
 - The node remembers the last position, wrist and gripper. Partial commands (`move`, `wrist`, `gripper`) reuse the rest of the state.
-- Before any movement the remembered state is position (0, 100, 100), wrist `HORIZONTAL`, gripper `CLOSE`. A wrist-only or gripper-only command sent first moves the arm to that position.
+- On the first BLE connection the node moves the arm to the initial state: position (0, 100, 100), wrist `HORIZONTAL`, gripper `CLOSE` (a `BraccioResponse` is published for this move). Later reconnections do not repeat it.
+- Partial commands sent before the arm is connected are answered with `DISCONNECTED`.
 - Only one BLE client at a time can be connected to the Braccio. Do not run this node together with the Braccio extension of Tactigon Shape.
 
 ## Run

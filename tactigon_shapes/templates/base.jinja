@@ -163,25 +163,6 @@
 
 {% endmacro %}
 
-{% macro braccio(config) %}
-<div id="braccio-management" class="d-flex gap-3 m-2">
-    <div class="gap-1">
-        <i class="mi-round mi-precision-manufacturing" style="font-size: 20px;"></i>
-        {% if config %}
-            <small>{{ config.name }}</small>
-        {% else %}
-            <small style="color: gray;">Not configured</small>
-        {% endif %}
-    </div>
-    {% if config %}
-        <div>
-            <i class="mi-round mi-bluetooth-connected connected d-none" style="font-size: 20px; color: #fff;"></i>
-            <i class="mi-round mi-bluetooth disconnected" style="font-size: 20px; color: gray;"></i>
-        </div>
-    {% endif %}
-</div>
-{% endmacro %}
-
 {% macro ironboy(config) %}
 <div id="ironboy-management" class="d-flex gap-3 m-2">
     <div class="gap-1">
@@ -231,7 +212,7 @@
     <div class="sticky-top">
         <nav class="bg-dark text-light">
             <div class="container-fluid d-flex justify-content-end align-items-center gap-3">
-                {{ ironboy(ironboy_config) }} | {{ braccio(braccio_config) }} | {{tskin(tskin_config)}}
+                {{ ironboy(ironboy_config) }} | {{tskin(tskin_config)}}
             </div>
         </nav>
         <!--- Navbar app -->
@@ -263,11 +244,6 @@
                     <a href="{{ url_for('zion.index') }}" class="btn btn-link text-decoration-none text-light" title="Zion cloud">
                         <i class="mi-outlined mi-cloud" style="font-size: 24px"></i>
                     </a>
-                    {% if has_braccio %}
-                        <a href="{{ url_for('braccio.index') }}" class="btn btn-link text-decoration-none text-light" title="Braccio">
-                            <i class="mi-round mi-precision-manufacturing" style="font-size: 24px"></i>
-                        </a>
-                    {% endif %}
                     <button class="btn btn-link text-decoration-none text-light" title="Tactigon Skin"
                         data-bs-toggle="offcanvas" data-bs-target="#panel_device_connection"
                         aria-controls="offcanvasScrolling">

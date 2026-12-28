@@ -19,7 +19,7 @@ def install_connect_gate():
     """Allow only one pending BlueZ `Device1.Connect` at a time, across all BLE threads of the process.
 
     The adapter can handle a single pending LE connection: while a device that is weak or out of range is being
-    connected, every other connect attempt (TSkin, Braccio, IronBoy...) stalls until it times out.
+    connected, every other connect attempt (TSkin, IronBoy...) stalls until it times out.
     Waiting here (instead of calling BlueZ) leaves scanning and already connected devices untouched, and the wait
     is still bounded by the caller's own connect timeout. Works with every library built on bleak.
     """

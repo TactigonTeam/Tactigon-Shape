@@ -47,6 +47,10 @@ class BraccioRosNode(Node):
     """
     config: BraccioRosConfig
 
+    INITIAL_POSITION = (0, 100, 100)
+    INITIAL_WRIST = Wrist.HORIZONTAL
+    INITIAL_GRIPPER = Gripper.CLOSE
+
     def __init__(self, config_path: str):
         Node.__init__(self, BraccioRosNode.__name__)
         self.get_logger().info("Starting Braccio Node...")
@@ -54,29 +58,42 @@ class BraccioRosNode(Node):
         self.config = self.load_config(config_path)
 
         self.solver = Solver()
-        self.angles = self.solver.move_to_position_cart(0, 100, 100)
-        self.wrist = Wrist.HORIZONTAL
-        self.gripper = Gripper.CLOSE
+        self.angles = self.solver.move_to_position_cart(*self.INITIAL_POSITION)
+        self.wrist = self.INITIAL_WRIST
+        self.gripper = self.INITIAL_GRIPPER
 
-        self.client = BraccioClient(self.config.address, self.get_logger())
+        self.client = BraccioClient(self.config.address, self.get_logger(), self.go_to_initial_position)
         self.client.start()
 
         self._publisher = self.create_publisher(BraccioResponse, self.config.status_topic, 10)
-        self._subscribers = [
-            self.create_subscription(BraccioCommandMsg, self.config.command_topic, self.on_command, 10),
-            self.create_subscription(BraccioMove, self.config.move_topic, self.on_move, 10),
-            self.create_subscription(BraccioWrist, self.config.wrist_topic, self.on_wrist, 10),
-            self.create_subscription(BraccioGripper, self.config.gripper_topic, self.on_gripper, 10),
-            self.create_subscription(BraccioHome, self.config.home_topic, self.on_home, 10),
-            self.create_subscription(BraccioOn, self.config.on_topic, self.on_on, 10),
-            self.create_subscription(BraccioOff, self.config.off_topic, self.on_off, 10),
-        ]
+        self.create_subscription(BraccioCommandMsg, self.config.command_topic, self.on_command, 10)
+        self.create_subscription(BraccioMove, self.config.move_topic, self.on_move, 10)
+        self.create_subscription(BraccioWrist, self.config.wrist_topic, self.on_wrist, 10)
+        self.create_subscription(BraccioGripper, self.config.gripper_topic, self.on_gripper, 10)
+        self.create_subscription(BraccioHome, self.config.home_topic, self.on_home, 10)
+        self.create_subscription(BraccioOn, self.config.on_topic, self.on_on, 10)
+        self.create_subscription(BraccioOff, self.config.off_topic, self.on_off, 10)
 
-        self.get_logger().info(f"Braccio Node started. Listening on topic: {self.config.command_topic}")
+        self.get_logger().info(
+            "Braccio Node started. Listening on topics: "
+            f"command={self.config.command_topic}, "
+            f"move={self.config.move_topic}, "
+            f"wrist={self.config.wrist_topic}, "
+            f"gripper={self.config.gripper_topic}, "
+            f"home={self.config.home_topic}, "
+            f"on={self.config.on_topic}, "
+            f"off={self.config.off_topic}. "
+            f"Publishing status on: {self.config.status_topic}"
+        )
 
     def load_config(self, config_path: str) -> BraccioRosConfig:
         with open(config_path) as cf:
             return BraccioRosConfig.FromJSON(json.load(cf))
+
+    def go_to_initial_position(self):
+        self.get_logger().info(f"First connection: moving to initial position {self.INITIAL_POSITION}, {self.INITIAL_WRIST.name}, {self.INITIAL_GRIPPER.name}")
+        angles = self.solver.move_to_position_cart(*self.INITIAL_POSITION)
+        self.send_position(angles, self.INITIAL_WRIST, self.INITIAL_GRIPPER)
 
     def destroy_node(self):
         self.client.stop()
