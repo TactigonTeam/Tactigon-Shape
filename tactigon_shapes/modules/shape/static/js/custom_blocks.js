@@ -107,29 +107,6 @@ function loadCustomBlocks(data) {
     Blockly.common.defineBlocks(blocksDefinitions);
 }
 
-// Load date and time blocks
-function loadDateTimeBlocks(timeFormat) {
-    const blocksDefinitions = Blockly.common.createBlockDefinitionsFromJsonArray([
-        {
-            "type": "get_time",
-            "message0": "GET TIME %1",
-            "args0": [
-                {
-                    "type": "field_dropdown",
-                    "name": "time_format",
-                    "options": timeFormat
-                }
-            ],
-            "output": "String",
-            "inputsInline": true,
-            "colour": 180,
-            "tooltip": "Returns the current date and time",
-            "helpUrl": ""
-        }
-    ]);
-
-    Blockly.common.defineBlocks(blocksDefinitions);
-}
 
 function loadShapesBlocks() {
     const blocksDefinitions = Blockly.common.createBlockDefinitionsFromJsonArray([
@@ -1840,14 +1817,6 @@ function defineCustomGenerators() {
     defineDateTimeGenerators(); // Register date and time generators
 }
 
-// Generate Python code for the GET TIME block.
-function defineDateTimeGenerators() {
-    python.pythonGenerator.forBlock['get_time'] = function (block, generator) {
-        const format = block.getFieldValue('time_format');
-        const code = `ShapeModule.get_time(TimeFormat.'${format}')`;
-        return [code, python.Order.ATOMIC];
-    };
-}
 
 function defineShapesGenerators() {
     python.pythonGenerator.forBlock['tactigon_shape_debug'] = function (block, generator) {

@@ -459,18 +459,3 @@ class ShapeModule:
                     return True
 
         return False
-
-    # Returns the date and the time in the selected format
-    @staticmethod
-    def get_time(time_format: TimeFormat) -> str:
-
-        if time_format == "TIMESTAMP":
-            return str(time.time())
-
-        if time_format == "ISO":
-            return datetime.now().astimezone().isoformat()
-
-        if time_format == "ITALIAN":
-            return datetime().now().strftime("%d/%m/%Y %H:%M:%S")
-
-        return ""
