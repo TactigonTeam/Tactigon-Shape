@@ -46,7 +46,6 @@ function loadCustomBlocks(data) {
     loadDictionaryBlocks();
     loadCameraBlocks();
     loadChordsBlocks(data.chords_ml, data.chords_llm, data.file_manager);
-    loadDateTimeBlocks(data.time_format); // Load date and time blocks
 
     
     const blocksDefinitions = Blockly.common.createBlockDefinitionsFromJsonArray([
@@ -1814,7 +1813,6 @@ function defineCustomGenerators() {
     defineMQTTGenerators();
     defineCameraGenerators();
     defineChordsGenerators();
-    defineDateTimeGenerators(); // Register date and time generators
 }
 
 
