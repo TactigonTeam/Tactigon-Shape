@@ -23,6 +23,9 @@ from tactigon_shapes.modules.keys.extension import ShapeAuth
 from tactigon_shapes.modules.keys.models import ShapeModuleNameEnum
 from tactigon_shapes.modules.shape.context import ShapeContext
 
+from tactigon_shapes.modules.ollama.extension import Ollama
+from tactigon_shapes.modules.shape.context import ShapeContext
+
 platform_name = system()
 __version__ = f"5.5.0.3"
 
@@ -162,31 +165,30 @@ class TactigonShapes:
     def create_app(self, debug: bool = False):
         flask_app = Flask(__name__, template_folder="templates", static_folder="static")
         flask_app.config.from_object(app_config)
-        
-        auth = ShapeAuth()
-        auth.init_app(flask_app) 
-        
+
         install_connect_gate()
         wait_for_bluetooth()
 
         with flask_app.app_context():
             self.load_blueprints(flask_app)
-            flask_app.debug = debug
 
-            extensions = (
-                (TSkin, "tskin"),       (Braccio, "braccio"), (Zion, "zion"),  (ROS2, "ros2"),
-                (IronBoy, "ironboy"),   (ChordLLM, "chords"), (ChordML, "chords"),      (FileManager, "file_manager")
-            )
-            for cls, folder in extensions:                                          # inizializzo tutte le estensioni
-                cls(path.join(BASE_PATH, "config", folder), flask_app)
-                
-            shapes_app = Shape(path.join(BASE_PATH, "config", "shapes"), flask_app) # shapes_app mi serve a parte
-            shapes_app.load_context(flask_app)            
+            flask_app.debug = debug
+            TSkin(path.join(BASE_PATH, "config", "tskin"), flask_app)
+            Braccio(path.join(BASE_PATH, "config", "braccio"), flask_app)
+            Zion(path.join(BASE_PATH, "config", "zion"), flask_app)
+            ROS2(path.join(BASE_PATH, "config", "ros2"), flask_app)
+            IronBoy(path.join(BASE_PATH, "config", "ironboy"), flask_app)
+            FileManager(path.join(BASE_PATH, "config", "file_manager"), flask_app)
+            ChordLLM(path.join(BASE_PATH, "config", "chords"), flask_app)
+            ChordML(path.join(BASE_PATH, "config", "chords"), flask_app)
+
+            shapes_app = Shape(path.join(BASE_PATH, "config", "shapes"), flask_app)
+            shapes_app.load_context(flask_app)
+
             socket_app = Socket(flask_app)
             socket_app.load_interfaces(flask_app)
-            
-            if shapes_app:
-                shapes_app.autostart()
+           
+            shapes_app.autostart()
 
             @flask_app.route('/favicon.ico')
             def favicon():

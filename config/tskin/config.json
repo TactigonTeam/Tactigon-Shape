@@ -1,12 +1,12 @@
 {
     "config": {
-        "address": "C0:83:3B:34:24:38",
+        "address": "C0:83:3F:39:21:57",
         "hand": "right",
         "name": "TSKIN50",
         "touch_config": null,
         "gesture_config": {
-            "model_path": "data/models/MODEL_01_RIGHT/model.pickle",
-            "encoder_path": "data/models/MODEL_01_RIGHT/encoder.pickle",
+            "model_path": "/home/dev01/projects/tactigon/Tactigon-Shape/data/models/MODEL_01_RIGHT/model.pickle",
+            "encoder_path": "/home/dev01/projects/tactigon/Tactigon-Shape/data/models/MODEL_01_RIGHT/encoder.pickle",
             "name": "MODEL_01_RIGHT",
             "created_at": "2025-10-27T16:01:57.599950"
         }

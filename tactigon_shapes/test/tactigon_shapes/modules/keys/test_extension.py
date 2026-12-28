@@ -1,8 +1,9 @@
 import json
 import time
 import unittest
-from tempfile import TemporaryDirectory
 from unittest.mock import patch
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import jwt
 from cryptography.hazmat.primitives import serialization

@@ -1,4 +1,3 @@
-#********************************************************************************
 # Copyright (c) 2025 Next Industries s.r.l.
 #
 # This program and the accompanying materials are made available under the
@@ -34,16 +33,17 @@ from types import ModuleType
 from flask import Flask
 from werkzeug.datastructures import FileStorage
 from pynput.keyboard import Controller as KeyboardController
+from queue import Empty
 
 
 from tactigon_shapes.modules.shape.context import ShapeContext
-from tactigon_shapes.modules.shape.module import ShapeModule
+from tactigon_shapes.modules.shape.module import ShapeModule, find_required_extensions
 from tactigon_shapes.modules.shape.queue import LoggingQueue
 
 from tactigon_shapes.extensions.extension import get_interface
 from tactigon_shapes.extensions.workers import ThreadWorker
 from tactigon_shapes.extensions.worker_extension import WorkerExtension
-from tactigon_shapes.modules.shape.models import ShapeConfig, DebugMessage, Program, ShapeConfigWrapper
+from tactigon_shapes.modules.shape.models import ShapeConfig, DebugMessage, Program, ShapeConfigWrapper, TimeFormat # Added TimeFormat
 from tactigon_shapes.modules.braccio.extension import Braccio
 from tactigon_shapes.modules.zion.extension import Zion
 from tactigon_shapes.modules.tskin.extension import TSkin
@@ -79,7 +79,10 @@ class ShapeWorker(ThreadWorker):
         ShapeModule.reset()
         self.load_module(code_path)
 
-        ShapeContext.load(self._app, self.on_message, self.on_ros2_message)
+        with open(code_path, encoding="utf-8") as f:
+            required = find_required_extensions(f.read())
+
+        ShapeContext.load(self._app, self.on_message, self.on_ros2_message, required)
 
         ThreadWorker.__init__(self)
     
@@ -136,6 +139,8 @@ class ShapeWorker(ThreadWorker):
         except Exception as e:
             self._logger.error(e)
 
+    def stop(self):
+        super().stop()
         ShapeContext.clear()
 
     def load_module(self, source: str):
@@ -190,9 +195,13 @@ class Shape(WorkerExtension[ShapeConfigWrapper, ShapeWorker]):
         try:
             self.in_flight_log = ShapeContext.logging.get_nowait()
             return self.in_flight_log
-        except:
-            return None
-        
+        except Empty:
+            pass
+        except Exception as e:
+            self._logger.error(e)
+
+        return None
+
     def logging_read(self):
         self._logger.debug("Logging read acknowledged")
         if self.in_flight_log is None:
@@ -370,6 +379,9 @@ class Shape(WorkerExtension[ShapeConfigWrapper, ShapeWorker]):
         chords_ml = ShapeContext().get_extension(ChordML)
 
         return {
+            "time_format": [
+                (format.value, format.name) for format in TimeFormat
+            ],
             "keyboard": {
                 "mod_keys": self.hotkey_list,
                 "func_keys": self.function_list,

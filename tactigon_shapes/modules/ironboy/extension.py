@@ -22,7 +22,7 @@ import time
 from tactigon_ironboy import IronBoy as IronBoyBase, IronBoyCommand
 
 from tactigon_shapes.modules.ironboy.models import IronBoyConfigWrapper
-from tactigon_shapes.extensions.worker_extension import WorkerExtension
+from tactigon_shapes.extensions.worker_extension import SocketData, WorkerExtension
 from tactigon_shapes.extensions.workers import ABCWorker
 
 
@@ -60,6 +60,12 @@ class IronBoy(WorkerExtension[IronBoyConfigWrapper, IronBoyWorker]):
     @property
     def connected(self) -> bool:
         return bool(self._worker.ironboy.connected) if self._worker else False
+
+    def get_socket_data(self) -> SocketData:
+        return SocketData(
+            running=self.running,
+            connected=self.connected
+        )
 
     def create_worker(self, config: IronBoyConfigWrapper) -> IronBoyWorker:
         return IronBoyWorker(config)

@@ -134,7 +134,7 @@
                                     <label for="program-description" class="form-label">Description</label>
                                     <textarea class="form-control" id="program-description" rows="3" name="description"></textarea>
                                 </div>
-                                {% if  chord_llm_config %}
+                                {% if chord_llm_config.valid() %}
                                     <h6>Chords AI</h6>
                                     <div class="row">
                                         <div class="col">
@@ -310,7 +310,7 @@
                                     <label for="programDescription" class="form-label">Description</label>
                                     <textarea class="form-control" id="programDescription" name="description">{{current_config.description}}</textarea>
                                 </div>
-                                {% if lchord_llm_config %}
+                                {% if chord_llm_config.valid() %}
                                     <h6>Chords AI</h6>
                                     <div class="row">
                                         <div class="col">
@@ -511,6 +511,7 @@
     function initializeBlockly() {
         var options = {
             readOnly: true,
+            media: "{{ url_for('shapes.static', filename='media/') }}",
             zoom: { startScale: 1.0, wheel: true },
             move: {
                 scrollbars: {
@@ -559,12 +560,16 @@
         });
 
         $("#run_application").change(function () {
+            $("#loading_message").html("");
+            $("body").addClass("on_loading");
             window.location.href = this.checked
                     ? "{{ url_for('shapes.start', program_id=current_config.id) }}"
                     : "{{ url_for('shapes.stop', program_id=current_config.id) }}";
         });
 
         $("#autostart_application").change(function () {
+            $("#loading_message").html("");
+            $("body").addClass("on_loading");
             window.location.href = this.checked
                 ? "{{ url_for('shapes.autostart', program_id=current_config.id, enabled=1) }}"
                 : "{{ url_for('shapes.autostart', program_id=current_config.id, enabled=0) }}";

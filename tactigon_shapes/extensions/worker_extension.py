@@ -17,13 +17,23 @@
 # - Stefano Barbareschi
 #********************************************************************************/
 
+import json
 from typing import Generic
 from abc import abstractmethod
-
+from dataclasses import dataclass
 
 from tactigon_shapes.extensions.extension_config import C
 from tactigon_shapes.extensions.configurable_extension import ConfigurableExtension
 from tactigon_shapes.extensions.workers import W
+
+
+@dataclass
+class SocketData:
+    running: bool
+    connected: bool = False
+
+    def toJSON(self) -> dict:
+        return self.__dict__
 
 
 class WorkerExtension(ConfigurableExtension[C], Generic[C, W]):
@@ -39,6 +49,12 @@ class WorkerExtension(ConfigurableExtension[C], Generic[C, W]):
     @abstractmethod
     def create_worker(self, config: C) -> W:
         """Build the (not started) worker from the current config."""
+
+    def get_socket_data(self) -> SocketData:
+        return SocketData(
+            running=self.running,
+            connected=bool(self._worker) if self._worker else False
+        )
 
     def start(self):
         if self._worker:

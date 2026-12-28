@@ -30,19 +30,11 @@ from threading import Thread, Event as ThreadEvent
 from multiprocessing import Process, Event as MPEvent
 
 
-
 from tactigon_shapes.extensions.extension_config import ExtensionConfig, C
 
 
 class Extension(ABC, Generic[C]):
     _config_class: type[C]
-    
-    def __new__(cls, *args, **kwargs):
-        from tactigon_shapes.modules.keys.extension import ShapeAuth
-        if not ShapeAuth().check_auth(cls.__name__):
-            logging.getLogger(cls.__name__).warning("%s not loaded: not enabled by the Shape license", cls.__name__)
-            return None
-        return super().__new__(cls)
 
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)

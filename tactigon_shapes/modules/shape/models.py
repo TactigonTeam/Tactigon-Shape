@@ -30,6 +30,10 @@ from tactigon_shapes.modules.ollama.models import OllamaConfig
 from tactigon_shapes.modules.mqtt.models import MQTTConfig, MQTTSubscription
 from tactigon_shapes.modules.ros2.models import Ros2ShapeConfig, Ros2Subscription
 
+class TimeFormat(Enum):
+    TIMESTAMP = "Timestamp"
+    ISO = "ISO Format"
+    ITALIAN = "Italian Format"
 
 class Severity(Enum):
     DEBUG = 0

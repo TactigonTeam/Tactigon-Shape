@@ -29,7 +29,7 @@ from queue import Queue
 
 from typing import Tuple
 
-from tactigon_shapes.extensions.worker_extension import WorkerExtension
+from tactigon_shapes.extensions.worker_extension import SocketData, WorkerExtension
 from tactigon_shapes.extensions.workers import ThreadWorker
 from tactigon_shapes.modules.braccio.middleware import Solver
 from tactigon_shapes.modules.braccio.models import BraccioConfig, BraccioCommand, BraccioPosition, CommandStatus, Wrist, Gripper
@@ -223,6 +223,12 @@ class Braccio(WorkerExtension[BraccioConfig, BraccioWorker]):
             return filter(lambda d: str(d.name).upper().startswith("ADA") , devices)
     
         return [{"name": d.name, "id": d.address, "address": d.address} for d in asyncio.run(find_devices())]
+
+    def get_socket_data(self) -> SocketData:
+        return SocketData(
+            running=self.running,
+            connected=self.connected
+        )
 
     def get_shape_blocks(self) -> dict:
         return {

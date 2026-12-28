@@ -20,6 +20,7 @@
 
 import asyncio
 
+from dataclasses import dataclass
 from os import path
 from bleak import BleakScanner
 from tactigon_gear import GestureConfig, Hand, OneFingerGesture, SocketConfig, TSkinConfig, TSpeech, TwoFingerGesture
@@ -27,13 +28,18 @@ from tactigon_gear.tskin import TSkin as TSkinBase
 from tactigon_gear.tskin_socket import TSkinSocket
 
 from tactigon_shapes.config import data_path
-from tactigon_shapes.extensions.worker_extension import WorkerExtension
+from tactigon_shapes.extensions.worker_extension import SocketData, WorkerExtension
 from tactigon_shapes.extensions.workers import ABCWorker
 from tactigon_shapes.modules.tskin.models import Scorer, TSkinConfigWrapper, TSkinModel
 
 
 DEFAULT_SCORER_CONFIG = Scorer("shapes", "shapes.scorer", "shapes.json")
 DEFAULT_SOCKET_CONFIG = SocketConfig("0.0.0.0")
+
+@dataclass
+class TSkinSocketData(SocketData):
+    selector: int | None = None
+    battery: float | None = None
 
 
 class TSkinWorker(ABCWorker):
@@ -164,8 +170,8 @@ class TSkin(WorkerExtension[TSkinConfigWrapper, TSkinWorker]):
             return None
         
         return GestureConfig(
-            model_path=path.join(data_path, model.name, "model.pickle"),
-            encoder_path=path.join(data_path, model.name, "encoder.pickle"),
+            model_path=path.join(data_path, "models", model.name, "model.pickle"),
+            encoder_path=path.join(data_path, "models", model.name, "encoder.pickle"),
             name=model.name,
             created_at=model.date,
         )
@@ -201,9 +207,9 @@ class TSkin(WorkerExtension[TSkinConfigWrapper, TSkinWorker]):
     def get_scores(self) -> list[Scorer]:
         return [s for s in self._config.scorers] if self._config else []
     
-    def get_socket_data(self) -> dict:
+    def get_socket_data(self) -> TSkinSocketData:
         tskin_selector = None
-        tskin_connected = None
+        tskin_connected = False
         tskin_battery = None
 
         if self.tskin:
@@ -211,11 +217,12 @@ class TSkin(WorkerExtension[TSkinConfigWrapper, TSkinWorker]):
             tskin_connected = self.tskin.connected
             tskin_battery = self.tskin.battery
 
-        return {
-            "selector": tskin_selector,
-            "connected": tskin_connected,
-            "battery": tskin_battery
-        }
+        return TSkinSocketData(
+            running=self.running,
+            selector=tskin_selector,
+            connected=tskin_connected,
+            battery=tskin_battery
+        )
 
     def find_tskin_list(self) -> list[dict]:
         async def find_devices():
@@ -225,13 +232,13 @@ class TSkin(WorkerExtension[TSkinConfigWrapper, TSkinWorker]):
         devices = asyncio.run(find_devices())
         return [{"name": d.name, "id": d.address, "address": d.address} for d in devices]
 
-    def     _get_tap_block_config(self) -> list:
+    def _get_tap_block_config(self) -> list:
         if not self._config or not self._config.config:
             return []
 
         model_name = self._config.config.gesture_config.name if self._config.config.gesture_config else None
 
-        return [(g.gesture.name, g.label) for g in next((m.touchs for m in self._config.models if m.name == model_name), [])]
+        return [(g.label, g.gesture.name) for g in next((m.touchs for m in self._config.models if m.name == model_name), [])]
 
     def _get_gesture_block_config(self) -> list:
         if not self._config or not self._config.config:
@@ -239,7 +246,7 @@ class TSkin(WorkerExtension[TSkinConfigWrapper, TSkinWorker]):
 
         model_name = self._config.config.gesture_config.name if self._config.config.gesture_config else None
 
-        return [(g.gesture, g.label) for g in next((m.gestures for m in self._config.models if m.name == model_name), [])]
+        return [(g.label, g.gesture) for g in next((m.gestures for m in self._config.models if m.name == model_name), [])]
 
     def _get_speech_block_config(self) -> list:
         if not self._config or not self._config.speech:
