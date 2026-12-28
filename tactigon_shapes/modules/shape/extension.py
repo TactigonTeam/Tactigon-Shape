@@ -158,6 +158,7 @@ class ShapeWorker(ThreadWorker):
 
 
 class Shape(WorkerExtension[ShapeConfigWrapper, ShapeWorker]):
+    _requires_auth: bool = False
     keyboard: KeyboardController
     current_id: UUID | None = None
     in_flight_log: DebugMessage | None = None

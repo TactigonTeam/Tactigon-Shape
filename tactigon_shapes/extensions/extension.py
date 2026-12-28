@@ -24,7 +24,7 @@ import time
 
 from os import path, makedirs, remove
 from typing import Generic, TypeVar, get_args, get_origin
-from flask import Flask, current_app
+from flask import Flask, current_app,has_app_context
 from abc import ABC, abstractmethod
 from threading import Thread, Event as ThreadEvent
 from multiprocessing import Process, Event as MPEvent
@@ -35,6 +35,16 @@ from tactigon_shapes.extensions.extension_config import ExtensionConfig, C
 
 class Extension(ABC, Generic[C]):
     _config_class: type[C]
+    _requires_auth: bool = True
+
+    def __new__(cls, *args, **kwargs):
+        if cls._requires_auth:
+            from tactigon_shapes.modules.keys.extension import ShapeAuth
+
+            auth = get_interface(ShapeAuth)
+            if auth is None or not auth.check_auth(cls.__name__):
+                return None
+        return super().__new__(cls)
 
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
@@ -77,6 +87,8 @@ T = TypeVar("T", bound=Extension)
 
 
 def get_interface(interface: type[T], app: Flask = current_app) -> T | None:
+    if app is current_app and not has_app_context():
+        return None
     ext = app.extensions.get(get_interface_name(interface))
     if isinstance(ext, interface):
         return ext

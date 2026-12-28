@@ -87,8 +87,10 @@ class TactigonShapes:
         from tactigon_shapes.modules.ironboy.blueprint import bp as ironboy_bp
         from tactigon_shapes.modules.chords.blueprints.chord_llm import bp as chords_bp
         from tactigon_shapes.modules.file_manager.blueprint import bp as file_manager_bp
+        from tactigon_shapes.modules.keys.blueprint import bp as keys_bp
 
         flask_app.register_blueprint(main.bp)
+        flask_app.register_blueprint(keys_bp)
         flask_app.register_blueprint(tskin_bp)
         flask_app.register_blueprint(shapes_bp)
         flask_app.register_blueprint(braccio_bp)
@@ -170,6 +172,8 @@ class TactigonShapes:
         wait_for_bluetooth()
 
         with flask_app.app_context():
+            
+            ShapeAuth(path.join(BASE_PATH, "config", "keys"), flask_app)
             self.load_blueprints(flask_app)
 
             flask_app.debug = debug

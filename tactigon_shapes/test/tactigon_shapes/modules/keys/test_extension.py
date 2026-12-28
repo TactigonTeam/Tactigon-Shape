@@ -36,30 +36,21 @@ def _public_pem(private_key) -> bytes:
         serialization.PublicFormat.SubjectPublicKeyInfo,
     )
 
-
 class ShapeAuthTestCase(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        # la generazione RSA è lenta: una volta per classe
         cls.private_key = _new_key()
         cls.public_pem = _public_pem(cls.private_key)
         cls.other_key = _new_key()
 
     def setUp(self):
-        ShapeAuth._instance = None  # singleton pulito per ogni test
-        self.addCleanup(setattr, ShapeAuth, "_instance", None)
-
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        patcher = patch(BASE_PATH_TARGET, tmp.name)
-        patcher.start()
-        self.addCleanup(patcher.stop)
 
-        self.app = Flask(__name__)
-        self.auth = ShapeAuth()
-        self.auth.keys_path.mkdir(parents=True)
-        (self.auth.keys_path / "shape-public.pem").write_bytes(self.public_pem)
-        self.auth.config_path.write_text(
+        self.keys_path = Path(tmp.name) / "config" / "keys"
+        self.keys_path.mkdir(parents=True)
+        (self.keys_path / "shape-public.pem").write_bytes(self.public_pem)
+        (self.keys_path / "config.json").write_text(
             json.dumps({
                 "jwt_file": "shape.key",
                 "public_key_file": "shape-public.pem",
@@ -67,9 +58,14 @@ class ShapeAuthTestCase(unittest.TestCase):
             }),
             encoding="utf-8",
         )
-        self.write_token()
 
-    # ---- helper ----
+        self.app = Flask(__name__)
+        ctx = self.app.app_context()
+        ctx.push()
+        self.addCleanup(ctx.pop)
+
+        self.auth: ShapeAuth | None = None
+        self.write_token()
 
     def write_token(self, modules=None, *, exp=None, iat=None, key=None, drop=()):
         now = int(time.time())
@@ -85,10 +81,13 @@ class ShapeAuthTestCase(unittest.TestCase):
         self.write_raw_token(token)
 
     def write_raw_token(self, token: str):
-        (self.auth.keys_path / "shape.key").write_text(token, encoding="utf-8")
+        (self.keys_path / "shape.key").write_text(token, encoding="utf-8")
 
     def load(self):
-        self.auth.init_app(self.app)
+        if self.auth is None:
+            self.auth = ShapeAuth(str(self.keys_path), self.app)
+        else:
+            self.auth.load()
 
     def assertDenied(self, module="ChordLLM"):
         self.assertFalse(self.auth.check_auth(module))

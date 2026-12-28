@@ -14,6 +14,9 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from enum import Enum
 from typing import Any
+
+from tactigon_shapes.extensions.extension_config import ExtensionConfig
+
 CONFIG_FILE_NAME = "config.json"
 JWT_FILE_NAME = "shape.key"
 PUBLIC_KEY_FILE_NAME = "shape-public.pem"
@@ -23,10 +26,13 @@ JWT_REQUIRED_CLAIMS = ["exp", "iat", "jti", "module"]
 
 
 @dataclass
-class AuthConfig:
+class AuthConfig(ExtensionConfig):
     jwt_file: str = JWT_FILE_NAME
     public_key_file: str = PUBLIC_KEY_FILE_NAME
     leeway_seconds: int = JWT_LEEWAY_SECONDS
+
+    def valid(self) -> bool:
+        return bool(self.jwt_file and self.public_key_file and self.leeway_seconds >= 0)
 
     @classmethod
     def default(cls) -> "AuthConfig":
@@ -39,6 +45,12 @@ class AuthConfig:
             public_key_file=json_data.get("public_key_file", PUBLIC_KEY_FILE_NAME),
             leeway_seconds=json_data.get("leeway_seconds", JWT_LEEWAY_SECONDS),
         )
+    def toJSON(self) -> dict[str, Any]:
+        return {
+            "jwt_file": self.jwt_file,
+            "public_key_file": self.public_key_file,
+            "leeway_seconds": self.leeway_seconds,
+        }
         
 class ShapeModuleNameEnum(str, Enum):
     CHORDS_LLM = "ChordLLM"
