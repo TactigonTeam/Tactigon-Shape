@@ -1,3 +1,0 @@
-my_node:
-  ros__parameters:
-    default_value": 10
