@@ -1,25 +1,23 @@
-{% extends "base.jinja" %}
+{% extends "settings.jinja" %}
 
-{% block style %}
-{% endblock %}
-
-{% block body %}
+{% block settings %}
 {% set enabled_count = modules.values() | select("equalto", true) | list | length %}
 {% set total_count = modules | length %}
 
 <div class="d-flex flex-fill scrollarea">
-    <div class="container my-3">
-        <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <span>License &amp; Extensions</span>
-                <span class="badge {{ 'bg-success' if enabled_count > 0 else 'bg-danger' }}">
-                    {{ enabled_count }} / {{ total_count }} active
-                </span>
-            </div>
-
+    <div class="container p-3">
+        <div class="card m-auto w-50">
             <div class="card-body pb-4">
                 <div class="d-flex flex-column align-items-center gap-3">
-                    <div class="mi-outlined mi-vpn-key" style="font-size: 96px;"></div>
+                    <div class="d-flex flex-column align-items-center text-center gap-2 mt-2">
+                        <i class="mi-outlined mi-vpn-key" style="font-size: 80px;"></i>
+                        <div class="d-flex align-items-center justify-content-center gap-2">
+                            <h5 class="mb-0">License &amp; Extensions</h5>
+                            <span class="badge {{ 'bg-success' if enabled_count > 0 else 'bg-danger' }}">
+                                {{ enabled_count }} / {{ total_count }} active
+                            </span>
+                        </div>
+                    </div>
 
                     {% if error_message %}
                         <div class="alert alert-danger w-100 mb-0 d-flex align-items-center gap-2" role="alert">
@@ -32,14 +30,7 @@
                         <div class="list-group w-100">
                             {% for module, allowed in modules.items() %}
                                 <div class="list-group-item d-flex justify-content-between align-items-center">
-                                    <div class="d-flex align-items-center gap-2">
-                                        {% if allowed %}
-                                            <i class="mi-round mi-check-circle text-success"></i>
-                                        {% else %}
-                                            <i class="mi-round mi-cancel text-danger"></i>
-                                        {% endif %}
-                                        <span class="fw-semibold">{{ module }}</span>
-                                    </div>
+                                    <span>{{ module }}</span>
 
                                     {% if allowed %}
                                         <span class="badge bg-success-subtle text-success border border-success-subtle">
@@ -61,7 +52,4 @@
         </div>
     </div>
 </div>
-{% endblock %}
-
-{% block script %}
-{% endblock %}
+{% endblock settings %}

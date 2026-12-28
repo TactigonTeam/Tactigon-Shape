@@ -32,6 +32,9 @@
                     <i class="mi-outlined mi-info px-3" style="font-size: 24px"></i>
                     Info
                 </a>
+                <a href="{{ url_for('keys.index') }}" class="list-group-item list-group-item-action {% if '/keys' in request_path %}active{% endif %}" alt="License status">
+                    <i class="mi-outlined mi-vpn-key px-3" style="font-size: 24px"></i>
+                    License
                 <a href="{{ url_for('tskin.socket_settings') }}" class="list-group-item list-group-item-action {% if '/socket_settings' in request_path %}active{% endif %}" alt="Socket settings">
                     <i class="mi-outlined mi-settings-ethernet px-3" style="font-size: 24px"></i>
                     Socket
