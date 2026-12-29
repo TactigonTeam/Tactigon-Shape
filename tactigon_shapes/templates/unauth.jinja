@@ -1,4 +1,5 @@
 {% extends "base.jinja" %}
+{% from "components/key_upload_form.jinja" import key_upload_form %}
 
 {% block body %}
 <div class="container p-3">
@@ -8,14 +9,7 @@
             <h4>Module unauthorized</h4>
             <p class="text-muted">Load the keys ZIP file to gain authorization for the Shape modules</p>
 
-            <form action="{{ url_for('keys.upload_keys') }}" method="post" enctype="multipart/form-data" class="text-start">
-                <label for="keys_zip" class="form-label">Load ZIP file</label>
-                <div class="input-group">
-                    <input id="keys_zip" name="keys_zip" type="file" accept=".zip" class="form-control" required>
-                    <button type="submit" class="btn btn-primary">Load ZIP file</button>
-                </div>
-                <div class="form-text">The zip must contain {{ key_files[0] }} and {{ key_files[1] }}.</div>
-            </form>
+            {{ key_upload_form("text-start") }}
 
             <a href="{{ url_for('keys.index') }}" class="btn btn-link mt-3">Go to keys page</a>
         </div>
