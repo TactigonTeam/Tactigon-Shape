@@ -1,5 +1,5 @@
-{% macro key_upload_form(form_class="w-100") %}
-<form action="{{ url_for('keys.upload_keys') }}" method="post" enctype="multipart/form-data" class="{{ form_class }}">
+{% macro key_upload_form(key_files) %}
+<form action="{{ url_for('keys.upload_keys') }}" method="post" enctype="multipart/form-data" class="text-start w-100">
     <label for="keys_zip" class="form-label">Load ZIP file</label>
     <div class="input-group">
         <input id="keys_zip" name="keys_zip" type="file" accept=".zip" class="form-control" required>
