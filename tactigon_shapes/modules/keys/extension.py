@@ -96,9 +96,11 @@ class ShapeAuth(ConfigurableExtension[AuthConfig]):
             self._fail(f"The Shape license could not be loaded: {error}")
 
     def decode(self) -> dict[str, Any]:
+        if not self._config:
+            self._config = AuthConfig.default()
+
         public_key = (self.keys_path / self._config.public_key_file).read_bytes()
         token = (self.keys_path / self._config.jwt_file).read_text(encoding="utf-8").strip()
-
         return jwt.decode(
             token,
             public_key,
@@ -106,16 +108,6 @@ class ShapeAuth(ConfigurableExtension[AuthConfig]):
             options={"require": list(JWT_REQUIRED_CLAIMS), "verify_exp": False},
             leeway=self._config.leeway_seconds,
         )
-
-    def load(self) -> None:
-        self.configure(self.load_config())
-
-    def reset(self) -> None:
-        self._config_error = None
-        super().reset()
-
-    def get_shape_blocks(self) -> dict:
-        return {}
 
     def _fail(self, message: str) -> None:
         self._error_message = message
@@ -128,7 +120,7 @@ class ShapeAuth(ConfigurableExtension[AuthConfig]):
             self._logger.warning("[AUTH] Unknown extension name: %s", extension_name)
             return False
 
-        if self.ALL_PASS_THROUGH_MODE or module is ShapeModuleNameEnum.SHAPE:
+        if self.ALL_PASS_THROUGH_MODE:
             return True
 
         if self._payload is None:

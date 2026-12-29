@@ -55,6 +55,7 @@ from tactigon_shapes.modules.ros2.extension import ROS2
 from tactigon_shapes.modules.ros2.models import Ros2Subscription, RosMessage, get_message_data
 from tactigon_shapes.modules.file_manager.extension import FileManager
 from tactigon_shapes.modules.chords.extension import ChordLLM, ChordML
+from tactigon_shapes.modules.keys.extension import ShapeAuth
 
 IMPORT_FOLDER_NAME = 'import'
 IMPORT_DESCRIPTION = "Please click 'edit code' button and click save to generate the python code."
@@ -180,6 +181,7 @@ class Shape(WorkerExtension[ShapeConfigWrapper, ShapeWorker]):
         self.function_list = [("Left arrow", "<left>"), ("Right arrow", "<right>"), ("Up arrow", "<up>"), ("Down arrow", "<down>"), ("Del", "<delete>"), ("Esc", "<esc>"), ("Enter", "<enter>")] + [(F"f{k+1}", F"<f{k+1}>") for k in range(12)]
 
     def load_context(self, app: Flask):
+        ShapeContext.set_extension_safe(ShapeAuth.__name__, get_interface(ShapeAuth, app))
         ShapeContext.set_extension_safe(TSkin.__name__, get_interface(TSkin, app))
         ShapeContext.set_extension_safe(Braccio.__name__, get_interface(Braccio, app))
         ShapeContext.set_extension_safe(Zion.__name__, get_interface(Zion, app))

@@ -22,6 +22,8 @@ import json
 from flask import Blueprint, render_template, redirect, url_for, flash
 
 from tactigon_shapes.extensions.extension import get_interface
+from tactigon_shapes.modules.keys import require_auth
+from tactigon_shapes.modules.keys.models import ShapeModuleNameEnum
 from tactigon_shapes.modules.braccio.extension import BraccioConfig, Braccio
 
 from tactigon_shapes.utils.extensions import stop_extensions
@@ -31,6 +33,7 @@ bp = Blueprint("braccio", __name__, url_prefix="/braccio", template_folder="temp
 
 @bp.before_request
 def manage():
+    require_auth(ShapeModuleNameEnum.BRACCIO)
     stop_extensions(Braccio.__name__)
 
 @bp.route("/")

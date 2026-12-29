@@ -20,6 +20,8 @@
 from flask import Blueprint, redirect, render_template, flash, url_for
 
 from tactigon_shapes.extensions.extension import get_interface
+from tactigon_shapes.modules.keys import require_auth
+from tactigon_shapes.modules.keys.models import ShapeModuleNameEnum
 from tactigon_shapes.modules.chords.extension import ChordLLM
 from tactigon_shapes.modules.chords.models import ChordLLMConfig
 
@@ -29,6 +31,7 @@ bp = Blueprint("chord_llm", __name__, url_prefix="/chord-llm", template_folder="
 
 @bp.before_request
 def manage():
+    require_auth(ShapeModuleNameEnum.CHORDS_LLM)
     stop_running_shape()
 
 @bp.route("/")

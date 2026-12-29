@@ -62,6 +62,7 @@ class ShapeModuleNameEnum(str, Enum):
     MQTT = "MQTT"
     ROS2 = "ROS2"
     FILE_MANAGER = "FileManager"
+    OLLAMA = "Ollama"
     SHAPE = "Shape"
 
 @dataclass
@@ -73,9 +74,9 @@ class LicensePayload:
     modules: dict[str, bool]
 
 
-    # @property
-    # def is_expired(self) -> bool:
-    #     return self.expires_at + timedelta(seconds=JWT_LEEWAY_SECONDS) <= datetime.now(timezone.utc)
+    @property
+    def is_expired(self) -> bool:
+        return self.expires_at + timedelta(seconds=JWT_LEEWAY_SECONDS) <= datetime.now(timezone.utc)
     
     @classmethod
     def FromJSON(cls, data: dict):

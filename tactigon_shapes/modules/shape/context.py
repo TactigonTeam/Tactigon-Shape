@@ -36,6 +36,7 @@ from tactigon_shapes.modules.mqtt.extension import MQTT
 from tactigon_shapes.modules.ros2.extension import ROS2
 from tactigon_shapes.modules.file_manager.extension import FileManager
 from tactigon_shapes.modules.chords.extension import ChordLLM, ChordML
+from tactigon_shapes.modules.keys.extension import ShapeAuth
 
 USES_ATTR = "__shape_extension__"
 
@@ -69,6 +70,9 @@ class ShapeContext:
         def decorator(func: Callable):
             @wraps(func)
             def wrapper(*args, **kwargs):
+                auth = ShapeContext.get_extension(ShapeAuth)
+                if auth is None or not auth.check_auth(ext_type.__name__):
+                    raise PermissionError(f"{ext_type.__name__} extension is not authorized")
                 ext = ShapeContext.get_extension(ext_type)
                 if not ext and not ShapeContext._is_extension(ext_type):
                     raise RuntimeError(f"{ext_type.__name__} interface not available")

@@ -281,12 +281,13 @@ class TestExtensionClassNames(unittest.TestCase):
         from tactigon_shapes.modules.chords.extension import ChordLLM, ChordML
         from tactigon_shapes.modules.file_manager.extension import FileManager
         from tactigon_shapes.modules.ironboy.extension import IronBoy
+        from tactigon_shapes.modules.ollama.extension import Ollama
         from tactigon_shapes.modules.ros2.extension import ROS2
         from tactigon_shapes.modules.shape.extension import Shape
         from tactigon_shapes.modules.tskin.extension import TSkin
         from tactigon_shapes.modules.zion.extension import Zion
 
-        classes = [TSkin, Braccio, Zion, ROS2, IronBoy, ChordLLM, ChordML, FileManager, Shape]
+        classes = [TSkin, Braccio, Zion, ROS2, IronBoy, ChordLLM, ChordML, FileManager, Ollama, Shape]
         self.assertEqual({c.__name__ for c in classes}, {m.value for m in ShapeModuleNameEnum})
 
 
