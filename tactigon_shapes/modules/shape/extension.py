@@ -159,7 +159,6 @@ class ShapeWorker(ThreadWorker):
 
 
 class Shape(WorkerExtension[ShapeConfigWrapper, ShapeWorker]):
-    _requires_auth: bool = False
     keyboard: KeyboardController
     current_id: UUID | None = None
     in_flight_log: DebugMessage | None = None
@@ -181,15 +180,15 @@ class Shape(WorkerExtension[ShapeConfigWrapper, ShapeWorker]):
         self.function_list = [("Left arrow", "<left>"), ("Right arrow", "<right>"), ("Up arrow", "<up>"), ("Down arrow", "<down>"), ("Del", "<delete>"), ("Esc", "<esc>"), ("Enter", "<enter>")] + [(F"f{k+1}", F"<f{k+1}>") for k in range(12)]
 
     def load_context(self, app: Flask):
-        ShapeContext.set_extension(ShapeAuth.__name__, get_interface(ShapeAuth, app))
-        ShapeContext.set_extension(TSkin.__name__, get_interface(TSkin, app))
-        ShapeContext.set_extension(Braccio.__name__, get_interface(Braccio, app))
-        ShapeContext.set_extension(Zion.__name__, get_interface(Zion, app))
-        ShapeContext.set_extension(ROS2.__name__, get_interface(ROS2, app))
-        ShapeContext.set_extension(IronBoy.__name__, get_interface(IronBoy, app))
-        ShapeContext.set_extension(FileManager.__name__, get_interface(FileManager, app))
-        ShapeContext.set_extension(ChordLLM.__name__, get_interface(ChordLLM, app))
-        ShapeContext.set_extension(ChordML.__name__, get_interface(ChordML, app))
+        #ShapeContext.set_extension(ShapeAuth.__name__)
+        ShapeContext.set_extension_safe(TSkin.__name__, get_interface(TSkin, app))
+        ShapeContext.set_extension_safe(Braccio.__name__, get_interface(Braccio, app))
+        ShapeContext.set_extension_safe(Zion.__name__, get_interface(Zion, app))
+        ShapeContext.set_extension_safe(ROS2.__name__, get_interface(ROS2, app))
+        ShapeContext.set_extension_safe(IronBoy.__name__, get_interface(IronBoy, app))
+        ShapeContext.set_extension_safe(FileManager.__name__, get_interface(FileManager, app))
+        ShapeContext.set_extension_safe(ChordLLM.__name__, get_interface(ChordLLM, app))
+        ShapeContext.set_extension_safe(ChordML.__name__, get_interface(ChordML, app))
 
     def get_log(self) -> DebugMessage | None:
         if self.in_flight_log:
@@ -380,6 +379,9 @@ class Shape(WorkerExtension[ShapeConfigWrapper, ShapeWorker]):
         file_manager = ShapeContext().get_extension(FileManager)
         chords_llm = ShapeContext().get_extension(ChordLLM)
         chords_ml = ShapeContext().get_extension(ChordML)
+        
+        def blocks_for(ext):
+            return ext.get_shape_blocks() if ext and not ext.disabled else None
 
         return {
             "time_format": [
@@ -389,15 +391,15 @@ class Shape(WorkerExtension[ShapeConfigWrapper, ShapeWorker]):
                 "mod_keys": self.hotkey_list,
                 "func_keys": self.function_list,
             },
-            "tskin": tskin_interface.get_shape_blocks() if tskin_interface else None,
-            "zion": zion_interface.get_shape_blocks() if zion_interface else None,
-            "braccio": braccio_interface.get_shape_blocks() if braccio_interface else None,
-            "ironboy": ironboy_interface.get_shape_blocks() if ironboy_interface else None,
-            "ros2": ros2_interface.get_shape_blocks() if ros2_interface else None,
-            "file_manager": file_manager.get_shape_blocks() if file_manager else None,
-            "chords_llm": chords_llm.get_shape_blocks() if chords_llm else None,
-            "chords_ml": chords_ml.get_shape_blocks() if chords_ml else None,
-            "ollama": Ollama.get_shape_blocks()
+            "tskin": blocks_for(tskin_interface),
+            "zion": blocks_for(zion_interface),
+            "braccio": blocks_for(braccio_interface),
+            "ironboy": blocks_for(ironboy_interface),
+            "ros2": blocks_for(ros2_interface),
+            "file_manager": blocks_for(file_manager),
+            "chords_llm": blocks_for(chords_llm),
+            "chords_ml": blocks_for(chords_ml),
+            "ollama": Ollama.get_shape_blocks() if ShapeAuth().check_auth(Ollama) else None,
         }
     
     def get_speech_block_config(self, tspeechobject: TSpeechObject) -> list:

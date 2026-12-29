@@ -22,7 +22,6 @@ from flask.blueprints import Blueprint
 
 from tactigon_shapes.extensions.extension import get_interface
 from tactigon_shapes.modules.keys import require_auth
-from tactigon_shapes.modules.keys.models import ShapeModuleNameEnum
 from tactigon_shapes.modules.file_manager.extension import FileManager
 from tactigon_shapes.modules.file_manager.models import ItemAlreadyExists, ItemBuilder, DirectoryItem
 from tactigon_shapes.utils.request_utils import get_from_request
@@ -31,7 +30,7 @@ bp = Blueprint('file_manager', __name__, url_prefix="/files",template_folder='te
 
 @bp.before_request
 def manage():
-    return require_auth(ShapeModuleNameEnum.FILE_MANAGER)
+    return require_auth(FileManager)
 
 @bp.route("/")
 def index():

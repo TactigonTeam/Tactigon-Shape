@@ -29,6 +29,11 @@
 
                     {{ key_upload_form(key_files) }}
 
+                    <form action="{{ url_for('keys.delete_keys') }}" method="post" class="w-100"
+                        onsubmit="return confirm('Delete the current Shape keys?');">
+                        <button type="submit" class="btn btn-outline-danger w-100">Delete current keys</button>
+                    </form>
+
                     {% if modules %}
                         <div class="list-group w-100">
                             {% for module, allowed in modules.items() %}

@@ -20,9 +20,8 @@
 
 from platform import system
 from tactigon_shapes.modules.keys.extension import ShapeAuth
-from tactigon_shapes.modules.keys.models import ShapeModuleNameEnum
 from tactigon_shapes.modules.shape.context import ShapeContext
-
+from tactigon_shapes.extensions.extension import get_interface, get_interface_name
 from tactigon_shapes.modules.ollama.extension import Ollama
 from tactigon_shapes.modules.shape.context import ShapeContext
 
@@ -42,7 +41,7 @@ from geventwebsocket.handler import WebSocketHandler
 from tactigon_shapes.config import app_config
 from tactigon_shapes.models import BASE_PATH, TACTIGON_GEAR
 
-from tactigon_shapes.extensions.extension import get_interface
+from tactigon_shapes.extensions.extension import Extension, get_interface
 
 from tactigon_shapes.modules.socketio import Socket, get_socket_app
 from tactigon_shapes.modules.tskin.extension import TSkin
@@ -62,7 +61,7 @@ class TactigonShapes:
     url: str
     port: int
     debug: bool
-
+    
     _app: Flask
 
     def __init__(self, url: str = "localhost", port: int = 5000, debug: bool = False):
@@ -102,20 +101,27 @@ class TactigonShapes:
 
     @staticmethod
     def load_shared_context() -> dict:
+        
+        enabled_extensions = {
+            ext.name: not ext.disabled
+            for ext in current_app.extensions.values()
+            if isinstance(ext, Extension)
+        }
+        
         tskin_interface = get_interface(TSkin)
         braccio_interface = get_interface(Braccio)
         zion_interface = get_interface(Zion)
         ironboy_interface = get_interface(IronBoy)
         chord_llm_interface = get_interface(ChordLLM)
 
-        if tskin_interface:
+        if tskin_interface and not tskin_interface.disabled:
             tskin_config = tskin_interface.tskin_config
             tskin_hand = tskin_interface.tskin_hand
         else:
             tskin_config = None
             tskin_hand = None
 
-        if braccio_interface:
+        if braccio_interface and not braccio_interface.disabled:
             braccio_config = braccio_interface.config
             braccio_status = braccio_interface.running
             braccio_connected = braccio_interface.connected
@@ -124,7 +130,7 @@ class TactigonShapes:
             braccio_config = None
             has_braccio = braccio_status = braccio_connected = False
 
-        if ironboy_interface:
+        if ironboy_interface and not ironboy_interface.disabled:
             ironboy_config = ironboy_interface.config
             ironboy_status = ironboy_interface.running
             ironboy_connected = ironboy_interface.connected
@@ -133,12 +139,12 @@ class TactigonShapes:
             ironboy_config = None
             has_ironboy = ironboy_status = ironboy_connected = False
 
-        if zion_interface:
+        if zion_interface and not zion_interface.disabled:
             zion_config = zion_interface.config
         else:
             zion_config = None
 
-        if chord_llm_interface:
+        if chord_llm_interface and not chord_llm_interface.disabled:
             chord_llm_config = chord_llm_interface.config
         else:
             chord_llm_config = None
@@ -160,7 +166,8 @@ class TactigonShapes:
             has_ironboy=has_ironboy,
             ironboy_status=ironboy_status,
             ironboy_connected=ironboy_connected,
-            chord_llm_config=chord_llm_config
+            chord_llm_config=chord_llm_config,
+            enabled_extensions=enabled_extensions,
         )
 
     
@@ -174,7 +181,7 @@ class TactigonShapes:
 
         with flask_app.app_context():
             
-            ShapeAuth(path.join(BASE_PATH, "config", "keys"), flask_app)
+            ShapeAuth(path.join(BASE_PATH, "config", "keys"))
             self.load_blueprints(flask_app)
 
             flask_app.debug = debug
@@ -196,7 +203,6 @@ class TactigonShapes:
             flask_app.context_processor(self.load_shared_context)                
 
         return flask_app
-
     def initialize_extensions(self, flask_app: Flask, autostart: bool = False):
         extensions = (
             (TSkin, "tskin"),
@@ -217,6 +223,8 @@ class TactigonShapes:
         if shapes_app is None:
             shapes_app = Shape(path.join(BASE_PATH, "config", "shapes"), flask_app)
 
+        ShapeAuth().update_extensions(flask_app)
+
         if shapes_app:
             shapes_app.load_context(flask_app)
 
@@ -225,7 +233,7 @@ class TactigonShapes:
 
         if autostart and shapes_app:
             shapes_app.autostart()
-    
+            
     def serve(self):
         try:
             self._app.logger.info(f"Serving application on {self.address}, port {self.port}")

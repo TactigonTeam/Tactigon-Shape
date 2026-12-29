@@ -1,33 +1,68 @@
 import json
 import logging
-import threading
 from pathlib import Path
-from typing import Any
+from threading import Lock
+from typing import Any, TYPE_CHECKING
 
 import jwt
-from flask import Flask
+from flask import Flask, current_app, has_app_context
 
-from tactigon_shapes.extensions.configurable_extension import ConfigurableExtension
-from tactigon_shapes.models import BASE_PATH
 from tactigon_shapes.modules.keys.models import (
     CONFIG_FILE_NAME,
     JWT_ALGORITHM,
     JWT_REQUIRED_CLAIMS,
     AuthConfig,
-    LicensePayload,
-    ShapeModuleNameEnum,
+    LicensePayload
 )
+
+if TYPE_CHECKING:
+    from tactigon_shapes.extensions.extension import Extension
 
 logger = logging.getLogger(__name__)
 
-class ShapeAuth(ConfigurableExtension[AuthConfig]):
-    _requires_auth: bool = False
+class ShapeAuth:
+    _instance: "ShapeAuth | None" = None
+    _instance_lock = Lock()
+    _config_class = AuthConfig
+    _initialized = False
 
-    def __init__(self, config_path: str, app: Flask | None = None):
+    def __new__(cls, *args, **kwargs):
+        if cls._instance is None:
+            with cls._instance_lock:
+                if cls._instance is None:
+                    cls._instance = super().__new__(cls)
+        return cls._instance
+
+    def __init__(self, config_path: str | None = None):
+        if self._initialized:
+            if config_path is not None and self._config_path != config_path:
+                self._config_path = config_path
+                self.load()
+            return
+
+        if config_path is None:
+            raise RuntimeError("ShapeAuth must be initialized with config_path first.")
+
+        self._initialized = True
+        self._config_path = config_path
+        self._logger = logging.getLogger(self.name)
+        self._config: AuthConfig | None = None
         self._payload: LicensePayload | None = None
         self._error_message: str | None = None
         self._config_error: str | None = None
-        super().__init__(config_path, app)
+        self.load()
+
+    @property
+    def name(self) -> str:
+        return type(self).__name__
+
+    @property
+    def config_file(self) -> str:
+        return str(Path(self._config_path) / CONFIG_FILE_NAME)
+
+    @property
+    def configured(self) -> bool:
+        return self._config is not None and self._config.valid() and self._payload is not None
 
     # modifica questa variabile se vuoi entrare in debug
     @property
@@ -39,13 +74,16 @@ class ShapeAuth(ConfigurableExtension[AuthConfig]):
         return Path(self._config_path)
 
     @property
-    def configured(self) -> bool:
-        return super().configured and self._payload is not None
-
-    @property
     def modules_state(self) -> dict[str, bool]:
-        return {module.value: self.check_auth(module) for module in ShapeModuleNameEnum}
-
+        if not has_app_context():
+            return {}
+        from tactigon_shapes.extensions.extension import Extension
+        return {
+            extension.name: self.check_auth(type(extension))
+            for extension in current_app.extensions.values()
+            if isinstance(extension, Extension)
+        }
+        
     @property
     def error_message(self) -> str | None:
         return self._error_message
@@ -113,28 +151,30 @@ class ShapeAuth(ConfigurableExtension[AuthConfig]):
         self._error_message = message
         self._logger.error("[AUTH] %s", message)
 
-    def check_auth(self, extension_name: ShapeModuleNameEnum | str) -> bool:
-        try:
-            module = ShapeModuleNameEnum(extension_name)
-        except ValueError:
-            self._logger.warning("[AUTH] Unknown extension name: %s", extension_name)
-            return False
-
+    def check_auth(self, extension: type["Extension"]) -> bool:
         if self.ALL_PASS_THROUGH_MODE:
             return True
 
+        extension_name = extension.__name__
+
         if self._payload is None:
-            self._logger.warning("[AUTH] %s denied (%s)", module.value, self._error_message)
+            self._logger.warning("[AUTH] %s denied (%s)", extension_name, self._error_message)
             return False
 
-        return self._payload.modules.get(module.value, False)
+        return self._payload.modules.get(extension_name, False)
 
-    def get_shape_blocks(self) -> dict:
-        return {}
+    def update_extensions(self, app: Flask | None = None) -> None:
+        from tactigon_shapes.extensions.extension import Extension
+
+        target_app = app or current_app
+        for extension in target_app.extensions.values():
+            if isinstance(extension, Extension):
+                extension.disabled = not self.check_auth(type(extension))
 
     def load(self) -> None:
         self.configure(self.load_config())
 
-    def reset(self) -> None:
-        self._config_error = None
-        super().reset()
+    def configure(self, config: AuthConfig | None) -> None:
+        self._config = config
+        self.post_load_config()
+        

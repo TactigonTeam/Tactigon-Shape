@@ -12,7 +12,6 @@
 
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
-from enum import Enum
 from typing import Any
 
 from tactigon_shapes.extensions.extension_config import ExtensionConfig
@@ -51,33 +50,18 @@ class AuthConfig(ExtensionConfig):
             "public_key_file": self.public_key_file,
             "leeway_seconds": self.leeway_seconds,
         }
-        
-class ShapeModuleNameEnum(str, Enum):
-    CHORDS_LLM = "ChordLLM"
-    CHORDS_ML = "ChordML"
-    TSKIN = "TSkin"
-    BRACCIO = "Braccio"
-    IRONBOY = "IronBoy"
-    ZION = "Zion"
-    MQTT = "MQTT"
-    ROS2 = "ROS2"
-    FILE_MANAGER = "FileManager"
-    OLLAMA = "Ollama"
-    SHAPE = "Shape"
 
 @dataclass
 class LicensePayload:
-
     jti: str
     issued_at: datetime
     expires_at: datetime
     modules: dict[str, bool]
 
-
     @property
     def is_expired(self) -> bool:
         return self.expires_at + timedelta(seconds=JWT_LEEWAY_SECONDS) <= datetime.now(timezone.utc)
-    
+
     @classmethod
     def FromJSON(cls, data: dict):
         if type(data["iat"]) is not int or type(data["exp"]) is not int:
@@ -90,10 +74,12 @@ class LicensePayload:
         if not isinstance(raw_modules, dict):
             raise ValueError("module claim must be an object")
 
+        if any(not isinstance(name, str) or not name for name in raw_modules):
+            raise ValueError("module claim keys must be non-empty strings")
+
         return cls(
             jti=data["jti"],
             issued_at=datetime.fromtimestamp(data["iat"], timezone.utc),
             expires_at=datetime.fromtimestamp(data["exp"], timezone.utc),
-            modules={m.value: raw_modules.get(m.value) is True for m in ShapeModuleNameEnum},
+            modules={name: value is True for name, value in raw_modules.items()},
         )
-

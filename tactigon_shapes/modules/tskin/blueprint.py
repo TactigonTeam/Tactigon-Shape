@@ -24,7 +24,6 @@ from flask import Blueprint, render_template, redirect, url_for, request, flash
 
 from tactigon_shapes.extensions.extension import get_interface
 from tactigon_shapes.modules.keys import require_auth
-from tactigon_shapes.modules.keys.models import ShapeModuleNameEnum
 from tactigon_shapes.modules.tskin.extension import DEFAULT_SCORER_CONFIG, DEFAULT_SOCKET_CONFIG, TSkin
 from tactigon_shapes.modules.tskin.models import Hand, SocketConfig
 
@@ -35,7 +34,7 @@ bp = Blueprint('tskin', __name__, url_prefix="/tskin", template_folder="template
 
 @bp.before_request
 def manage():
-    auth_response = require_auth(ShapeModuleNameEnum.TSKIN)
+    auth_response = require_auth(TSkin)
     if auth_response:
         return auth_response
     stop_extensions()

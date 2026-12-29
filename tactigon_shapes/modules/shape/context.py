@@ -70,8 +70,8 @@ class ShapeContext:
         def decorator(func: Callable):
             @wraps(func)
             def wrapper(*args, **kwargs):
-                auth = ShapeContext.get_extension(ShapeAuth)
-                if auth is None or not auth.check_auth(ext_type.__name__):
+                auth = ShapeAuth()
+                if auth is None or not auth.check_auth(ext_type):
                     raise PermissionError(f"{ext_type.__name__} extension is not authorized")
                 ext = ShapeContext.get_extension(ext_type)
                 if not ext and not ShapeContext._is_extension(ext_type):

@@ -31,7 +31,6 @@ from tactigon_shapes.modules.shape.extension import Shape
 
 from tactigon_shapes.modules.shape.extension import ShapeConfig, Program, Shape
 from tactigon_shapes.modules.keys import require_auth
-from tactigon_shapes.modules.keys.models import ShapeModuleNameEnum
 from tactigon_shapes.modules.mqtt.models import MQTTConfig, MQTTSubscription
 from tactigon_shapes.modules.ollama.models import OllamaConfig
 from tactigon_shapes.modules.ros2.models import Ros2Subscription, Ros2Publisher, Ros2ShapeConfig
@@ -42,7 +41,7 @@ bp = Blueprint("shapes", __name__, url_prefix="/shapes", template_folder="templa
 
 @bp.before_request
 def manage():
-    return require_auth(ShapeModuleNameEnum.SHAPE)
+    return require_auth(Shape)
 
 @bp.route("/")
 @bp.route("/<string:program_id>")

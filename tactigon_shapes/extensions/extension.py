@@ -35,15 +35,10 @@ from tactigon_shapes.extensions.extension_config import ExtensionConfig, C
 
 class Extension(ABC, Generic[C]):
     _config_class: type[C]
-    _requires_auth: bool = True
+    disabled: bool = False
+
 
     def __new__(cls, *args, **kwargs):
-        if cls._requires_auth:
-            from tactigon_shapes.modules.keys.extension import ShapeAuth
-
-            auth = get_interface(ShapeAuth)
-            if auth is None or not auth.check_auth(cls.__name__):
-                return None
         return super().__new__(cls)
 
     def __init_subclass__(cls, **kwargs):
@@ -57,9 +52,10 @@ class Extension(ABC, Generic[C]):
 
     def __init__(self, config: C | None = None):
         self._logger = logging.getLogger(self.name)
+        self.disabled = False
         self.configure(config)
         self.post_init()
-    
+        
     @property
     def name(self) -> str:
         return type(self).__name__
