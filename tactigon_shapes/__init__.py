@@ -167,6 +167,7 @@ class TactigonShapes:
     def create_app(self, debug: bool = False):
         flask_app = Flask(__name__, template_folder="templates", static_folder="static")
         flask_app.config.from_object(app_config)
+        flask_app.extensions["tactigon_shapes"] = self
 
         install_connect_gate()
         wait_for_bluetooth()
@@ -177,22 +178,7 @@ class TactigonShapes:
             self.load_blueprints(flask_app)
 
             flask_app.debug = debug
-            TSkin(path.join(BASE_PATH, "config", "tskin"), flask_app)
-            Braccio(path.join(BASE_PATH, "config", "braccio"), flask_app)
-            Zion(path.join(BASE_PATH, "config", "zion"), flask_app)
-            ROS2(path.join(BASE_PATH, "config", "ros2"), flask_app)
-            IronBoy(path.join(BASE_PATH, "config", "ironboy"), flask_app)
-            FileManager(path.join(BASE_PATH, "config", "file_manager"), flask_app)
-            ChordLLM(path.join(BASE_PATH, "config", "chords"), flask_app)
-            ChordML(path.join(BASE_PATH, "config", "chords"), flask_app)
-
-            shapes_app = Shape(path.join(BASE_PATH, "config", "shapes"), flask_app)
-            shapes_app.load_context(flask_app)
-
-            socket_app = Socket(flask_app)
-            socket_app.load_interfaces(flask_app)
-           
-            shapes_app.autostart()
+            self.initialize_extensions(flask_app, autostart=True)
 
             @flask_app.route('/favicon.ico')
             def favicon():
@@ -210,6 +196,35 @@ class TactigonShapes:
             flask_app.context_processor(self.load_shared_context)                
 
         return flask_app
+
+    def initialize_extensions(self, flask_app: Flask, autostart: bool = False):
+        extensions = (
+            (TSkin, "tskin"),
+            (Braccio, "braccio"),
+            (Zion, "zion"),
+            (ROS2, "ros2"),
+            (IronBoy, "ironboy"),
+            (FileManager, "file_manager"),
+            (ChordLLM, "chords"),
+            (ChordML, "chords"),
+        )
+
+        for extension_type, config_name in extensions:
+            if get_interface(extension_type, flask_app) is None:
+                extension_type(path.join(BASE_PATH, "config", config_name), flask_app)
+
+        shapes_app = get_interface(Shape, flask_app)
+        if shapes_app is None:
+            shapes_app = Shape(path.join(BASE_PATH, "config", "shapes"), flask_app)
+
+        if shapes_app:
+            shapes_app.load_context(flask_app)
+
+        socket_app = Socket(flask_app)
+        socket_app.load_interfaces(flask_app)
+
+        if autostart and shapes_app:
+            shapes_app.autostart()
     
     def serve(self):
         try:

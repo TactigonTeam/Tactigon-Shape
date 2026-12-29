@@ -58,6 +58,8 @@ def upload_keys():
             raise RuntimeError("ShapeAuth extension is not initialized.")
         _install_key_pair(archive.stream, auth.config or AuthConfig.default())
         auth.load()
+        tactigon_shapes = current_app.extensions["tactigon_shapes"]
+        tactigon_shapes.initialize_extensions(current_app._get_current_object())
     except (OSError, ValueError, zipfile.BadZipFile, RuntimeError) as error:
         current_app.logger.warning("Unable to install Shape keys: %s", error)
         flash(str(error), "danger")

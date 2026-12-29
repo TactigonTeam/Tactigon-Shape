@@ -181,15 +181,15 @@ class Shape(WorkerExtension[ShapeConfigWrapper, ShapeWorker]):
         self.function_list = [("Left arrow", "<left>"), ("Right arrow", "<right>"), ("Up arrow", "<up>"), ("Down arrow", "<down>"), ("Del", "<delete>"), ("Esc", "<esc>"), ("Enter", "<enter>")] + [(F"f{k+1}", F"<f{k+1}>") for k in range(12)]
 
     def load_context(self, app: Flask):
-        ShapeContext.set_extension_safe(ShapeAuth.__name__, get_interface(ShapeAuth, app))
-        ShapeContext.set_extension_safe(TSkin.__name__, get_interface(TSkin, app))
-        ShapeContext.set_extension_safe(Braccio.__name__, get_interface(Braccio, app))
-        ShapeContext.set_extension_safe(Zion.__name__, get_interface(Zion, app))
-        ShapeContext.set_extension_safe(ROS2.__name__, get_interface(ROS2, app))
-        ShapeContext.set_extension_safe(IronBoy.__name__, get_interface(IronBoy, app))
-        ShapeContext.set_extension_safe(FileManager.__name__, get_interface(FileManager, app))
-        ShapeContext.set_extension_safe(ChordLLM.__name__, get_interface(ChordLLM, app))
-        ShapeContext.set_extension_safe(ChordML.__name__, get_interface(ChordML, app))
+        ShapeContext.set_extension(ShapeAuth.__name__, get_interface(ShapeAuth, app))
+        ShapeContext.set_extension(TSkin.__name__, get_interface(TSkin, app))
+        ShapeContext.set_extension(Braccio.__name__, get_interface(Braccio, app))
+        ShapeContext.set_extension(Zion.__name__, get_interface(Zion, app))
+        ShapeContext.set_extension(ROS2.__name__, get_interface(ROS2, app))
+        ShapeContext.set_extension(IronBoy.__name__, get_interface(IronBoy, app))
+        ShapeContext.set_extension(FileManager.__name__, get_interface(FileManager, app))
+        ShapeContext.set_extension(ChordLLM.__name__, get_interface(ChordLLM, app))
+        ShapeContext.set_extension(ChordML.__name__, get_interface(ChordML, app))
 
     def get_log(self) -> DebugMessage | None:
         if self.in_flight_log:
