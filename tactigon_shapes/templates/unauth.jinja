@@ -1,0 +1,24 @@
+{% extends "base.jinja" %}
+
+{% block body %}
+<div class="container p-3">
+    <div class="card m-auto" style="max-width: 560px;">
+        <div class="card-body text-center">
+            <i class="mi-outlined mi-vpn-key" style="font-size: 80px;"></i>
+            <h4>Modulo non autorizzato</h4>
+            <p class="text-muted">Carica il file ZIP delle chiavi per abilitare i moduli autorizzati.</p>
+
+            <form action="{{ url_for('keys.upload_keys') }}" method="post" enctype="multipart/form-data" class="text-start">
+                <label for="keys_zip" class="form-label">Carica chiave ZIP</label>
+                <div class="input-group">
+                    <input id="keys_zip" name="keys_zip" type="file" accept=".zip" class="form-control" required>
+                    <button type="submit" class="btn btn-primary">Carica chiave ZIP</button>
+                </div>
+                <div class="form-text">Il file deve contenere {{ key_files[0] }} e {{ key_files[1] }}.</div>
+            </form>
+
+            <a href="{{ url_for('keys.index') }}" class="btn btn-link mt-3">Vai alla pagina delle chiavi</a>
+        </div>
+    </div>
+</div>
+{% endblock body %}

@@ -26,6 +26,15 @@
                         </div>
                     {% endif %}
 
+                    <form action="{{ url_for('keys.upload_keys') }}" method="post" enctype="multipart/form-data" class="w-100">
+                        <label for="keys_zip" class="form-label">Carica chiave ZIP</label>
+                        <div class="input-group">
+                            <input id="keys_zip" name="keys_zip" type="file" accept=".zip" class="form-control" required>
+                            <button type="submit" class="btn btn-primary">Carica chiave ZIP</button>
+                        </div>
+                        <div class="form-text">Il file deve contenere {{ key_files[0] }} e {{ key_files[1] }}.</div>
+                    </form>
+
                     {% if modules %}
                         <div class="list-group w-100">
                             {% for module, allowed in modules.items() %}

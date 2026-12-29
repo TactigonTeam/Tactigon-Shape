@@ -33,7 +33,9 @@ bp = Blueprint("zion", __name__, url_prefix="/zion", template_folder="templates"
 
 @bp.before_request
 def manage():
-    require_auth(ShapeModuleNameEnum.ZION)
+    auth_response = require_auth(ShapeModuleNameEnum.ZION)
+    if auth_response:
+        return auth_response
     stop_running_shape()
 
 @bp.route("/")

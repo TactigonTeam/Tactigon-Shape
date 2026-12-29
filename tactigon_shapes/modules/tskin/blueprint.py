@@ -35,7 +35,9 @@ bp = Blueprint('tskin', __name__, url_prefix="/tskin", template_folder="template
 
 @bp.before_request
 def manage():
-    require_auth(ShapeModuleNameEnum.TSKIN)
+    auth_response = require_auth(ShapeModuleNameEnum.TSKIN)
+    if auth_response:
+        return auth_response
     stop_extensions()
 
 @bp.route("add", methods=["GET"])

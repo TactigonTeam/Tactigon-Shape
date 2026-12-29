@@ -21,6 +21,7 @@
 from flask import Blueprint, render_template, redirect, url_for
 
 from tactigon_shapes import __version__
+from tactigon_shapes.modules.keys import get_key_files
 
 
 from tactigon_shapes.utils.request_utils import stop_shape
@@ -31,6 +32,11 @@ bp = Blueprint('main', __name__, template_folder="main")
 
 def index():
     return redirect(url_for("shapes.index"))
+
+
+@bp.route("/unauth", methods=["GET"])
+def unauth():
+    return render_template("unauth.jinja", key_files=get_key_files())
 
 @bp.route("/settings")
 @stop_shape

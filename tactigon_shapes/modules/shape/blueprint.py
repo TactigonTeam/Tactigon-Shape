@@ -42,7 +42,7 @@ bp = Blueprint("shapes", __name__, url_prefix="/shapes", template_folder="templa
 
 @bp.before_request
 def manage():
-    require_auth(ShapeModuleNameEnum.SHAPE)
+    return require_auth(ShapeModuleNameEnum.SHAPE)
 
 @bp.route("/")
 @bp.route("/<string:program_id>")

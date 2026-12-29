@@ -31,7 +31,9 @@ bp = Blueprint("chord_llm", __name__, url_prefix="/chord-llm", template_folder="
 
 @bp.before_request
 def manage():
-    require_auth(ShapeModuleNameEnum.CHORDS_LLM)
+    auth_response = require_auth(ShapeModuleNameEnum.CHORDS_LLM)
+    if auth_response:
+        return auth_response
     stop_running_shape()
 
 @bp.route("/")

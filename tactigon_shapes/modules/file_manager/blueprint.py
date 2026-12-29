@@ -31,7 +31,7 @@ bp = Blueprint('file_manager', __name__, url_prefix="/files",template_folder='te
 
 @bp.before_request
 def manage():
-    require_auth(ShapeModuleNameEnum.FILE_MANAGER)
+    return require_auth(ShapeModuleNameEnum.FILE_MANAGER)
 
 @bp.route("/")
 def index():

@@ -33,7 +33,9 @@ bp = Blueprint("braccio", __name__, url_prefix="/braccio", template_folder="temp
 
 @bp.before_request
 def manage():
-    require_auth(ShapeModuleNameEnum.BRACCIO)
+    auth_response = require_auth(ShapeModuleNameEnum.BRACCIO)
+    if auth_response:
+        return auth_response
     stop_extensions(Braccio.__name__)
 
 @bp.route("/")

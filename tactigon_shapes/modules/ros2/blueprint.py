@@ -25,7 +25,7 @@ bp = Blueprint("ros2", __name__, url_prefix="/ros2", template_folder="templates"
 
 @bp.before_request
 def manage():
-    require_auth(ShapeModuleNameEnum.ROS2)
+    return require_auth(ShapeModuleNameEnum.ROS2)
 
 @bp.route("/")
 def index():
