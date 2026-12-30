@@ -22,11 +22,34 @@ from tactigon_shapes.modules.chords.models import ChordLLMAgentStateEnum, Chords
 
 # ---------- Generated code ---------------
 
+payload = None
+origin_x = None
+origin_y = None
+dest_x = None
+dest_y = None
 direction = None
+
+def pick_place(origin_x, origin_y, dest_x, dest_y):
+    global payload, direction
+    ShapeModule.ros2_publish('/braccio/gripper', BraccioGripper(gripper_state='OPEN'))
+    ShapeModule.ros2_publish('/braccio/move', BraccioMove(x=int(origin_x), y=int(origin_y), z=int(100)))
+    ShapeModule.ros2_publish('/braccio/move', BraccioMove(x=int(origin_x), y=int(origin_y), z=int((-20))))
+    ShapeModule.ros2_publish('/braccio/gripper', BraccioGripper(gripper_state='CLOSE'))
+    ShapeModule.ros2_publish('/braccio/move', BraccioMove(x=int(origin_x), y=int(origin_y), z=int(100)))
+    ShapeModule.ros2_publish('/braccio/move', BraccioMove(x=int(dest_x), y=int(dest_y), z=int(100)))
+    ShapeModule.ros2_publish('/braccio/move', BraccioMove(x=int(dest_x), y=int(dest_y), z=int((-20))))
+    ShapeModule.ros2_publish('/braccio/gripper', BraccioGripper(gripper_state='OPEN'))
+    ShapeModule.ros2_publish('/braccio/move', BraccioMove(x=int(dest_x), y=int(dest_y), z=int(100)))
+    ShapeModule.ros2_publish('/braccio/gripper', BraccioGripper(gripper_state='CLOSE'))
+
+def park():
+    global payload, origin_x, origin_y, dest_x, dest_y, direction
+    ShapeModule.ros2_publish('/braccio/gripper', BraccioGripper(gripper_state='CLOSE'))
+    ShapeModule.ros2_publish('/braccio/move', BraccioMove(x=int(0), y=int(100), z=int(100)))
 
 
 def tactigon_shape_setup():
-    global direction
+    global direction, payload, origin_x, origin_y, dest_x, dest_y
     direction = True
 
 ShapeModule.setup = tactigon_shape_setup
@@ -35,30 +58,13 @@ ShapeModule.setup = tactigon_shape_setup
 # This is the main function that runs your code. Any
 # code blocks you add to this section will be executed.
 def tactigon_shape_function():
-    global direction
+    global direction, payload, origin_x, origin_y, dest_x, dest_y
     if ShapeModule.check_touch("SINGLE_TAP"):
         if direction:
-            ShapeModule.ros2_publish('/braccio/gripper', BraccioGripper(gripper_state='OPEN'))
-            ShapeModule.ros2_publish('/braccio/move', BraccioMove(x=int(0), y=int(100), z=int(100)))
-            ShapeModule.ros2_publish('/braccio/move', BraccioMove(x=int(0), y=int(100), z=int((-20))))
-            ShapeModule.ros2_publish('/braccio/gripper', BraccioGripper(gripper_state='CLOSE'))
-            ShapeModule.ros2_publish('/braccio/move', BraccioMove(x=int(0), y=int(100), z=int(100)))
-            ShapeModule.ros2_publish('/braccio/move', BraccioMove(x=int(100), y=int(0), z=int(100)))
-            ShapeModule.ros2_publish('/braccio/move', BraccioMove(x=int(100), y=int(0), z=int((-20))))
-            ShapeModule.ros2_publish('/braccio/gripper', BraccioGripper(gripper_state='OPEN'))
-            ShapeModule.ros2_publish('/braccio/move', BraccioMove(x=int(100), y=int(0), z=int(100)))
-            ShapeModule.ros2_publish('/braccio/gripper', BraccioGripper(gripper_state='CLOSE'))
+            pick_place(-100, 0, 0, 100)
         else:
-            ShapeModule.ros2_publish('/braccio/gripper', BraccioGripper(gripper_state='OPEN'))
-            ShapeModule.ros2_publish('/braccio/move', BraccioMove(x=int(100), y=int(0), z=int(100)))
-            ShapeModule.ros2_publish('/braccio/move', BraccioMove(x=int(100), y=int(0), z=int((-20))))
-            ShapeModule.ros2_publish('/braccio/gripper', BraccioGripper(gripper_state='CLOSE'))
-            ShapeModule.ros2_publish('/braccio/move', BraccioMove(x=int(100), y=int(0), z=int(100)))
-            ShapeModule.ros2_publish('/braccio/move', BraccioMove(x=int(0), y=int(100), z=int(100)))
-            ShapeModule.ros2_publish('/braccio/move', BraccioMove(x=int(0), y=int(100), z=int((-20))))
-            ShapeModule.ros2_publish('/braccio/gripper', BraccioGripper(gripper_state='OPEN'))
-            ShapeModule.ros2_publish('/braccio/move', BraccioMove(x=int(0), y=int(100), z=int(100)))
-            ShapeModule.ros2_publish('/braccio/gripper', BraccioGripper(gripper_state='CLOSE'))
+            pick_place(0, 100, -100, 0)
+        park()
         direction = not direction
 
     return True
@@ -67,6 +73,13 @@ ShapeModule.function = tactigon_shape_function
 
 
 def tactigon_shape_close():
-    global direction
+    global direction, payload, origin_x, origin_y, dest_x, dest_y
 
 ShapeModule.close = tactigon_shape_close
+
+
+def _braccio_status():
+    global direction, payload, origin_x, origin_y, dest_x, dest_y
+    ShapeModule.debug(payload)
+
+ShapeModule.ros2_register_callback("_braccio_status", _braccio_status)

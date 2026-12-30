@@ -38,7 +38,7 @@
             "id": "7eda6f5bc0a14abc9df6c114ce50b975",
             "name": "Braccio movement",
             "created_on": "2024-09-12T15:00:18.895327",
-            "modified_on": "2026-12-28T15:01:38.989247",
+            "modified_on": "2026-12-30T11:36:56.485125",
             "description": "",
             "readonly": true,
             "autostart": false,
@@ -59,7 +59,15 @@
                         "qos_profile": 10
                     }
                 ],
-                "subscriptions": []
+                "subscriptions": [
+                    {
+                        "topic": "/braccio/status",
+                        "function": "_braccio_status",
+                        "payload_reference": "payload",
+                        "message_type": "BraccioResponse",
+                        "qos_profile": 10
+                    }
+                ]
             },
             "mqtt_config": null
         },
