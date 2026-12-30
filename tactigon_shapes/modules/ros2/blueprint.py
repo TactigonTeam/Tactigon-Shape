@@ -14,12 +14,17 @@
 from flask import Flask, Blueprint, flash, redirect, url_for, render_template, request
 
 from tactigon_shapes.extensions.extension import get_interface
+from tactigon_shapes.modules.keys import require_auth
 from tactigon_shapes.modules.ros2.extension import ROS2
 from tactigon_shapes.modules.ros2.models import Ros2Command
 
 from tactigon_shapes.utils.request_utils import get_from_request
 
 bp = Blueprint("ros2", __name__, url_prefix="/ros2", template_folder="templates")
+
+@bp.before_request
+def manage():
+    return require_auth(ROS2)
 
 @bp.route("/")
 def index():

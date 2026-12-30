@@ -1,4 +1,5 @@
 {
-  "keys_directory": ".",
-  "public_key": ""
+    "jwt_file": "shape.key",
+    "public_key_file": "shape-public.pem",
+    "leeway_seconds": 300
 }

@@ -215,40 +215,52 @@
                 {{ ironboy(ironboy_config) }} | {{tskin(tskin_config)}}
             </div>
         </nav>
-        <!--- Navbar app -->
+<!--- Navbar app -->
         <nav class="navbar bg-tskin">
             <div class="container-fluid">
                 <div>
-                    <a href="{{ url_for('shapes.index') }}" class="btn btn-link text-decoration-none text-light me-5" title="Shapes">
-                        <i class="mi-round mi-extension" style="font-size: 24px"></i>
-                    </a>
-                    <a href="{{ url_for('file_manager.index') }}" class="btn btn-link text-decoration-none text-light" title="File Manager">
-                        <i class="mi-outlined mi-folder-open" style="font-size: 24px"></i>
-                    </a>
+                    {% if enabled_extensions.Shape %}
+                        <a href="{{ url_for('shapes.index') }}" class="btn btn-link text-decoration-none text-light me-5" title="Shapes">
+                            <i class="mi-round mi-extension" style="font-size: 24px"></i>
+                        </a>
+                    {% endif %}
+                    {% if enabled_extensions.FileManager %}
+                        <a href="{{ url_for('file_manager.index') }}" class="btn btn-link text-decoration-none text-light" title="File Manager">
+                            <i class="mi-outlined mi-folder-open" style="font-size: 24px"></i>
+                        </a>
+                    {% endif %}
                     <a href="http://{{ request.host.split(':')[0] }}:8081/" target="_blank" class="btn btn-link text-decoration-none text-light" title="Camera feed">
                         <i class="mi-round mi-videocam" style="font-size: 24px"></i>
                     </a>
-                    <a href="{{ url_for('ros2.index') }}" class="btn btn-link text-decoration-none text-light" title="ROS 2">
-                        <i class="mi-round mi-keyboard-command-key" style="font-size: 24px"></i>
-                    </a>
+                    {% if enabled_extensions.ROS2 %}
+                        <a href="{{ url_for('ros2.index') }}" class="btn btn-link text-decoration-none text-light" title="ROS 2">
+                            <i class="mi-round mi-keyboard-command-key" style="font-size: 24px"></i>
+                        </a>
+                    {% endif %}
                 </div>
                 <div>
-                    <a href="{{ url_for('chord_llm.index') }}" class="btn btn-link text-decoration-none text-light" title="Chords Ai">
-                        <i class="mi-outlined mi-music-note" style="font-size: 24px"></i>
-                    </a>
-                    {% if has_ironboy %}
+                    {% if enabled_extensions.ChordLLM %}
+                        <a href="{{ url_for('chord_llm.index') }}" class="btn btn-link text-decoration-none text-light" title="Chords Ai">
+                            <i class="mi-outlined mi-music-note" style="font-size: 24px"></i>
+                        </a>
+                    {% endif %}
+                    {% if enabled_extensions.IronBoy %}
                         <a href="{{ url_for('ironboy.index') }}" class="btn btn-link text-decoration-none text-light" title="Ironboy">
                             <i class="mi-round mi-smart-toy" style="font-size: 24px"></i>
                         </a>
                     {% endif %}
-                    <a href="{{ url_for('zion.index') }}" class="btn btn-link text-decoration-none text-light" title="Zion cloud">
-                        <i class="mi-outlined mi-cloud" style="font-size: 24px"></i>
-                    </a>
-                    <button class="btn btn-link text-decoration-none text-light" title="Tactigon Skin"
-                        data-bs-toggle="offcanvas" data-bs-target="#panel_device_connection"
-                        aria-controls="offcanvasScrolling">
-                        <img src="{{ url_for('static', filename='images/tactigon.png') }}" width="24" height="24">
-                    </button>
+                    {% if enabled_extensions.Zion %}
+                        <a href="{{ url_for('zion.index') }}" class="btn btn-link text-decoration-none text-light" title="Zion cloud">
+                            <i class="mi-outlined mi-cloud" style="font-size: 24px"></i>
+                        </a>
+                    {% endif %}
+                    {% if enabled_extensions.TSkin %}
+                        <button class="btn btn-link text-decoration-none text-light" title="Tactigon Skin"
+                            data-bs-toggle="offcanvas" data-bs-target="#panel_device_connection"
+                            aria-controls="offcanvasScrolling">
+                            <img src="{{ url_for('static', filename='images/tactigon.png') }}" width="24" height="24">
+                        </button>
+                    {% endif %}
                     <a href="{{ url_for('main.settings') }}" class="btn btn-link text-decoration-none text-light" title="Settings">
                         <i class="mi-round mi-settings" style="font-size: 24px"></i>
                     </a>
@@ -257,8 +269,10 @@
         </nav>
     </div>
 
-    {{ side_panel_right() }}
-
+    {% if enabled_extensions.TSkin %}
+        {{ side_panel_right() }}
+    {% endif %}
+    
     {% with messages = get_flashed_messages(with_categories=true) %}
     {{ popup_message(messages) }}
     {% endwith %}

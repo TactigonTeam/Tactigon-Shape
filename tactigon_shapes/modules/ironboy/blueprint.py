@@ -24,6 +24,7 @@ from bleak import BleakScanner
 from flask import Blueprint, render_template, redirect, url_for, flash
 
 from tactigon_shapes.extensions.extension import get_interface
+from tactigon_shapes.modules.keys import require_auth
 from tactigon_shapes.modules.ironboy.extension import IronBoy
 from tactigon_shapes.modules.ironboy.models import IronBoyConfigWrapper
 
@@ -34,6 +35,9 @@ bp = Blueprint("ironboy", __name__, url_prefix="/ironboy", template_folder="temp
 
 @bp.before_request
 def manage():
+    auth_response = require_auth(IronBoy)
+    if auth_response:
+        return auth_response
     stop_extensions(IronBoy.__name__)
 
 @bp.route("/")

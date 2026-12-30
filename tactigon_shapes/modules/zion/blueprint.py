@@ -21,6 +21,7 @@
 from flask import Blueprint, redirect, render_template, flash, url_for
 
 from tactigon_shapes.extensions.extension import get_interface
+from tactigon_shapes.modules.keys import require_auth
 from tactigon_shapes.modules.zion.extension import Zion
 from tactigon_shapes.modules.zion.models import ZionConfig
 
@@ -31,6 +32,9 @@ bp = Blueprint("zion", __name__, url_prefix="/zion", template_folder="templates"
 
 @bp.before_request
 def manage():
+    auth_response = require_auth(Zion)
+    if auth_response:
+        return auth_response
     stop_running_shape()
 
 @bp.route("/")
