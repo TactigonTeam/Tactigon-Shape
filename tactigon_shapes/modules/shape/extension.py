@@ -54,6 +54,7 @@ from tactigon_shapes.modules.ros2.extension import ROS2
 from tactigon_shapes.modules.ros2.models import Ros2Subscription, RosMessage, get_message_data
 from tactigon_shapes.modules.file_manager.extension import FileManager
 from tactigon_shapes.modules.chords.extension import ChordLLM, ChordML
+from tactigon_shapes.modules.mcp.extension import MCP
 
 IMPORT_FOLDER_NAME = 'import'
 IMPORT_DESCRIPTION = "Please click 'edit code' button and click save to generate the python code."
@@ -192,6 +193,7 @@ class Shape(WorkerExtension[ShapeConfigWrapper, ShapeWorker]):
         ShapeContext.set_extension_safe(FileManager.__name__, get_interface(FileManager, app))
         ShapeContext.set_extension_safe(ChordLLM.__name__, get_interface(ChordLLM, app))
         ShapeContext.set_extension_safe(ChordML.__name__, get_interface(ChordML, app))
+        ShapeContext.set_extension_safe(MCP.__name__, get_interface(MCP, app))
 
     def get_log(self) -> DebugMessage | None:
         if self.in_flight_log:

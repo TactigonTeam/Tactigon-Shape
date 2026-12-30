@@ -50,6 +50,7 @@ from tactigon_shapes.modules.ironboy.extension import IronBoy
 from tactigon_shapes.modules.ros2.extension import ROS2
 from tactigon_shapes.modules.file_manager.extension import FileManager
 from tactigon_shapes.modules.chords.extension import ChordLLM, ChordML
+from tactigon_shapes.modules.mcp.extension import MCP
 
 from tactigon_shapes.utils.extensions import stop_extensions
 from tactigon_shapes.utils.bluetooth import install_connect_gate, wait_for_bluetooth
@@ -82,6 +83,7 @@ class TactigonShapes:
         from tactigon_shapes.modules.ironboy.blueprint import bp as ironboy_bp
         from tactigon_shapes.modules.chords.blueprints.chord_llm import bp as chords_bp
         from tactigon_shapes.modules.file_manager.blueprint import bp as file_manager_bp
+        from tactigon_shapes.modules.mcp.blueprint import bp as mcp_bp
 
         flask_app.register_blueprint(main.bp)
         flask_app.register_blueprint(tskin_bp)
@@ -91,6 +93,7 @@ class TactigonShapes:
         flask_app.register_blueprint(ironboy_bp)
         flask_app.register_blueprint(chords_bp)
         flask_app.register_blueprint(file_manager_bp)
+        flask_app.register_blueprint(mcp_bp)
 
     @staticmethod
     def load_shared_context() -> dict:
@@ -160,6 +163,7 @@ class TactigonShapes:
             FileManager(path.join(BASE_PATH, "config", "file_manager"), flask_app)
             ChordLLM(path.join(BASE_PATH, "config", "chords"), flask_app)
             ChordML(path.join(BASE_PATH, "config", "chords"), flask_app)
+            MCP(path.join(BASE_PATH, "config", "mcp"), flask_app)
 
             shapes_app = Shape(path.join(BASE_PATH, "config", "shapes"), flask_app)
             shapes_app.load_context(flask_app)

@@ -39,6 +39,7 @@ function loadCustomBlocks(data) {
     loadIronBoyBlocks(data.ironboy);
     loadOllamaBlocks(data.ollama);
     loadMQTTBlocks();
+    loadMCPBlocks();
     loadDictionaryBlocks();
     loadCameraBlocks();
     loadChordsBlocks(data.chords_ml, data.chords_llm, data.file_manager);
@@ -1429,6 +1430,185 @@ function loadMQTTBlocks() {
     Blockly.common.defineBlocks(blocksDefinitions);
 }
 
+function loadMCPBlocks() {
+    const blocksDefinitions = Blockly.common.createBlockDefinitionsFromJsonArray([
+        {
+            "type": "mcp_tool",
+            "message0": "MCP tool %1",
+            "args0": [
+                {
+                    "type": "field_input",
+                    "name": "NAME",
+                    "text": "my_tool"
+                }
+            ],
+            "message1": "description %1",
+            "args1": [
+                {
+                    "type": "field_input",
+                    "name": "DESCRIPTION",
+                    "text": ""
+                }
+            ],
+            "message2": "parameters %1",
+            "args2": [
+                {
+                    "type": "input_statement",
+                    "name": "PARAMS",
+                    "check": "mcp_tool_param"
+                }
+            ],
+            "message3": "do %1",
+            "args3": [
+                {
+                    "type": "input_statement",
+                    "name": "BODY"
+                }
+            ],
+            "message4": "return %1",
+            "args4": [
+                {
+                    "type": "input_value",
+                    "name": "RETURN",
+                    "align": "RIGHT"
+                }
+            ],
+            "colour": "#2f8f83",
+            "tooltip": "Define a tool exposed by the MCP server while the shape is running",
+            "helpUrl": ""
+        },
+        {
+            "type": "mcp_tool_param",
+            "message0": "parameter %1 type %2 description %3",
+            "args0": [
+                {
+                    "type": "field_input",
+                    "name": "NAME",
+                    "text": "param"
+                },
+                {
+                    "type": "field_dropdown",
+                    "name": "TYPE",
+                    "options": [
+                        ["text", "str"],
+                        ["number", "float"],
+                        ["integer", "int"],
+                        ["boolean", "bool"],
+                        ["list", "list"],
+                        ["dictionary", "dict"]
+                    ]
+                },
+                {
+                    "type": "field_input",
+                    "name": "DESCRIPTION",
+                    "text": ""
+                }
+            ],
+            "previousStatement": "mcp_tool_param",
+            "nextStatement": "mcp_tool_param",
+            "colour": "#2f8f83",
+            "tooltip": "Tool parameter, usable as a variable inside the tool",
+            "helpUrl": "",
+            "extensions": ["mcp_tool_param_variable"]
+        }
+    ]);
+
+    if (!Blockly.Extensions.isRegistered('mcp_tool_param_variable')) {
+        Blockly.Extensions.register('mcp_tool_param_variable', function () {
+            this.getField('NAME').setValidator(mcpParamNameValidator);
+            this.setOnChange(function (e) {
+                if (this.isInFlyout || this.workspace.isFlyout) {
+                    return;
+                }
+                if (e.type === Blockly.Events.BLOCK_CREATE && e.ids.includes(this.id)) {
+                    onMCPParamCreated(this);
+                } else if (e.type === Blockly.Events.BLOCK_CHANGE && e.blockId === this.id && e.element === 'field' && e.name === 'NAME') {
+                    syncMCPParamVariable(this, e.oldValue, e.newValue);
+                }
+            });
+        });
+    }
+
+    Blockly.common.defineBlocks(blocksDefinitions);
+}
+
+function mcpParamNameValidator(name) {
+    const clean = name.trim().replace(/[^A-Za-z0-9_]/g, '_');
+    if (!clean) {
+        return null;
+    }
+    return /^[0-9]/.test(clean) ? `_${clean}` : clean;
+}
+
+function otherMCPParamUses(block, name) {
+    return block.workspace.getBlocksByType('mcp_tool_param', false)
+        .some((b) => b !== block && b.getFieldValue('NAME').toLowerCase() === name.toLowerCase());
+}
+
+function onMCPParamCreated(block) {
+    // A new parameter gets a name no other parameter uses, so each one has its own variable.
+    const base = block.getFieldValue('NAME');
+    let name = base;
+    for (let i = 2; otherMCPParamUses(block, name); i++) {
+        name = `${base}${i}`;
+    }
+    if (name !== base) {
+        block.setFieldValue(name, 'NAME');  // fires a change event: syncMCPParamVariable creates the variable
+    } else if (!block.workspace.getVariable(name)) {
+        block.workspace.createVariable(name);
+    }
+}
+
+function syncMCPParamVariable(block, oldName, newName) {
+    // Keep one workspace variable per parameter name, so `get <param>` blocks can be used in the tool body.
+    const ws = block.workspace;
+    const oldVar = oldName ? ws.getVariable(oldName) : null;
+    const newVar = ws.getVariable(newName);
+    const oldShared = !oldVar || otherMCPParamUses(block, oldName);
+
+    if (oldVar && oldVar === newVar) {
+        if (oldVar.name !== newName) {
+            ws.renameVariableById(oldVar.getId(), newName);  // case change only
+        }
+        return;
+    }
+
+    if (!newVar && !oldShared) {
+        const tool = block.getRootBlock();
+        const usedOnlyHere = ws.getVariableUsesById(oldVar.getId()).every((b) => b.getRootBlock() === tool);
+        if (usedOnlyHere) {
+            // Rename the parameter's variable, and with it every `get`/`set` block that uses it.
+            ws.renameVariableById(oldVar.getId(), newName);
+            return;
+        }
+    }
+
+    if (!newVar) {
+        ws.createVariable(newName);
+    }
+    if (!oldShared && ws.getVariableUsesById(oldVar.getId()).length === 0) {
+        ws.deleteVariableById(oldVar.getId());
+    }
+}
+
+function getMCPToolParams(block) {
+    const params = [];
+    let param = block.getInputTargetBlock('PARAMS');
+
+    while (param) {
+        if (param.type === 'mcp_tool_param' && param.isEnabled()) {
+            params.push(param);
+        }
+        param = param.getNextBlock();
+    }
+
+    return params;
+}
+
+function mcpToolName(block) {
+    return block.getFieldValue('NAME').trim().replace(/[^A-Za-z0-9_]/g, '_');
+}
+
 function loadCameraBlocks() {
     const blocksDefinitions = Blockly.common.createBlockDefinitionsFromJsonArray([
         {
@@ -1744,6 +1924,8 @@ import logging
 import pandas as pd
 from numbers import Number
 from datetime import datetime
+from typing import Annotated
+from pydantic import Field
 from pynput.keyboard import HotKey
 from std_msgs.msg import String, Int16, Int32, UInt16, UInt32, Bool, Byte, Float32, Float64, Int8, UInt8, Int64, UInt64, ColorRGBA
 from braccio_ros_msgs.msg import BraccioCommand, BraccioMove, BraccioWrist, BraccioGripper, BraccioHome, BraccioOn, BraccioOff, BraccioResponse
@@ -1837,6 +2019,7 @@ function defineCustomGenerators() {
     defineIronBoyGenerators();
     defineOllamaAIGenerators();
     defineMQTTGenerators();
+    defineMCPGenerators();
     defineCameraGenerators();
     defineChordsGenerators();
 }
@@ -2309,6 +2492,51 @@ function defineMQTTGenerators() {
         const code = `ShapeModule.mqtt_unregister()\n`
         return code;
     }
+}
+
+function defineMCPGenerators() {
+    python.pythonGenerator.forBlock['mcp_tool'] = function (block, generator) {
+        const tool_name = mcpToolName(block);
+        const function_name = `mcp_tool_${tool_name}`;
+        const description = block.getFieldValue('DESCRIPTION').trim();
+        const params = getMCPToolParams(block);
+        const param_vars = params.map((p) => block.workspace.getVariable(p.getFieldValue('NAME')));
+        const param_ids = param_vars.filter((v) => v).map((v) => v.getId());
+
+        const args = params.map((p, i) => {
+            const name = param_vars[i] ? generator.getVariableName(param_vars[i].getId()) : p.getFieldValue('NAME');
+            const type = p.getFieldValue('TYPE');
+            const param_description = p.getFieldValue('DESCRIPTION').trim();
+
+            if (param_description) {
+                return `${name}: Annotated[${type}, Field(description=${JSON.stringify(param_description)})]`;
+            }
+            return `${name}: ${type}`;
+        }).join(', ');
+
+        let variables = block.workspace.getAllVariables()
+            .filter((v) => !param_ids.includes(v.getId()))
+            .map((v) => generator.getVariableName(v.getId()))
+            .join(', ');
+
+        if (variables.length > 0) {
+            variables = `${generator.INDENT}global ${variables}\n`;
+        }
+
+        const statements_body = generator.statementToCode(block, 'BODY');
+        const return_value = generator.valueToCode(block, 'RETURN', python.Order.NONE) || 'None';
+
+        const code = `def ${function_name}(${args}):\n` +
+            variables +
+            statements_body +
+            `${generator.INDENT}return ${return_value}\n\n` +
+            `ShapeModule.mcp_register_tool("${tool_name}", ${JSON.stringify(description)}, ${function_name})\n\n`;
+        return code;
+    };
+
+    python.pythonGenerator.forBlock['mcp_tool_param'] = function () {
+        return '';
+    };
 }
 
 function defineChordsGenerators() {

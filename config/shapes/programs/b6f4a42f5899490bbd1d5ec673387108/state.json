@@ -1,0 +1,651 @@
+{
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "tactigon_shape_setup",
+        "id": "~~2wvDqbV5eWsT]N~b!w",
+        "x": 30,
+        "y": 30,
+        "deletable": false
+      },
+      {
+        "type": "tactigon_shape_function",
+        "id": "ho}k7GB0;J9uNB`qOw$~",
+        "x": 30,
+        "y": 150,
+        "deletable": false
+      },
+      {
+        "type": "tactigon_shape_close",
+        "id": "z0~P]k+#{x3{e4PP*6Ed",
+        "x": 30,
+        "y": 300,
+        "deletable": false
+      },
+      {
+        "type": "mcp_tool",
+        "id": ")q_`#Sv{UYiA4!SS#(-O",
+        "x": 450,
+        "y": -70,
+        "fields": {
+          "NAME": "camera",
+          "DESCRIPTION": "Questo tool e' capace di trovare le coordinate x, y di un oggetto ripreso dalla telecamera"
+        },
+        "inputs": {
+          "PARAMS": {
+            "block": {
+              "type": "mcp_tool_param",
+              "id": "F^r_+CB%|#rp4EtA#@Zz",
+              "fields": {
+                "NAME": "obj_name",
+                "TYPE": "str",
+                "DESCRIPTION": "Nome dell'oggetto da cercare"
+              }
+            }
+          },
+          "BODY": {
+            "block": {
+              "type": "tactigon_shape_debug",
+              "id": "Z9k.{:C{R_2Fs~wCj3Y-",
+              "inputs": {
+                "TEXT": {
+                  "shadow": {
+                    "type": "text",
+                    "id": "ujR[QtmGAByO*NL+oc6L",
+                    "fields": {
+                      "TEXT": "Message"
+                    }
+                  },
+                  "block": {
+                    "type": "variables_get",
+                    "id": "5BEPgjR9/oo/.])l%b*K",
+                    "fields": {
+                      "VAR": {
+                        "id": "*!@kyAu:9wh--iig@mj5"
+                      }
+                    }
+                  }
+                }
+              },
+              "next": {
+                "block": {
+                  "type": "variables_set",
+                  "id": "7G(Xvq%mx-HyyY7q.hW4",
+                  "fields": {
+                    "VAR": {
+                      "id": "4Kwpm(wIR^eaU:^Adomp"
+                    }
+                  },
+                  "inputs": {
+                    "VALUE": {
+                      "block": {
+                        "type": "dict_builder",
+                        "id": ":_wO1.87qu{w2#(!2_ZL",
+                        "inputs": {
+                          "PAIRS": {
+                            "block": {
+                              "type": "dict_pair",
+                              "id": "MR|[SnrE(MQ^LCv^1||X",
+                              "inputs": {
+                                "dict_key": {
+                                  "shadow": {
+                                    "type": "text",
+                                    "id": "OF17MOZ.Z_]Mw|Szj]Mj",
+                                    "fields": {
+                                      "TEXT": "x"
+                                    }
+                                  }
+                                },
+                                "dict_value": {
+                                  "shadow": {
+                                    "type": "text",
+                                    "id": "fKA4bIP`s?I53L.]ql;7",
+                                    "fields": {
+                                      "TEXT": "value"
+                                    }
+                                  },
+                                  "block": {
+                                    "type": "math_number",
+                                    "id": "Hd=[jA1x.Zd,*.yAo)kU",
+                                    "fields": {
+                                      "NUM": 20
+                                    }
+                                  }
+                                }
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "dict_pair",
+                                  "id": "-8xbH67`HQg1ASeYEguE",
+                                  "inputs": {
+                                    "dict_key": {
+                                      "shadow": {
+                                        "type": "text",
+                                        "id": "wS5@pI_+z3xOxvT6(,ps",
+                                        "fields": {
+                                          "TEXT": "y"
+                                        }
+                                      }
+                                    },
+                                    "dict_value": {
+                                      "shadow": {
+                                        "type": "text",
+                                        "id": "fKA4bIP`s?I53L.]ql;7",
+                                        "fields": {
+                                          "TEXT": "value"
+                                        }
+                                      },
+                                      "block": {
+                                        "type": "math_number",
+                                        "id": "#U,JAZdj*!BpT!%F|S.D",
+                                        "fields": {
+                                          "NUM": 50
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "RETURN": {
+            "block": {
+              "type": "variables_get",
+              "id": "o}SdN3e)2PU)!emIk8#:",
+              "fields": {
+                "VAR": {
+                  "id": "4Kwpm(wIR^eaU:^Adomp"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "mcp_tool",
+        "id": "s[QKl0g1,P-(fk`{m-Xi",
+        "x": 450,
+        "y": 250,
+        "fields": {
+          "NAME": "prendi_oggetto",
+          "DESCRIPTION": "Questo tool e' capace di muovere il braccio robotico, date due coordinate x, y e prendere un oggetto"
+        },
+        "inputs": {
+          "PARAMS": {
+            "block": {
+              "type": "mcp_tool_param",
+              "id": "o$3obfa(-E5]*o+uaCUK",
+              "fields": {
+                "NAME": "x",
+                "TYPE": "int",
+                "DESCRIPTION": "Coordinata x in cui si trova l'oggetto"
+              },
+              "next": {
+                "block": {
+                  "type": "mcp_tool_param",
+                  "id": "4)1z~eRlmO5ye?IioS``",
+                  "fields": {
+                    "NAME": "y",
+                    "TYPE": "int",
+                    "DESCRIPTION": "Coordinata y in cui si trova l'oggetto"
+                  }
+                }
+              }
+            }
+          },
+          "BODY": {
+            "block": {
+              "type": "tactigon_shape_debug",
+              "id": "|%m^fpAo@*t$;%y][7`H",
+              "inputs": {
+                "TEXT": {
+                  "shadow": {
+                    "type": "text",
+                    "id": "(=F7.j]jzT1F*PeKei.V",
+                    "fields": {
+                      "TEXT": "Message"
+                    }
+                  },
+                  "block": {
+                    "type": "variables_get",
+                    "id": ").V{s{mp[RxTmiS+X#Do",
+                    "fields": {
+                      "VAR": {
+                        "id": "mIdO|h0Z.e%HR)q+Ii3i"
+                      }
+                    }
+                  }
+                }
+              },
+              "next": {
+                "block": {
+                  "type": "tactigon_shape_debug",
+                  "id": "k]=)Yj:8%*#03YEU=((~",
+                  "inputs": {
+                    "TEXT": {
+                      "shadow": {
+                        "type": "text",
+                        "id": "(=F7.j]jzT1F*PeKei.V",
+                        "fields": {
+                          "TEXT": "Message"
+                        }
+                      },
+                      "block": {
+                        "type": "variables_get",
+                        "id": "lwGA()pvuC33LgOv]6bl",
+                        "fields": {
+                          "VAR": {
+                            "id": "[GpoW+pGxFCyy3Nqa-yX"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "ros2_publish",
+                      "id": "Vyy37MK|]$53f[BJ1}q)",
+                      "inputs": {
+                        "message_type": {
+                          "shadow": {
+                            "type": "ros2_message_String",
+                            "id": "I3#=jHbMqJd#`R@Z]aXN",
+                            "inputs": {
+                              "data": {
+                                "shadow": {
+                                  "type": "text",
+                                  "id": "0Uc^vn1H}/XODGd7GbT|",
+                                  "fields": {
+                                    "TEXT": ""
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "block": {
+                            "type": "ros2_message_BraccioMove",
+                            "id": "L|zp4haW|(IRX(Zp-a63",
+                            "inputs": {
+                              "x": {
+                                "shadow": {
+                                  "type": "math_number",
+                                  "id": "@]Tzy@~4z`HDW[Far`jJ",
+                                  "fields": {
+                                    "NUM": 0
+                                  }
+                                },
+                                "block": {
+                                  "type": "variables_get",
+                                  "id": "^ut9dmpa;~rHt^dk$g8^",
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "mIdO|h0Z.e%HR)q+Ii3i"
+                                    }
+                                  }
+                                }
+                              },
+                              "y": {
+                                "shadow": {
+                                  "type": "math_number",
+                                  "id": "-.|Ozi]-Gq38*T.=P9$;",
+                                  "fields": {
+                                    "NUM": 100
+                                  }
+                                },
+                                "block": {
+                                  "type": "variables_get",
+                                  "id": "NUXtE%1Dibg)]so?Oi3#",
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "[GpoW+pGxFCyy3Nqa-yX"
+                                    }
+                                  }
+                                }
+                              },
+                              "z": {
+                                "shadow": {
+                                  "type": "math_number",
+                                  "id": "s=0:P8!jbdc9WuA~NA:m",
+                                  "fields": {
+                                    "NUM": 100
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "topic": {
+                          "shadow": {
+                            "type": "text",
+                            "id": "t~Ws3Dv~DKPmx-AuP6$m",
+                            "fields": {
+                              "TEXT": "/braccio/move"
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "ros2_publish",
+                          "id": "Bpt+BD}=y;f0Th4+t}eW",
+                          "inputs": {
+                            "message_type": {
+                              "shadow": {
+                                "type": "ros2_message_String",
+                                "id": "I3#=jHbMqJd#`R@Z]aXN",
+                                "inputs": {
+                                  "data": {
+                                    "shadow": {
+                                      "type": "text",
+                                      "id": "0Uc^vn1H}/XODGd7GbT|",
+                                      "fields": {
+                                        "TEXT": ""
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "block": {
+                                "type": "ros2_message_BraccioGripper",
+                                "id": "-mWS0jw|AC=@C%=dq8.b",
+                                "fields": {
+                                  "gripper_state": "OPEN"
+                                }
+                              }
+                            },
+                            "topic": {
+                              "shadow": {
+                                "type": "text",
+                                "id": "GI/Ar#G9Am~pFs9%OS*G",
+                                "fields": {
+                                  "TEXT": "/braccio/gripper"
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "ros2_publish",
+                              "id": "cL2;vDa{$I8X#c$K1^uX",
+                              "inputs": {
+                                "message_type": {
+                                  "shadow": {
+                                    "type": "ros2_message_String",
+                                    "id": "I3#=jHbMqJd#`R@Z]aXN",
+                                    "inputs": {
+                                      "data": {
+                                        "shadow": {
+                                          "type": "text",
+                                          "id": "0Uc^vn1H}/XODGd7GbT|",
+                                          "fields": {
+                                            "TEXT": ""
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "block": {
+                                    "type": "ros2_message_BraccioMove",
+                                    "id": ".2wI{b$@v5rbn7uUpxj4",
+                                    "inputs": {
+                                      "x": {
+                                        "shadow": {
+                                          "type": "math_number",
+                                          "id": "@]Tzy@~4z`HDW[Far`jJ",
+                                          "fields": {
+                                            "NUM": 0
+                                          }
+                                        },
+                                        "block": {
+                                          "type": "variables_get",
+                                          "id": "32u[f./FY%oYg$~R%oJv",
+                                          "fields": {
+                                            "VAR": {
+                                              "id": "mIdO|h0Z.e%HR)q+Ii3i"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "y": {
+                                        "shadow": {
+                                          "type": "math_number",
+                                          "id": "-.|Ozi]-Gq38*T.=P9$;",
+                                          "fields": {
+                                            "NUM": 100
+                                          }
+                                        },
+                                        "block": {
+                                          "type": "variables_get",
+                                          "id": "lFtMN;y6k5aKJ2JlP[`0",
+                                          "fields": {
+                                            "VAR": {
+                                              "id": "[GpoW+pGxFCyy3Nqa-yX"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "z": {
+                                        "shadow": {
+                                          "type": "math_number",
+                                          "id": "{tb}dC1N#u:QdOOMsSVh",
+                                          "fields": {
+                                            "NUM": 0
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "topic": {
+                                  "shadow": {
+                                    "type": "text",
+                                    "id": "3`8Tzs^DQ{).u*Gu@M0P",
+                                    "fields": {
+                                      "TEXT": "/braccio/move"
+                                    }
+                                  }
+                                }
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "ros2_publish",
+                                  "id": "tC7K}C8H7M28=;H4KFF@",
+                                  "inputs": {
+                                    "message_type": {
+                                      "shadow": {
+                                        "type": "ros2_message_String",
+                                        "id": "I3#=jHbMqJd#`R@Z]aXN",
+                                        "inputs": {
+                                          "data": {
+                                            "shadow": {
+                                              "type": "text",
+                                              "id": "0Uc^vn1H}/XODGd7GbT|",
+                                              "fields": {
+                                                "TEXT": ""
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "block": {
+                                        "type": "ros2_message_BraccioGripper",
+                                        "id": "fFoo(FRmUR)OaehfuD}T",
+                                        "fields": {
+                                          "gripper_state": "CLOSE"
+                                        }
+                                      }
+                                    },
+                                    "topic": {
+                                      "shadow": {
+                                        "type": "text",
+                                        "id": "txhqm,MG)iu%qNjL|VD8",
+                                        "fields": {
+                                          "TEXT": "/braccio/gripper"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "next": {
+                                    "block": {
+                                      "type": "ros2_publish",
+                                      "id": "tVH#D#xz*V~t9L$2nv{w",
+                                      "inputs": {
+                                        "message_type": {
+                                          "shadow": {
+                                            "type": "ros2_message_String",
+                                            "id": "I3#=jHbMqJd#`R@Z]aXN",
+                                            "inputs": {
+                                              "data": {
+                                                "shadow": {
+                                                  "type": "text",
+                                                  "id": "0Uc^vn1H}/XODGd7GbT|",
+                                                  "fields": {
+                                                    "TEXT": ""
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "block": {
+                                            "type": "ros2_message_BraccioMove",
+                                            "id": "4ijZ3DG+$2AG(lr/t);*",
+                                            "inputs": {
+                                              "x": {
+                                                "shadow": {
+                                                  "type": "math_number",
+                                                  "id": "@]Tzy@~4z`HDW[Far`jJ",
+                                                  "fields": {
+                                                    "NUM": 0
+                                                  }
+                                                },
+                                                "block": {
+                                                  "type": "variables_get",
+                                                  "id": "i}Jz*X$?mYSKyBnq5A^o",
+                                                  "fields": {
+                                                    "VAR": {
+                                                      "id": "mIdO|h0Z.e%HR)q+Ii3i"
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "y": {
+                                                "shadow": {
+                                                  "type": "math_number",
+                                                  "id": "-.|Ozi]-Gq38*T.=P9$;",
+                                                  "fields": {
+                                                    "NUM": 100
+                                                  }
+                                                },
+                                                "block": {
+                                                  "type": "variables_get",
+                                                  "id": "HO6-J*CGjBuD=PXMw51m",
+                                                  "fields": {
+                                                    "VAR": {
+                                                      "id": "[GpoW+pGxFCyy3Nqa-yX"
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "z": {
+                                                "shadow": {
+                                                  "type": "math_number",
+                                                  "id": "A75PP-}Kw/JO1Zh|ed(d",
+                                                  "fields": {
+                                                    "NUM": 100
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "topic": {
+                                          "shadow": {
+                                            "type": "text",
+                                            "id": "j-6~^g|2~vR(i-HPDY04",
+                                            "fields": {
+                                              "TEXT": "/braccio/move"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "RETURN": {
+            "block": {
+              "type": "variables_get",
+              "id": "2R1dsLXPM_Fbra`Eu6H6",
+              "fields": {
+                "VAR": {
+                  "id": "v,i^}QnVF}SH%Bb8Z)wK"
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "variables": [
+    {
+      "name": "a",
+      "id": "4LMN_59cuO;mZe%n9[{J"
+    },
+    {
+      "name": "b",
+      "id": "A.ERxw[A/ad`({nQ2p4$"
+    },
+    {
+      "name": "ris_somma",
+      "id": "6)iDmJp{72c$ZyNL7be^"
+    },
+    {
+      "name": "topic",
+      "id": "eopA(~Jp/{79KEepsRLY"
+    },
+    {
+      "name": "msg",
+      "id": "VTe|A_i!s0j#8Bn`j`oV"
+    },
+    {
+      "name": "obj_name",
+      "id": "*!@kyAu:9wh--iig@mj5"
+    },
+    {
+      "name": "coords",
+      "id": "4Kwpm(wIR^eaU:^Adomp"
+    },
+    {
+      "name": "x",
+      "id": "mIdO|h0Z.e%HR)q+Ii3i"
+    },
+    {
+      "name": "y",
+      "id": "[GpoW+pGxFCyy3Nqa-yX"
+    },
+    {
+      "name": "res",
+      "id": "v,i^}QnVF}SH%Bb8Z)wK"
+    }
+  ]
+}

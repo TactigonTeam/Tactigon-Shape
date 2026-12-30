@@ -35,6 +35,7 @@ from tactigon_shapes.modules.mqtt.extension import MQTT
 from tactigon_shapes.modules.ros2.extension import ROS2
 from tactigon_shapes.modules.zion.extension import Zion
 from tactigon_shapes.modules.chords.extension import ChordLLM, ChordML
+from tactigon_shapes.modules.mcp.extension import MCP
 from tactigon_shapes.modules.shape.context import ShapeContext, USES_ATTR
 from tactigon_shapes.extensions.extension import Extension
 from tactigon_shapes.modules.tskin.models import Gesture
@@ -197,6 +198,11 @@ class ShapeModule:
     @ShapeContext.uses(MQTT)
     def mqtt_register(mqtt: MQTT):
         mqtt.register()
+
+    @staticmethod
+    @ShapeContext.uses(MCP)
+    def mcp_register_tool(mcp: MCP, name: str, description: str, function: Callable):
+        ShapeContext.register_mcp_tool(name, description, function)
 
     @staticmethod
     @ShapeContext.uses(MQTT)

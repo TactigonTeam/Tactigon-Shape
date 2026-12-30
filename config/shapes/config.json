@@ -133,6 +133,35 @@
                 "subscriptions": []
             },
             "mqtt_config": null
+        },
+        {
+            "id": "b6f4a42f5899490bbd1d5ec673387108",
+            "name": "test mcp",
+            "created_on": "2026-12-29T16:12:44.892823",
+            "modified_on": "2026-12-29T16:13:39.438315",
+            "description": "",
+            "readonly": false,
+            "autostart": false,
+            "prompt": "",
+            "knowledge_base": "",
+            "ollama_config": null,
+            "ros2_config": {
+                "node_name": "test mcp",
+                "publishers": [
+                    {
+                        "topic": "/braccio/move",
+                        "message_type": "BraccioMove",
+                        "qos_profile": 10
+                    },
+                    {
+                        "topic": "/braccio/gripper",
+                        "message_type": "BraccioGripper",
+                        "qos_profile": 10
+                    }
+                ],
+                "subscriptions": []
+            },
+            "mqtt_config": null
         }
     ]
 }

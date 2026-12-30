@@ -11,3 +11,4 @@ tactigon-ironboy==1.0.1
 paho-mqtt==2.1.0
 httpx
 PyJWT[crypto]==2.10.1
+mcp==2.4.1

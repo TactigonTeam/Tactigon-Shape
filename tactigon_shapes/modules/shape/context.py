@@ -35,6 +35,7 @@ from tactigon_shapes.modules.mqtt.extension import MQTT
 from tactigon_shapes.modules.ros2.extension import ROS2
 from tactigon_shapes.modules.file_manager.extension import FileManager
 from tactigon_shapes.modules.chords.extension import ChordLLM, ChordML
+from tactigon_shapes.modules.mcp.extension import MCP
 
 USES_ATTR = "__shape_extension__"
 
@@ -45,6 +46,7 @@ class ShapeContext:
     _extensions: dict[str, Extension | None] = {}
     _ros2_callbacks: dict[str, Callable] = {}
     _mqtt_callbacks: dict[str, Callable] = {}
+    _mcp_tools: dict[str, tuple[str, Callable]] = {}
     _loaded: set[type[Extension]] = set()
 
     keyboard: KeyboardController = KeyboardController()
@@ -183,6 +185,10 @@ class ShapeContext:
             callback()
 
     @staticmethod
+    def register_mcp_tool(name: str, description: str, function: Callable):
+        ShapeContext._mcp_tools[name] = (description, function)
+
+    @staticmethod
     def mark_loaded(ext_type: type[Extension]):
         ShapeContext._loaded.add(ext_type)
 
@@ -221,6 +227,12 @@ class ShapeContext:
             ShapeContext.mark_loaded(IronBoy)
             ironboy.start()
 
+        mcp = ShapeContext.get_extension(MCP)
+        if needed(MCP) and mcp and mcp.running:
+            ShapeContext.mark_loaded(MCP)
+            for name, (description, function) in ShapeContext._mcp_tools.items():
+                mcp.add_tool(function, name=name, description=description or None)
+
     @staticmethod
     def clear():
         loaded = ShapeContext._loaded
@@ -245,6 +257,12 @@ class ShapeContext:
         ironboy = ShapeContext.get_extension(IronBoy)
         if ironboy and IronBoy in loaded and ironboy.configured:
             ironboy.stop()
+
+        mcp = ShapeContext.get_extension(MCP)
+        if mcp and MCP in loaded:
+            for name in ShapeContext._mcp_tools:
+                mcp.remove_tool(name)
+        ShapeContext._mcp_tools.clear()
 
         while True:
             try:
