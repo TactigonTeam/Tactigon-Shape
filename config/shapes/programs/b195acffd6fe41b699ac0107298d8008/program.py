@@ -12,11 +12,11 @@ from numbers import Number
 from datetime import datetime
 from pynput.keyboard import HotKey
 from std_msgs.msg import String, Int16, Int32, UInt16, UInt32, Bool, Byte, Float32, Float64, Int8, UInt8, Int64, UInt64, ColorRGBA
+from braccio_ros_msgs.msg import BraccioCommand, BraccioMove, BraccioWrist, BraccioGripper, BraccioHome, BraccioOn, BraccioOff, BraccioResponse
 from tactigon_ironboy.models import IronBoyCommand
 from tactigon_shapes.modules.shape.module import ShapeModule
 from tactigon_shapes.modules.shape.queue import LoggingQueue
 from tactigon_shapes.modules.tskin.models import HotWord
-from tactigon_shapes.modules.braccio.models import Wrist, Gripper
 from tactigon_shapes.modules.zion.models import Scope, AlarmSeverity, AlarmSearchStatus
 from tactigon_shapes.modules.chords.models import ChordLLMAgentStateEnum, ChordsMLModelStateEnum
 
@@ -49,23 +49,23 @@ def tactigon_shape_function():
     if ShapeModule.check_gesture("up"):
         pos_z = 100
         can_move = True
-    elif ShapeModule.check_gesture("up"):
+    elif ShapeModule.check_gesture("down"):
         pos_z = -20
         can_move = True
-    elif ShapeModule.check_gesture("up"):
+    elif ShapeModule.check_gesture("twist"):
         pos_wrist = not pos_wrist
         if pos_wrist:
-            ShapeModule.braccio_wrist(Wrist['HORIZONTAL'])
+            ShapeModule.ros2_publish('/braccio/wrist', BraccioWrist(wrist_state='HORIZONTAL'))
         else:
-            ShapeModule.braccio_wrist(Wrist['VERTICAL'])
+            ShapeModule.ros2_publish('/braccio/wrist', BraccioWrist(wrist_state='VERTICAL'))
     elif ShapeModule.check_touch("SINGLE_TAP"):
         pos_gripper = not pos_gripper
         if pos_gripper:
-            ShapeModule.braccio_gripper(Gripper['OPEN'])
+            ShapeModule.ros2_publish('/braccio/gripper', BraccioGripper(gripper_state='OPEN'))
         else:
-            ShapeModule.braccio_gripper(Gripper['CLOSE'])
+            ShapeModule.ros2_publish('/braccio/gripper', BraccioGripper(gripper_state='CLOSE'))
     if can_move:
-        ShapeModule.braccio_move(pos_x, pos_y, pos_z)
+        ShapeModule.ros2_publish('/braccio/move', BraccioMove(x=int(pos_x), y=int(pos_y), z=int(pos_z)))
         can_move = False
 
     return True

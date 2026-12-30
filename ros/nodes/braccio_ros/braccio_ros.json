@@ -1,0 +1,13 @@
+{
+    "debug": true,
+    "address": "E2:48:72:F0:CC:D6",
+    "command_topic": "/braccio/command",
+    "move_topic": "/braccio/move",
+    "wrist_topic": "/braccio/wrist",
+    "gripper_topic": "/braccio/gripper",
+    "home_topic": "/braccio/home",
+    "on_topic": "/braccio/on",
+    "off_topic": "/braccio/off",
+    "status_topic": "/braccio/status",
+    "command_timeout": 10
+}
