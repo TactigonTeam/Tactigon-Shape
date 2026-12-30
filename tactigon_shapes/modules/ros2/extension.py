@@ -384,8 +384,10 @@ class ROS2(WorkerExtension[Ros2Config, ROS2Worker]):
         return {
             "default_types": [(n, n) for n in get_message_name()],
             "commands": [(c.name, c.identifier) for c in self._get_commands()],
-            "action_types": [("GESTURE", "GESTURE"), ("VOICE_COMMAND", "VOICE_COMMAND"), ("TOUCH", "TOUCH"), ("CAMERA_POINT", "CAMERA_POINT"), ("MARKER", "MARKER")],
-            "intent_types": [("TEACH", "TEACH"), ("REPEAT", "REPEAT")],
+            "braccio": {
+                "wrist": [("Horizontal", "HORIZONTAL"), ("Vertical", "VERTICAL")],
+                "gripper": [("Open", "OPEN"), ("Close", "CLOSE")],
+            },
         }
     
     @property

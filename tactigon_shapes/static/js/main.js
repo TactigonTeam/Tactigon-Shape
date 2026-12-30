@@ -75,33 +75,15 @@ const update_tskin_status = (tskin, data) => {
     }
 }
 
-const update_braccio_status = (braccio, data) => {
-    if (data === undefined){
-        return;
-    }
-
-    if (last_braccio_connection_status != data.braccio_connection) {
-        last_braccio_connection_status = data.braccio_connection;
-
-        if (data.braccio_connection){
-            braccio.find(".connected").removeClass("d-none");
-            braccio.find(".disconnected").addClass("d-none");
-        } else {
-            braccio.find(".connected").addClass("d-none");
-            braccio.find(".disconnected").removeClass("d-none");
-        }
-    }
-}
-
 const update_ironboy_status = (ironboy, data) => {
     if (data === undefined){
         return;
     }
 
-    if (last_ironboy_connection_status != data.ironboy_connection) {
-        last_ironboy_connection_status = data.ironboy_connection;
+    if (last_ironboy_connection_status != data.connected) {
+        last_ironboy_connection_status = data.connected;
 
-        if (data.ironboy_connection){
+        if (data.connected){
             ironboy.find(".connected").removeClass("d-none");
             ironboy.find(".disconnected").addClass("d-none");
         } else {
@@ -162,12 +144,10 @@ const BATTERY_REFRESH_RATE = 1*2*1000;
 var last_battery_update_ts = 0;
 var last_battery_update_value = 0;
 var last_connection_status = undefined;
-var last_braccio_connection_status = undefined;
 var last_ironboy_connection_status = undefined;
 
 $(()=>{
     const tskin = $("#tskin-management");
-    const braccio = $("#braccio-management");
     const ironboy = $("#ironboy-management")
 
     $(".toast").each((i, el) => {
@@ -185,8 +165,7 @@ $(()=>{
     });
 
     socket.on("state", function(data) {
-        update_tskin_status(tskin, data);
-        update_braccio_status(braccio, data);
-        update_ironboy_status(ironboy, data);
+        update_tskin_status(tskin, data.tskin);
+        update_ironboy_status(ironboy, data.ironboy);
     });
 });

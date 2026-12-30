@@ -6,13 +6,9 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 #
-# Project Name:
-# Tactigon Soul - Shape
-# 
-# Release date: 30/09/2025
-# Release version: 1.0
-#
 # Contributors:
-# - Massimiliano Bellino
-# - Stefano Barbareschi
-#********************************************************************************/
+# Massimiliano Bellino
+# Stefano Barbareschi
+#********************************************************************************
+
+# Move the arm to the home position

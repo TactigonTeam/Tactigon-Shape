@@ -489,6 +489,7 @@
             <block type="chords_ml_log"></block>
         </category>
         {% if chord_llm_config and chord_llm_config.valid() %}
+        {% if chord_llm_config and chord_llm_config.valid() %}
             <category name="Chords LLM" colour="#8f6329">
                 <block type="chords_llm_stream">
                     <value name="user_input">
@@ -517,32 +518,6 @@
                 <block type="chords_llm_agent_state"></block>
             </category>
         {% endif%}
-        {% if braccio_config or ironboy_config %}
-        <sep></sep>
-        {% endif %}
-        {% if braccio_config %}
-            <category name="Braccio" colour="#cb6434">
-                <block type="braccio_move">
-                    <value name="x">
-                        <shadow type="math_number">
-                            <field name="NUM">0</field>
-                        </shadow>
-                    </value>
-                    <value name="y">
-                        <shadow type="math_number">
-                            <field name="NUM">10</field>
-                        </shadow>
-                    </value>
-                    <value name="z">
-                        <shadow type="math_number">
-                            <field name="NUM">5</field>
-                        </shadow>
-                    </value>
-                </block>
-                <block type="braccio_gripper"></block>
-                <block type="braccio_wrist"></block>
-            </category>
-        {% endif %}
         {% if ironboy_config %}
             <category name="IronBoy" colour="80ef80">
                 <block type="ironboy_command">
@@ -559,6 +534,7 @@
                 <block type="command_list"></block>
             </category>
         {% endif %}
+        {% if zion_config and zion_config.valid() %}
         {% if zion_config and zion_config.valid() %}
             <sep></sep>
             <category name="Zion API" colour="#6665DD">
@@ -739,7 +715,6 @@
                     </shadow>
                 </value>
             </block>
-            <block type="ros2_message_type"></block>
             <block type="ros2_publish">
                 <value name="message_type">
                     <shadow type="ros2_message_String">
@@ -757,6 +732,9 @@
             <block type="ros2_node_ready"></block>
             <block type="ros2_topic_list"></block>
             <block type="ros2_node_list"></block>
+        </category>
+        <category name="ROS msgs" colour="#5b6da5">
+            <block type="ros2_message_type"></block>
             <block type="ros2_message_String">
                 <value name="data">
                     <shadow type="text">
@@ -785,6 +763,47 @@
                 </value>
             </block>
         </category>
+        <category name="ROS Braccio" colour="#cb6434">
+            <block type="ros2_message_BraccioCommand">
+                <value name="x">
+                    <shadow type="math_number">
+                        <field name="NUM">0</field>
+                    </shadow>
+                </value>
+                <value name="y">
+                    <shadow type="math_number">
+                        <field name="NUM">100</field>
+                    </shadow>
+                </value>
+                <value name="z">
+                    <shadow type="math_number">
+                        <field name="NUM">100</field>
+                    </shadow>
+                </value>
+            </block>
+            <block type="ros2_message_BraccioMove">
+                <value name="x">
+                    <shadow type="math_number">
+                        <field name="NUM">0</field>
+                    </shadow>
+                </value>
+                <value name="y">
+                    <shadow type="math_number">
+                        <field name="NUM">100</field>
+                    </shadow>
+                </value>
+                <value name="z">
+                    <shadow type="math_number">
+                        <field name="NUM">100</field>
+                    </shadow>
+                </value>
+            </block>
+            <block type="ros2_message_BraccioWrist"></block>
+            <block type="ros2_message_BraccioGripper"></block>
+            <block type="ros2_message_BraccioHome"></block>
+            <block type="ros2_message_BraccioOn"></block>
+            <block type="ros2_message_BraccioOff"></block>
+        </category>
         <category name="Camera" colour="#5b6da5">
             <block type="get_marker_id">
                 <value name="PAYLOAD_IN">
@@ -812,15 +831,6 @@
                         </shadow>
                     </value>
                 </block>
-                <!--commentati i blocchi in sviluppo-->
-                {#
-                </block>
-                <block type="mqtt_register">
-                </block>
-                <block type="mqtt_unregister">
-                </block>
-                #}
-
             </category>
         {% endif %}
         <sep></sep>
@@ -833,6 +843,7 @@
             <block type="keyboard_mod_plus_funckey"></block>
             <block type="keyboard_mod_plus_mod_plus_funckey"></block>
         </category>
+        <sep></sep>
     </xml>
 </div>
 {% endblock %}
@@ -842,7 +853,9 @@
 <script src="{{url_for('shapes.static', filename='js/blockly_compressed.js')}}"></script>
 <script src="{{url_for('shapes.static', filename='js/blockly_field_dependent_dropdown.js')}}"></script>
 <script src="{{url_for('shapes.static', filename='js/blocks_compressed.js')}}"></script>
+<script src="{{url_for('shapes.static', filename='js/blocks_compressed.js')}}"></script>
 <script src="{{url_for('shapes.static', filename='js/blockly_msg_en.js')}}"></script>
+<script src="{{url_for('shapes.static', filename='js/python_compressed.js')}}"></script>
 <script src="{{url_for('shapes.static', filename='js/python_compressed.js')}}"></script>
 <script src="{{url_for('shapes.static', filename='js/custom_blocks.js')}}"></script>
 
@@ -850,6 +863,7 @@
     function initializeBlockly() {
         var options = {
             toolbox: document.getElementById("toolbox"),
+            media: "{{ url_for('shapes.static', filename='media/') }}",
             media: "{{ url_for('shapes.static', filename='media/') }}",
             collapse: false,
             comments: false,
@@ -962,6 +976,7 @@
 
     function getRos2Publishers(workspace){
         const functions = workspace.getBlocksByType("ros2_publish");
+        const seen = new Set();
 
         return functions.map(block => {
             const topic = block.getInputTargetBlock("topic").getFieldValue("TEXT");
@@ -1052,8 +1067,8 @@
         $('#subscriptions').val(JSON.stringify(subscriptions));
     }
 
-    const reservedWords = ["tactigon_shape_function","zion","code","logging_queue","debug","data", "main","tskin","tspeech","gesture","ironboy","touch","braccio"];
-    const functionBlockNames = ["tactigon_shape_function", "tactigon_shape_setup", "tactigon_shape_close", "procedures_defnoreturn", "variables_set", "procedures_defreturn", "mqtt_subscribe", "ros2_subscribe"];
+    const reservedWords = ["tactigon_shape_function","zion","code","logging_queue","debug","data", "main","tskin","tspeech","gesture","ironboy","touch"];
+    const functionBlockNames = ["tactigon_shape_function", "tactigon_shape_setup", "tactigon_shape_close", "procedures_defnoreturn", "procedures_defreturn", "mqtt_subscribe", "ros2_subscribe"];
 
     $(document).ready(async function () {
 

@@ -24,12 +24,14 @@ from typing import Any
 
 from tactigon_shapes.extensions.extension import ExtensionConfig
 from camera_tracking_msgs.msg import Point2D, Marker, MarkerList
+from braccio_ros_msgs.msg import BraccioCommand, BraccioMove, BraccioWrist, BraccioGripper, BraccioHome, BraccioOn, BraccioOff, BraccioResponse
 
 StrMessageTypes = String | Int64 | Bool | Float64
 InterfacesMessageTypes = Log
 CameraTrackingMessageTypes = Point2D | Marker | MarkerList
+BraccioMessageTypes = BraccioCommand | BraccioMove | BraccioWrist | BraccioGripper | BraccioHome | BraccioOn | BraccioOff | BraccioResponse
 
-RosMessageTypes = StrMessageTypes | InterfacesMessageTypes | CameraTrackingMessageTypes
+RosMessageTypes = StrMessageTypes | InterfacesMessageTypes | CameraTrackingMessageTypes | BraccioMessageTypes
 
 def import_message_type(name: str) -> Any:
     """A message by its full name, e.g. "std_msgs/String". ValueError if it is not installed."""

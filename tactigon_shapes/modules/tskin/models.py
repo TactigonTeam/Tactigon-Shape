@@ -86,9 +86,9 @@ class ModelTouch:
         else:
             gesture = TwoFingerGesture[g]
         return cls(
-            gesture,
-            json["label"],
-            json["description"] if "description" in json and json["description"] else None
+            gesture=gesture,
+            label=json["label"],
+            description=json["description"] if "description" in json and json["description"] else None
         )
     
     def toJSON(self) -> dict:

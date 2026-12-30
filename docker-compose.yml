@@ -127,3 +127,18 @@ services:
       volumes:
         - /var/run/dbus:/var/run/dbus
         - /tmp/.X11-unix:/tmp/.X11-unix
+
+  ros-braccio:
+      build:
+        context: ./ros
+        dockerfile: nodes/braccio_ros/Dockerfile
+      container_name: ros-braccio
+      restart: unless-stopped
+      stop_grace_period: 15s
+      networks:
+        - tactigon-net
+      privileged: true
+      environment:
+        - ROS_DOMAIN_ID=0
+      volumes:
+        - /var/run/dbus:/var/run/dbus

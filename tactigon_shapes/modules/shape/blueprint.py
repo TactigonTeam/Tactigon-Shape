@@ -174,8 +174,7 @@ def edit(program_id: str):
         "shapes/edit.jinja",
         current_config=current_config,
         state=json.dumps(state),
-        blocks_config=_shapes.get_shape_blocks(),
-        start_after_save=request.args.get("start") == "1"
+        blocks_config=blocks_config
     )
 
 

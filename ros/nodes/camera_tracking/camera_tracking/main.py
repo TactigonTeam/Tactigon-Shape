@@ -21,7 +21,7 @@ def main(args=None):
     config_path = sys.argv[1] if len(sys.argv) > 1 else None
 
     if not config_path:
-        get_logger(CameraTrackingNode.__name__).error("Cannot start Braccio node. Config file path is missing")
+        get_logger(CameraTrackingNode.__name__).error("Cannot start node. Config file path is missing")
         return
     
     spin_node(config_path, args)

@@ -30,12 +30,10 @@ function get_options_safe(arr) {
 
 
 function loadCustomBlocks(data) {
-    console.log(data)
     loadShapesBlocks();
     loadTSkinBlocks(data.tskin);
     loadSpeechBlocks(data.tskin);
     loadKeyboardBlocks(data.keyboard);
-    loadBraccioBlocks(data.braccio);
     loadZionBlocks(data.zion);
     loadRos2Blocks(data.ros2);
     loadIronBoyBlocks(data.ironboy);
@@ -773,81 +771,6 @@ function loadKeyboardBlocks(keyboard) {
     };
 }
 
-function loadBraccioBlocks(braccio) {
-    Blockly.Blocks['braccio_move'] = {
-        init: function () {
-            this.jsonInit({
-                "type": "braccio_move",
-                "message0": "Move (x: %1, y: %2, z: %3)",
-                "args0": [
-                    {
-                        "type": "input_value",
-                        "name": "x",
-                        "check": "Number"
-                    },
-                    {
-                        "type": "input_value",
-                        "name": "y",
-                        "check": "Number"
-                    },
-                    {
-                        "type": "input_value",
-                        "name": "z",
-                        "check": "Number"
-                    }
-                ],
-                "previousStatement": null,
-                "nextStatement": null,
-                "colour": "#cb6434",
-                "tooltip": "Move Braccio to the given coordinates",
-                "helpUrl": ""
-            });
-        }
-    };
-
-    Blockly.Blocks['braccio_wrist'] = {
-        init: function () {
-            this.jsonInit({
-                "type": "braccio_wrist",
-                "message0": "Wrist %1",
-                "args0": [
-                    {
-                        "type": "field_dropdown",
-                        "name": "wrist",
-                        "options": get_options_safe(braccio?.wrist)
-                    }
-                ],
-                "previousStatement": null,
-                "nextStatement": null,
-                "colour": "#cb6434",
-                "tooltip": "Move Braccio wrist",
-                "helpUrl": ""
-            });
-        }
-    };
-
-    Blockly.Blocks['braccio_gripper'] = {
-        init: function () {
-            this.jsonInit({
-                "type": "braccio_gripper",
-                "message0": "Gripper %1",
-                "args0": [
-                    {
-                        "type": "field_dropdown",
-                        "name": "gripper",
-                        "options": get_options_safe(braccio?.gripper)
-                    }
-                ],
-                "previousStatement": null,
-                "nextStatement": null,
-                "colour": "#cb6434",
-                "tooltip": "Move Braccio gripper",
-                "helpUrl": ""
-            });
-        }
-    };
-}
-
 function loadZionBlocks(zion) {
     Blockly.Blocks['device_list'] = {
         init: function () {
@@ -1135,6 +1058,9 @@ function loadZionBlocks(zion) {
 }
 
 function loadRos2Blocks(ros2blocks) {
+    const BRACCIO_WRIST_OPTIONS = get_options_safe(ros2blocks?.braccio?.wrist);
+    const BRACCIO_GRIPPER_OPTIONS = get_options_safe(ros2blocks?.braccio?.gripper);
+
     const blocksDefinitions = Blockly.common.createBlockDefinitionsFromJsonArray([
         {
             "type": "ros2_command",
@@ -1278,6 +1204,122 @@ function loadRos2Blocks(ros2blocks) {
             "tooltip": "Create a ROS 2 Float64 message",
             "helpUrl": "",
             "colour": 225
+        },
+        {
+            "type": "ros2_message_BraccioCommand",
+            "message0": "BraccioCommand x=%1 y=%2 z=%3 wrist=%4 gripper=%5",
+            "args0": [
+                {
+                    "type": "input_value",
+                    "name": "x",
+                    "check": "Number"
+                },
+                {
+                    "type": "input_value",
+                    "name": "y",
+                    "check": "Number"
+                },
+                {
+                    "type": "input_value",
+                    "name": "z",
+                    "check": "Number"
+                },
+                {
+                    "type": "field_dropdown",
+                    "name": "wrist_state",
+                    "options": BRACCIO_WRIST_OPTIONS
+                },
+                {
+                    "type": "field_dropdown",
+                    "name": "gripper_state",
+                    "options": BRACCIO_GRIPPER_OPTIONS
+                }
+            ],
+            "inputsInline": true,
+            "output": "Ros2MessageType",
+            "tooltip": "Move Braccio to the given position with the given wrist and gripper state",
+            "helpUrl": "",
+            "colour": "#cb6434"
+        },
+        {
+            "type": "ros2_message_BraccioMove",
+            "message0": "BraccioMove x=%1 y=%2 z=%3",
+            "args0": [
+                {
+                    "type": "input_value",
+                    "name": "x",
+                    "check": "Number"
+                },
+                {
+                    "type": "input_value",
+                    "name": "y",
+                    "check": "Number"
+                },
+                {
+                    "type": "input_value",
+                    "name": "z",
+                    "check": "Number"
+                }
+            ],
+            "inputsInline": true,
+            "output": "Ros2MessageType",
+            "tooltip": "Move Braccio to the given position. Wrist and gripper are unchanged",
+            "helpUrl": "",
+            "colour": "#cb6434"
+        },
+        {
+            "type": "ros2_message_BraccioWrist",
+            "message0": "BraccioWrist %1",
+            "args0": [
+                {
+                    "type": "field_dropdown",
+                    "name": "wrist_state",
+                    "options": BRACCIO_WRIST_OPTIONS
+                }
+            ],
+            "output": "Ros2MessageType",
+            "tooltip": "Change the Braccio wrist only",
+            "helpUrl": "",
+            "colour": "#cb6434"
+        },
+        {
+            "type": "ros2_message_BraccioGripper",
+            "message0": "BraccioGripper %1",
+            "args0": [
+                {
+                    "type": "field_dropdown",
+                    "name": "gripper_state",
+                    "options": BRACCIO_GRIPPER_OPTIONS
+                }
+            ],
+            "output": "Ros2MessageType",
+            "tooltip": "Change the Braccio gripper only",
+            "helpUrl": "",
+            "colour": "#cb6434"
+        },
+        {
+            "type": "ros2_message_BraccioHome",
+            "message0": "BraccioHome",
+            "output": "Ros2MessageType",
+            "tooltip": "Move Braccio to the home position",
+            "helpUrl": "",
+            "colour": "#cb6434"
+        },
+        {
+            "type": "ros2_message_BraccioOn",
+            "message0": "BraccioOn",
+            "output": "Ros2MessageType",
+            "tooltip": "Turn Braccio motors on",
+            "helpUrl": "",
+            "colour": "#cb6434"
+        },
+        {
+            "type": "ros2_message_BraccioOff",
+            "message0": "BraccioOff",
+            "output": "Ros2MessageType",
+            "tooltip": "Turn Braccio motors off",
+            "helpUrl": "",
+            "colour": "#cb6434"
         },
         {
             "type": "ros2_topic_list",
@@ -1826,7 +1868,6 @@ from tactigon_ironboy.models import IronBoyCommand
 from tactigon_shapes.modules.shape.module import ShapeModule
 from tactigon_shapes.modules.shape.queue import LoggingQueue
 from tactigon_shapes.modules.tskin.models import HotWord
-from tactigon_shapes.modules.braccio.models import Wrist, Gripper
 from tactigon_shapes.modules.zion.models import Scope, AlarmSeverity, AlarmSearchStatus
 from tactigon_shapes.modules.chords.models import ChordLLMAgentStateEnum, ChordsMLModelStateEnum
 
@@ -1907,7 +1948,6 @@ function defineCustomGenerators() {
     defineTSkinGenerators();
     defineSpeechGenerators();
     defineKeyboardGenerators();
-    defineBraccioGenerators();
     defineDictionaryGenerators();
     defineZionGenerators();
     defineRos2Generators();
@@ -2042,28 +2082,6 @@ function defineKeyboardGenerators() {
         const func = block.getFieldValue('function_key');
         const code = `'${mod1}${mod2}${func}'`;
         return [code, Blockly.Python.ORDER_ATOMIC];
-    };
-}
-
-function defineBraccioGenerators() {
-    python.pythonGenerator.forBlock['braccio_move'] = function (block, generator) {
-        const x = generator.valueToCode(block, 'x', python.Order.ATOMIC);
-        const y = generator.valueToCode(block, 'y', python.Order.ATOMIC);
-        const z = generator.valueToCode(block, 'z', python.Order.ATOMIC);
-        const code = `ShapeModule.braccio_move(${x}, ${y}, ${z})\n`;
-        return code;
-    };
-
-    python.pythonGenerator.forBlock['braccio_wrist'] = function (block, generator) {
-        const x = block.getFieldValue('wrist');
-        const code = `ShapeModule.braccio_wrist(Wrist['${x}'])\n`;
-        return code;
-    };
-
-    python.pythonGenerator.forBlock['braccio_gripper'] = function (block, generator) {
-        const x = block.getFieldValue('gripper');
-        const code = `ShapeModule.braccio_gripper(Gripper['${x}'])\n`;
-        return code;
     };
 }
 
@@ -2265,6 +2283,46 @@ function defineRos2Generators() {
         const data = generator.valueToCode(block, 'data', python.Order.ATOMIC);
         const command = `Float64(data=${data})`;
         return [command, Blockly.Python.ORDER_ATOMIC];
+    };
+
+    python.pythonGenerator.forBlock['ros2_message_BraccioCommand'] = function (block, generator) {
+        const x = generator.valueToCode(block, 'x', python.Order.ATOMIC) || '0';
+        const y = generator.valueToCode(block, 'y', python.Order.ATOMIC) || '0';
+        const z = generator.valueToCode(block, 'z', python.Order.ATOMIC) || '0';
+        const wrist = block.getFieldValue('wrist_state');
+        const gripper = block.getFieldValue('gripper_state');
+        const command = `BraccioCommand(x=int(${x}), y=int(${y}), z=int(${z}), wrist_state='${wrist}', gripper_state='${gripper}')`;
+        return [command, Blockly.Python.ORDER_ATOMIC];
+    };
+
+    python.pythonGenerator.forBlock['ros2_message_BraccioMove'] = function (block, generator) {
+        const x = generator.valueToCode(block, 'x', python.Order.ATOMIC) || '0';
+        const y = generator.valueToCode(block, 'y', python.Order.ATOMIC) || '0';
+        const z = generator.valueToCode(block, 'z', python.Order.ATOMIC) || '0';
+        const command = `BraccioMove(x=int(${x}), y=int(${y}), z=int(${z}))`;
+        return [command, Blockly.Python.ORDER_ATOMIC];
+    };
+
+    python.pythonGenerator.forBlock['ros2_message_BraccioWrist'] = function (block) {
+        const wrist = block.getFieldValue('wrist_state');
+        return [`BraccioWrist(wrist_state='${wrist}')`, Blockly.Python.ORDER_ATOMIC];
+    };
+
+    python.pythonGenerator.forBlock['ros2_message_BraccioGripper'] = function (block) {
+        const gripper = block.getFieldValue('gripper_state');
+        return [`BraccioGripper(gripper_state='${gripper}')`, Blockly.Python.ORDER_ATOMIC];
+    };
+
+    python.pythonGenerator.forBlock['ros2_message_BraccioHome'] = function () {
+        return ['BraccioHome()', Blockly.Python.ORDER_ATOMIC];
+    };
+
+    python.pythonGenerator.forBlock['ros2_message_BraccioOn'] = function () {
+        return ['BraccioOn()', Blockly.Python.ORDER_ATOMIC];
+    };
+
+    python.pythonGenerator.forBlock['ros2_message_BraccioOff'] = function () {
+        return ['BraccioOff()', Blockly.Python.ORDER_ATOMIC];
     };
 
     python.pythonGenerator.forBlock['ros2_topic_list'] = function (block, generator) {

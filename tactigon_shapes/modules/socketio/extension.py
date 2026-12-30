@@ -24,9 +24,9 @@ from flask import Flask
 from flask_socketio import SocketIO
 
 from tactigon_shapes.extensions.extension import get_interface
-from tactigon_shapes.modules.tskin.extension import TSkin
+from tactigon_shapes.extensions.worker_extension import SocketData
+from tactigon_shapes.modules.tskin.extension import TSkin, TSkinSocketData
 from tactigon_shapes.modules.ironboy.extension import IronBoy
-from tactigon_shapes.modules.braccio.extension import Braccio
 from tactigon_shapes.modules.shape.extension import Shape
 
 class Socket(SocketIO):
@@ -34,7 +34,6 @@ class Socket(SocketIO):
     socket_thread: Thread | None
     _stop_event: Event
     _shapes_app: Shape | None = None
-    _braccio_interface: Braccio | None = None
     _ironboy_interface: IronBoy | None = None
     _tskin_interface: TSkin | None = None
     _last_connection_status: bool | None
@@ -64,7 +63,6 @@ class Socket(SocketIO):
 
     def load_interfaces(self, app: Flask):
         self._shapes_app = get_interface(Shape, app)
-        self._braccio_interface = get_interface(Braccio, app)
         self._ironboy_interface = get_interface(IronBoy, app)
         self._tskin_interface = get_interface(TSkin, app)
 
@@ -78,31 +76,9 @@ class Socket(SocketIO):
     def socket_emit_function(self):
         logging.info("Starting SocketIO Tactigon Skin thread")
         while not self._stop_event.is_set():
-            braccio_status = False
-            braccio_connection = False
-
-            ironboy_status = False
-            ironboy_connection = False
-
-            if self._braccio_interface:
-                braccio_status = self._braccio_interface.running
-                braccio_connection = self._braccio_interface.connected
-
-            if self._ironboy_interface:
-                ironboy_status = self._ironboy_interface.running
-                ironboy_connection = self._ironboy_interface.connected
-
-            if self._tskin_interface:
-                tskin_data = self._tskin_interface.get_socket_data()
-            else:
-                tskin_data = {}
-
             payload = {
-                "braccio_status": braccio_status,
-                "braccio_connection": braccio_connection,
-                "ironboy_status": ironboy_status,
-                "ironboy_connection": ironboy_connection,
-                **tskin_data
+                "ironboy": self._ironboy_interface.get_socket_data().toJSON() if self._ironboy_interface else SocketData(running=False, connected=False).toJSON(),
+                "tskin": self._tskin_interface.get_socket_data().toJSON() if self._tskin_interface else TSkinSocketData(running=False, connected=False).toJSON(),
             }
             
             self.emit("state", payload)

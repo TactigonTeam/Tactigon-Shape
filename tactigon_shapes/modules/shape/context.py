@@ -27,7 +27,6 @@ from functools import wraps
 from tactigon_shapes.modules.shape.queue import LoggingQueue
 from tactigon_shapes.extensions.extension import T, Extension
 from tactigon_shapes.modules.shape.models import ShapeConfig
-from tactigon_shapes.modules.braccio.extension import Braccio
 from tactigon_shapes.modules.zion.extension import Zion
 from tactigon_shapes.modules.tskin.extension import TSkin
 from tactigon_shapes.modules.ironboy.extension import IronBoy
@@ -59,14 +58,18 @@ class ShapeContext:
         return cls._instance
 
     @staticmethod
-    def uses(ext_type: type[Extension]):
+    def _is_extension(interface: type) -> bool:
+        return isinstance(interface, type) and issubclass(interface, Extension) and interface is not Extension
+
+    @staticmethod
+    def uses(ext_type: type[T]):
         """Injects the extension as first argument and tags the function with it,
         so that `ShapeContext.load` can start only the extensions a program uses."""
         def decorator(func: Callable):
             @wraps(func)
             def wrapper(*args, **kwargs):
                 ext = ShapeContext.get_extension(ext_type)
-                if not ext:
+                if not ext and not ShapeContext._is_extension(ext_type):
                     raise RuntimeError(f"{ext_type.__name__} interface not available")
                 return func(ext, *args, **kwargs)
             setattr(wrapper, USES_ATTR, ext_type)
@@ -87,13 +90,6 @@ class ShapeContext:
         if not tskin:
             raise RuntimeError("TSkin interface not available")
         return tskin
-
-    @staticmethod
-    def braccio() -> Braccio:
-        braccio = ShapeContext.get_extension(Braccio)
-        if not braccio:
-            raise RuntimeError("Braccio interface not available")
-        return braccio
 
     @staticmethod
     def zion() -> Zion:
@@ -220,11 +216,6 @@ class ShapeContext:
             ShapeContext.mark_loaded(ChordLLM)
             chords_llm.init(app.prompt, app.knowledge_base)
 
-        braccio = ShapeContext.get_extension(Braccio)
-        if needed(Braccio) and braccio and braccio.configured:
-            ShapeContext.mark_loaded(Braccio)
-            braccio.start()
-
         ironboy = ShapeContext.get_extension(IronBoy)
         if needed(IronBoy) and ironboy and ironboy.configured:
             ShapeContext.mark_loaded(IronBoy)
@@ -250,10 +241,6 @@ class ShapeContext:
         chord_llm = ShapeContext.get_extension(ChordLLM)
         if chord_llm and ChordLLM in loaded:
             chord_llm.deinit()
-
-        braccio = ShapeContext.get_extension(Braccio)
-        if braccio and Braccio in loaded and braccio.configured:
-            braccio.stop()
 
         ironboy = ShapeContext.get_extension(IronBoy)
         if ironboy and IronBoy in loaded and ironboy.configured:

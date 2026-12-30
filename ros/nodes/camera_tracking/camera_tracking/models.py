@@ -3,7 +3,7 @@ from dataclasses import dataclass
 @dataclass
 class CameraTrackingConfig:
     debug: bool = False
-    camera_topic: str = "/braccio_command"
+    camera_topic: str = "/camera_command"
     tracking_topic: str = "/camera_tracking/image"
     marker_tpic: str = "/camera_tracking/markers"
     pointing_topic: str = "/camera_tracking/pointing"
@@ -14,7 +14,7 @@ class CameraTrackingConfig:
     def FromJSON(cls, json: dict):
         return cls(
             json.get("debug", False),
-            json.get("camera_topic", "/braccio_command"),
+            json.get("camera_topic", "/camera_command"),
             json.get("tracking_topic", "/camera_tracking/image"),
             json.get("marker_topic", "/camera_tracking/markers"),
             json.get("pointing_topic", "/camera_tracking/pointing"),

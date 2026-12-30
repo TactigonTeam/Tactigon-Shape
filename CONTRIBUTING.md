@@ -551,9 +551,9 @@ Both blocks will be added to a new toolbox category called `Custom Math`.
 
 Video tutorial (Italian, with subtitles):
 
-- [Part 1 — 1/3](<docs/assets/videos/Creazione dei blocchi con sottotitoli def parte 1_1.mp4>)
-- [Part 1 — 2/3](<docs/assets/videos/Creazione dei blocchi con sottotitoli def parte 1_2.mp4>)
-- [Part 1 — 3/3](<docs/assets/videos/Creazione dei blocchi con sottotitoli def parte 1_3.mp4>)
+- [Part 1 — Setup, fork, and Docker configuration](https://github.com/TactigonTeam/Tactigon-Shape/wiki/videos/Creazione%20dei%20blocchi%20con%20sottotitoli%20def%20parte%201_1.mp4)
+- [Part 2 — Designing the block in Blockly and registering it](https://github.com/TactigonTeam/Tactigon-Shape/wiki/videos/Creazione%20dei%20blocchi%20con%20sottotitoli%20def%20parte%201_2.mp4)
+- [Part 3 — Writing the Python logic and testing](https://github.com/TactigonTeam/Tactigon-Shape/wiki/videos/Creazione%20dei%20blocchi%20con%20sottotitoli%20def%20parte%201_3.mp4)
 
 ## 6.1 Step 1 — Create a Toolbox Category
 

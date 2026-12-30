@@ -1,4 +1,3 @@
-#********************************************************************************
 # Copyright (c) 2025 Next Industries s.r.l.
 #
 # This program and the accompanying materials are made available under the
@@ -18,7 +17,6 @@
 #********************************************************************************/
 
 
-import re
 import logging
 import importlib.util
 import json
@@ -35,18 +33,17 @@ from types import ModuleType
 from flask import Flask
 from werkzeug.datastructures import FileStorage
 from pynput.keyboard import Controller as KeyboardController
+from queue import Empty
 
 
 from tactigon_shapes.modules.shape.context import ShapeContext
 from tactigon_shapes.modules.shape.module import ShapeModule, find_required_extensions
-from tactigon_shapes.modules.shape.my_blocks import load_blocks
 from tactigon_shapes.modules.shape.queue import LoggingQueue
 
 from tactigon_shapes.extensions.extension import get_interface
 from tactigon_shapes.extensions.workers import ThreadWorker
 from tactigon_shapes.extensions.worker_extension import WorkerExtension
 from tactigon_shapes.modules.shape.models import ShapeConfig, DebugMessage, Program, ShapeConfigWrapper
-from tactigon_shapes.modules.braccio.extension import Braccio
 from tactigon_shapes.modules.zion.extension import Zion
 from tactigon_shapes.modules.tskin.extension import TSkin
 from tactigon_shapes.modules.tskin.models import OneFingerGesture, TwoFingerGesture, TSpeechObject
@@ -54,7 +51,7 @@ from tactigon_shapes.modules.ironboy.extension import IronBoy
 from tactigon_shapes.modules.ollama.extension import Ollama
 from tactigon_shapes.modules.mqtt.extension import MQTT, mqtt_client
 from tactigon_shapes.modules.ros2.extension import ROS2
-from tactigon_shapes.modules.ros2.models import Ros2Subscription, RosMessage, get_message_data, import_message_type
+from tactigon_shapes.modules.ros2.models import Ros2Subscription, RosMessage, get_message_data
 from tactigon_shapes.modules.file_manager.extension import FileManager
 from tactigon_shapes.modules.chords.extension import ChordLLM, ChordML
 
@@ -62,34 +59,6 @@ IMPORT_FOLDER_NAME = 'import'
 IMPORT_DESCRIPTION = "Please click 'edit code' button and click save to generate the python code."
 
 ShapeFunction = Callable[..., Any]
-
-
-def message_problem(block: dict) -> str | None:
-    """Why SHAPE cannot use the message of a block here: not installed, or with other fields."""
-    try:
-        message = import_message_type(block["message_type"])
-    except ValueError as e:
-        return str(e)
-    if each := block.get("each"):
-        item = re.fullmatch(r"sequence<(\w+/\w+)>", message.get_fields_and_field_types().get(each, ""))
-        if not item:
-            return f"{block['message_type']} has no list {each}"
-        message = import_message_type(item[1])
-    real = _message_values(message)
-    declared = {f.get("path", f["name"]): f["type"] for f in block["fields"]}
-    return None if real == declared else f"the fields of {block['message_type']} are {real}"
-
-
-def _message_values(message: Any) -> dict[str, str]:
-    """Every value of a message with its type, also inside other messages: {"id": "uint32", "p1.x": "int32"}"""
-    names = {"boolean": "bool", "float": "float32", "double": "float64"}
-    values = {}
-    for name, kind in message.get_fields_and_field_types().items():
-        if re.fullmatch(r"\w+/\w+", kind):
-            values |= {f"{name}.{k}": v for k, v in _message_values(import_message_type(kind)).items()}
-        else:
-            values[name] = names.get(kind, kind)
-    return values
 
 
 class ShapeWorker(ThreadWorker):
@@ -149,6 +118,13 @@ class ShapeWorker(ThreadWorker):
 
     def main(self):
         try:
+            tskin = ShapeContext.tskin_safe()
+            if tskin and tskin.tskin:
+                ShapeModule.gesture = tskin.tskin.gesture
+                ShapeModule.touch = tskin.tskin.touch
+            else:
+                ShapeModule.gesture = None
+                ShapeModule.touch = None
             return ShapeModule.run_function()
         except Exception as e:
             self._logger.error(e)
@@ -169,6 +145,8 @@ class ShapeWorker(ThreadWorker):
         except Exception as e:
             self._logger.error(e)
 
+    def stop(self):
+        super().stop()
         ShapeContext.clear()
 
     def load_module(self, source: str):
@@ -199,10 +177,6 @@ class Shape(WorkerExtension[ShapeConfigWrapper, ShapeWorker]):
         return path.join(self._config_path, "programs")
 
     @property
-    def my_blocks_path(self) -> str:
-        return path.join(self._config_path, "my_blocks")
-
-    @property
     def shapes(self) -> list[ShapeConfig]:
         return self._config.shapes if self._config else []
 
@@ -212,7 +186,6 @@ class Shape(WorkerExtension[ShapeConfigWrapper, ShapeWorker]):
 
     def load_context(self, app: Flask):
         ShapeContext.set_extension_safe(TSkin.__name__, get_interface(TSkin, app))
-        ShapeContext.set_extension_safe(Braccio.__name__, get_interface(Braccio, app))
         ShapeContext.set_extension_safe(Zion.__name__, get_interface(Zion, app))
         ShapeContext.set_extension_safe(ROS2.__name__, get_interface(ROS2, app))
         ShapeContext.set_extension_safe(IronBoy.__name__, get_interface(IronBoy, app))
@@ -227,9 +200,13 @@ class Shape(WorkerExtension[ShapeConfigWrapper, ShapeWorker]):
         try:
             self.in_flight_log = ShapeContext.logging.get_nowait()
             return self.in_flight_log
-        except:
-            return None
-        
+        except Empty:
+            pass
+        except Exception as e:
+            self._logger.error(e)
+
+        return None
+
     def logging_read(self):
         self._logger.debug("Logging read acknowledged")
         if self.in_flight_log is None:
@@ -398,7 +375,6 @@ class Shape(WorkerExtension[ShapeConfigWrapper, ShapeWorker]):
 
     def get_shape_blocks(self) -> dict:
         tskin_interface = ShapeContext().get_extension(TSkin)
-        braccio_interface = ShapeContext().get_extension(Braccio)
         zion_interface = ShapeContext().get_extension(Zion)
         ros2_interface = ShapeContext().get_extension(ROS2)
         ironboy_interface = ShapeContext().get_extension(IronBoy)
@@ -406,20 +382,13 @@ class Shape(WorkerExtension[ShapeConfigWrapper, ShapeWorker]):
         chords_llm = ShapeContext().get_extension(ChordLLM)
         chords_ml = ShapeContext().get_extension(ChordML)
 
-        my_blocks, my_blocks_errors = load_blocks(self.my_blocks_path, message_problem)
-        for error in my_blocks_errors:
-            self._logger.warning("User block refused: %s", error)
-
         return {
-            "my_blocks": my_blocks,
-            "my_blocks_errors": my_blocks_errors,
             "keyboard": {
                 "mod_keys": self.hotkey_list,
                 "func_keys": self.function_list,
             },
             "tskin": tskin_interface.get_shape_blocks() if tskin_interface else None,
             "zion": zion_interface.get_shape_blocks() if zion_interface else None,
-            "braccio": braccio_interface.get_shape_blocks() if braccio_interface else None,
             "ironboy": ironboy_interface.get_shape_blocks() if ironboy_interface else None,
             "ros2": ros2_interface.get_shape_blocks() if ros2_interface else None,
             "file_manager": file_manager.get_shape_blocks() if file_manager else None,
