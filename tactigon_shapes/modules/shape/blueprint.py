@@ -174,7 +174,8 @@ def edit(program_id: str):
         "shapes/edit.jinja",
         current_config=current_config,
         state=json.dumps(state),
-        blocks_config=_shapes.get_shape_blocks()
+        blocks_config=_shapes.get_shape_blocks(),
+        start_after_save=request.args.get("start") == "1"
     )
 
 
@@ -381,6 +382,8 @@ def save_program(program_id: str):
 
 
     flash(f"Shape saved.", category="success")
+    if get_from_request("start"):
+        return redirect(url_for("shapes.start", program_id=program_id))
     return redirect(url_for("shapes.index", program_id=program_id))
 
 

@@ -32,9 +32,23 @@ from tactigon_shapes.modules.ros2.models import Ros2Config, Ros2Command, Ros2Sha
 
 class ShapeNode(Node):
     TICK: float = 0.02
+    LISTENER_TIMEOUT: float = 3
 
     def __init__(self):
         Node.__init__(self, ShapeNode.__name__)
+        self._waited: set[str] = set()
+
+    def _wait_listener(self, publisher):
+        """A message sent before the other node is connected is lost: the first time on a topic, wait for it."""
+        if publisher.topic in self._waited:
+            return
+        self._waited.add(publisher.topic)
+        limit = time.monotonic() + self.LISTENER_TIMEOUT
+        while publisher.get_subscription_count() == 0:
+            if time.monotonic() > limit:
+                self.get_logger().warning(f"Nobody is listening on {publisher.topic}")
+                return
+            time.sleep(self.TICK)
 
     def add_publisher(self, topic: str, message_type: RosMessageTypes, qos_profile: QoSProfile | int):
         publisher = self.create_publisher(message_type, topic, qos_profile)
@@ -52,6 +66,7 @@ class ShapeNode(Node):
 
         self.get_logger().info(f"Pubblishin {msg} on {topic}")
         if publisher:
+            self._wait_listener(publisher)
             publisher.publish(msg)
 
     def unsubscribe(self, topic: str):

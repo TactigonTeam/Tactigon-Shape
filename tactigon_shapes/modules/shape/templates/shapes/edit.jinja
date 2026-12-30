@@ -57,6 +57,7 @@
         <input id="subscriptions" type="hidden" name="subscriptions" />
         <input id="ros2_subscriptions" type="hidden" name="ros2_subscriptions" />
         <input id="ros2_publishers" type="hidden" name="ros2_publishers" />
+        {% if start_after_save %}<input type="hidden" name="start" value="1" />{% endif %}
         <a href="{{ url_for('shapes.index', program_id=current_config.id) }}" class="btn btn-outline-secondary">Cancel</a>
         <button type="submit" class="btn btn-primary">Save</button>
     </form>
@@ -723,6 +724,9 @@
             </category>
         {% endif %}
         <sep></sep>
+        {% if blocks_config.my_blocks %}
+        <category name="I miei blocchi" colour="160" custom="MY_BLOCKS"></category>
+        {% endif %}
         <category name="ROS 2" colour="#5b6da5">
             <block type="ros2_command">
             </block>
@@ -882,6 +886,8 @@
         };
 
         var workspace = Blockly.inject('blocklyDiv', options);
+        workspace.registerToolboxCategoryCallback('MY_BLOCKS', () =>
+            Object.values(myBlocks).map((b) => ({ kind: 'block', ...myBlockExample(b) })));
 
         {% if state %}
             var initState = JSON.parse({{ state | tojson }});
@@ -894,8 +900,8 @@
     function checkFloatingBlocks(workspace){
         const topBlocks = workspace.getTopBlocks(true);
 
-        for (i in topBlocks){           
-            if (functionBlockNames.indexOf(topBlocks[i].type) == -1){ 
+        for (i in topBlocks){
+            if (functionBlockNames.indexOf(topBlocks[i].type) == -1 && myBlocks[topBlocks[i].type]?.action != "when"){ 
                 return "Make sure all blocks are inside Loop or another function";
             }
         }
@@ -971,7 +977,10 @@
             }
 
             return {"topic": topic, "message_type": message_type};
-        });
+        }).concat(getMyBlocks(workspace, "send").map(block => {
+            const {topic, message_type} = myBlocks[block.type];
+            return {"topic": topic, "message_type": message_type};
+        }));
     }
 
     function getRos2Subscriptions(workspace){
@@ -982,13 +991,33 @@
             const message_type = block.getInputTargetBlock("message_type").getFieldValue("message_type");
             const payload_reference = block.getField("var_name").getVariable().name;
             return {"topic": topic, "function": clean_topic_names(topic), "message_type": message_type, "payload_reference": payload_reference};
-        });
+        }).concat(getMyBlocks(workspace, "when").map(block => {
+            const {topic, message_type} = myBlocks[block.type];
+            return {"topic": topic, "function": block.type, "message_type": message_type, "payload_reference": block.type + "_message"};
+        }));
     }
     
+    // SHAPE calls one function per topic: a second one on the same topic would never run
+    function checkMyBlocksTopics(workspace){
+        if (getMyBlocks(workspace, "when").length == 0) return [];
+
+        const topics = getRos2Subscriptions(workspace).map(s => s.topic);
+        return [...new Set(topics.filter((t, i) => topics.indexOf(t) != i))]
+            .map(t => `Two blocks wait for the same topic ${t}, please keep only one.`);
+    }
+
+    // An empty value would be sent as zero: for a machine it is a real position
+    function checkMyBlocksValues(workspace){
+        return getMyBlocks(workspace, "send").flatMap(block => {
+            const empty = myBlocks[block.type].fields.filter(f => !f.values && !block.getInputTargetBlock(f.name)).map(f => f.name);
+            return empty.length ? [`${$("<span>").text(myBlocks[block.type].label).html()}: manca ${empty.join(", ")}.`] : [];
+        });
+    }
+
     function validateShape(workspace){
 
         const errors_variables = checkVariablesName(workspace);
-        const errors = checkFunctionsName(workspace);
+        const errors = checkFunctionsName(workspace).concat(checkMyBlocksTopics(workspace), checkMyBlocksValues(workspace));
         const floatingBlocksError = checkFloatingBlocks(workspace);
 
         if (floatingBlocksError.length > 0) {
@@ -1030,6 +1059,10 @@
 
         loadCustomBlocks({{ blocks_config | tojson | safe }});
         defineCustomGenerators();
+
+        ({{ blocks_config.my_blocks_errors | tojson }}).forEach((error) => {
+            toast($("<span>").text(`Block refused. ${error}`).html(), "warning");
+        });
 
         const workspace = initializeBlockly();
         const leaveModalEl = document.getElementById('leave_modal')
@@ -1081,6 +1114,10 @@
             }
             return true;
         });
+
+        {% if start_after_save %}
+        document.getElementById("update-program-form").requestSubmit();
+        {% endif %}
     });
 </script>
 {% endblock %}

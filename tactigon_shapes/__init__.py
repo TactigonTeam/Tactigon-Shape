@@ -78,6 +78,7 @@ class TactigonShapes:
         from tactigon_shapes import main
         from tactigon_shapes.modules.tskin.blueprint import bp as tskin_bp
         from tactigon_shapes.modules.shape.blueprint import bp as shapes_bp
+        from tactigon_shapes.modules.shape.node_blocks import bp as node_blocks_bp
         from tactigon_shapes.modules.braccio.blueprint import bp as braccio_bp
         from tactigon_shapes.modules.zion.blueprint import bp as zion_bp
         from tactigon_shapes.modules.ros2.blueprint import bp as ros2_bp
@@ -88,6 +89,7 @@ class TactigonShapes:
         flask_app.register_blueprint(main.bp)
         flask_app.register_blueprint(tskin_bp)
         flask_app.register_blueprint(shapes_bp)
+        flask_app.register_blueprint(node_blocks_bp)
         flask_app.register_blueprint(braccio_bp)
         flask_app.register_blueprint(zion_bp)
         flask_app.register_blueprint(ros2_bp)

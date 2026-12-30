@@ -44,6 +44,7 @@ function loadCustomBlocks(data) {
     loadDictionaryBlocks();
     loadCameraBlocks();
     loadChordsBlocks(data.chords_ml, data.chords_llm, data.file_manager);
+    loadMyBlocks(data.my_blocks);
 
     
     const blocksDefinitions = Blockly.common.createBlockDefinitionsFromJsonArray([
@@ -102,6 +103,122 @@ function loadCustomBlocks(data) {
         }
     ]);
     Blockly.common.defineBlocks(blocksDefinitions);
+}
+
+// Blocks declared by the user, one JSON file each (see my_blocks.py)
+const MY_BLOCK_PREFIX = "my_block_";
+const MY_BLOCK_RESERVED = ["data", "code", "debug", "main", "touch", "gesture"]; // refused by the editor as variable names
+let myBlocks = {};
+
+// Blockly would write "id" as "id2" in the code, because Python already uses it: better a name that stays the same
+function myBlockVariable(name) {
+    if (name == "data") return "value";
+    const taken = MY_BLOCK_RESERVED.includes(name) || python.pythonGenerator.RESERVED_WORDS_.includes(`,${name},`);
+    return taken ? `${name}_value` : name;
+}
+
+function loadMyBlocks(blocks) {
+    myBlocks = Object.fromEntries((blocks || []).map((b) => [MY_BLOCK_PREFIX + b.id, b]));
+
+    const definitions = Object.entries(myBlocks).map(([type, b]) => {
+        const single = b.fields.length == 1;
+        const base = {
+            "type": type,
+            "colour": 160,
+            "tooltip": `${b.topic} (${b.message_type})`,
+            "helpUrl": "",
+            "message0": [b.label, ...b.fields.map((f, i) => single ? `%${i + 1}` : `${f.name} %${i + 1}`)].join(" ")
+        };
+
+        if (b.action == "send") {
+            return {
+                ...base,
+                "args0": b.fields.map((f) => f.values
+                    ? { "type": "field_dropdown", "name": f.name, "options": f.values.map((v) => [v, v]) }
+                    : { "type": "input_value", "name": f.name }),
+                "inputsInline": true,
+                "previousStatement": null,
+                "nextStatement": null
+            };
+        }
+
+        // One row for the simple values, then one for each group: "p1  x [p1_x]  y [p1_y]"
+        const groups = {};
+        b.fields.forEach((f) => (groups[f.path ? f.path.split(".").slice(0, -1).join(".") : ""] ??= []).push(f));
+        const rows = [[b.label, groups[""] || []], ...Object.entries(groups).filter(([name]) => name)];
+        const block = { ...base };
+        rows.forEach(([text, fields], row) => {
+            block[`message${row}`] = [text, ...fields.map((f, i) => single && !f.path ? `%${i + 1}` : `${(f.path || f.name).split(".").pop()} %${i + 1}`)].join(" ");
+            block[`args${row}`] = fields.map((f) => ({
+                "type": "field_variable",
+                "name": f.name,
+                "variable": myBlockVariable(f.name)
+            }));
+            if (rows.length > 1) {
+                block[`message${row}`] += ` %${fields.length + 1}`;
+                block[`args${row}`].push({ "type": "input_dummy" });
+            }
+        });
+        block[`message${rows.length}`] = "do %1";
+        block[`args${rows.length}`] = [{ "type": "input_statement", "name": "function" }];
+        return block;
+    });
+
+    Blockly.common.defineBlocks(Blockly.common.createBlockDefinitionsFromJsonArray(definitions));
+}
+
+// The block as it is in the menu: boxes to fill in and, if declared, the SHAPE text block already joined
+function myBlockExample(b) {
+    const block = { type: MY_BLOCK_PREFIX + b.id };
+    if (b.action != "send") return block;
+
+    block.inputs = {};
+    for (const f of b.fields.filter((f) => !f.values)) {
+        const type = f.type == "string" ? "text" : f.type == "bool" ? "logic_boolean" : "math_number";
+        block.inputs[f.name] = b.transform && f.type == "string"
+            ? { block: { type: "text_changeCase", fields: { CASE: b.transform.toUpperCase() }, inputs: { TEXT: { shadow: { type } } } } }
+            : { shadow: { type } };
+    }
+    return block;
+}
+
+function defineMyBlocksGenerators() {
+    for (const [type, b] of Object.entries(myBlocks)) {
+        python.pythonGenerator.forBlock[type] = b.action == "send" ? myBlockSend : myBlockWhen;
+    }
+}
+
+function myBlockSend(block, generator) {
+    const b = myBlocks[block.type];
+    const args = b.fields.map((f) => {
+        if (f.values) return `, ${f.name}=${generator.quote_(block.getFieldValue(f.name))}`;
+        const value = generator.valueToCode(block, f.name, python.Order.NONE);
+        const cast = { string: "str", bool: "bool" }[f.type] || (f.type.startsWith("float") ? "float" : "int");
+        return value ? `, ${f.name}=${cast}(${value})` : "";
+    }).join("");
+    return `ShapeModule.ros2_publish(${generator.quote_(b.topic)}, ShapeModule.ros2_message(${generator.quote_(b.message_type)}${args}))\n`;
+}
+
+function myBlockWhen(block, generator) {
+    const b = myBlocks[block.type];
+    const names = block.workspace.getAllVariables().map((v) => generator.getVariableName(v.getId())).join(', ');
+    const indent = Blockly.Python.INDENT;
+    const message = `${block.type}_message`;
+    const value = (f) => {
+        const [first, ...inside] = (f.path || f.name).split(".");
+        return [b.each ? `${message}_item.${first}` : `${message}[${generator.quote_(first)}]`, ...inside].join(".");
+    };
+    const body = b.fields.map((f) => `${indent}${generator.getVariableName(block.getFieldValue(f.name))} = ${value(f)}\n`).join("") +
+        (generator.statementToCode(block, 'function') || `${indent}pass\n`);
+
+    return `def ${block.type}():\n` +
+        (names ? `${indent}global ${names}\n` : "") +
+        (b.each ? `${indent}for ${message}_item in ${message}[${generator.quote_(b.each)}]:\n` + generator.prefixLines(body, indent) : body) + '\n' +
+        `ShapeModule.ros2_register_callback("${block.type}", ${block.type})\n\n`;
+}
+
+function getMyBlocks(workspace, action) {
+    return workspace.getAllBlocks(false).filter((block) => myBlocks[block.type]?.action == action);
 }
 
 function loadShapesBlocks() {
@@ -1799,6 +1916,7 @@ function defineCustomGenerators() {
     defineMQTTGenerators();
     defineCameraGenerators();
     defineChordsGenerators();
+    defineMyBlocksGenerators();
 }
 
 function defineShapesGenerators() {

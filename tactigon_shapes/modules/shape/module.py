@@ -34,6 +34,7 @@ from tactigon_shapes.modules.ironboy.extension import IronBoy
 from tactigon_shapes.modules.ollama.extension import Ollama
 from tactigon_shapes.modules.mqtt.extension import MQTT
 from tactigon_shapes.modules.ros2.extension import ROS2
+from tactigon_shapes.modules.ros2.models import import_message_type
 from tactigon_shapes.modules.zion.extension import Zion
 from tactigon_shapes.modules.chords.extension import ChordLLM, ChordML
 from tactigon_shapes.modules.braccio.models import Gripper, Wrist
@@ -264,6 +265,10 @@ class ShapeModule:
     @ShapeContext.uses(ROS2)
     def ros2_is_ready(ros2: ROS2) -> bool:
         return ros2.is_ros2_node_ready()
+
+    @staticmethod
+    def ros2_message(name: str, **fields):
+        return import_message_type(name)(**fields)
 
     @staticmethod
     @ShapeContext.uses(ROS2)

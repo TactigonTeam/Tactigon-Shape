@@ -15,7 +15,10 @@ from rclpy.node import QoSProfile
 from std_msgs.msg import String, Int16, Int32, UInt16, UInt32, Bool, Byte, Float32, Float64, Int8, UInt8, Int64, UInt64, ColorRGBA
 from rcl_interfaces.msg import Log
 
+import re
+
 from dataclasses import dataclass, field
+from importlib import import_module
 from enum import Enum
 from typing import Any
 
@@ -28,7 +31,25 @@ CameraTrackingMessageTypes = Point2D | Marker | MarkerList
 
 RosMessageTypes = StrMessageTypes | InterfacesMessageTypes | CameraTrackingMessageTypes
 
+def import_message_type(name: str) -> Any:
+    """A message by its full name, e.g. "std_msgs/String". ValueError if it is not installed."""
+    if not re.fullmatch(r"[a-z][a-z0-9_]*/[A-Z][A-Za-z0-9]*", name):
+        raise ValueError(f"{name!r} is not a message name")
+    package, message = name.split("/")
+    try:
+        return getattr(import_module(f"{package}.msg"), message)
+    except (ImportError, AttributeError):
+        raise ValueError(f"message {name} is not installed") from None
+
+def get_message_full_name(message_type: Any) -> str:
+    """The short name for the default types, the full name for the others."""
+    if message_type in RosMessageTypes.__args__:
+        return message_type.__name__
+    return f"{message_type.__module__.split('.')[0]}/{message_type.__name__}"
+
 def get_message_type_by_name(name: str) -> RosMessageTypes:
+    if "/" in name:
+        return import_message_type(name)
     type_index = [t.__name__ for t in RosMessageTypes.__args__].index(name)    
     return RosMessageTypes.__args__[type_index]
 
@@ -118,7 +139,7 @@ class Ros2Publisher:
     def toJSON(self) -> dict:
         return {
             "topic": self.topic,
-            "message_type": self.message_type.__name__,
+            "message_type": get_message_full_name(self.message_type),
             "qos_profile": self.qos_profile
         }
 
@@ -145,7 +166,7 @@ class Ros2Subscription:
             "topic": self.topic,
             "function": self.function,
             "payload_reference": self.payload_reference,
-            "message_type": self.message_type.__name__,
+            "message_type": get_message_full_name(self.message_type),
             "qos_profile": self.qos_profile
         }
     
