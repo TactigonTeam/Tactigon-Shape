@@ -27,7 +27,6 @@ from tactigon_gear import GestureConfig, Hand, OneFingerGesture, SocketConfig, T
 from tactigon_gear.tskin import TSkin as TSkinBase
 from tactigon_gear.tskin_socket import TSkinSocket
 
-from tactigon_shapes.config import data_path
 from tactigon_shapes.extensions.worker_extension import SocketData, WorkerExtension
 from tactigon_shapes.extensions.workers import ABCWorker
 from tactigon_shapes.modules.tskin.models import Scorer, TSkinConfigWrapper, TSkinModel
@@ -170,8 +169,9 @@ class TSkin(WorkerExtension[TSkinConfigWrapper, TSkinWorker]):
             return None
         
         return GestureConfig(
-            model_path=path.join(data_path, "models", model.name, "model.pickle"),
-            encoder_path=path.join(data_path, "models", model.name, "encoder.pickle"),
+            # relative to the project root (the working directory), so the config works on host and in Docker
+            model_path=path.join("data", "models", model.name, "model.pickle"),
+            encoder_path=path.join("data", "models", model.name, "encoder.pickle"),
             name=model.name,
             created_at=model.date,
         )

@@ -516,32 +516,6 @@
                 <block type="chords_llm_agent_state"></block>
             </category>
         {% endif%}
-        {% if braccio_config or ironboy_config %}
-        <sep></sep>
-        {% endif %}
-        {% if braccio_config %}
-            <category name="Braccio" colour="#cb6434">
-                <block type="braccio_move">
-                    <value name="x">
-                        <shadow type="math_number">
-                            <field name="NUM">0</field>
-                        </shadow>
-                    </value>
-                    <value name="y">
-                        <shadow type="math_number">
-                            <field name="NUM">10</field>
-                        </shadow>
-                    </value>
-                    <value name="z">
-                        <shadow type="math_number">
-                            <field name="NUM">5</field>
-                        </shadow>
-                    </value>
-                </block>
-                <block type="braccio_gripper"></block>
-                <block type="braccio_wrist"></block>
-            </category>
-        {% endif %}
         {% if ironboy_config %}
             <category name="IronBoy" colour="80ef80">
                 <block type="ironboy_command">
@@ -735,7 +709,6 @@
                     </shadow>
                 </value>
             </block>
-            <block type="ros2_message_type"></block>
             <block type="ros2_publish">
                 <value name="message_type">
                     <shadow type="ros2_message_String">
@@ -753,6 +726,9 @@
             <block type="ros2_node_ready"></block>
             <block type="ros2_topic_list"></block>
             <block type="ros2_node_list"></block>
+        </category>
+        <category name="ROS msgs" colour="#5b6da5">
+            <block type="ros2_message_type"></block>
             <block type="ros2_message_String">
                 <value name="data">
                     <shadow type="text">
@@ -781,6 +757,47 @@
                 </value>
             </block>
         </category>
+        <category name="ROS Braccio" colour="#cb6434">
+            <block type="ros2_message_BraccioCommand">
+                <value name="x">
+                    <shadow type="math_number">
+                        <field name="NUM">0</field>
+                    </shadow>
+                </value>
+                <value name="y">
+                    <shadow type="math_number">
+                        <field name="NUM">100</field>
+                    </shadow>
+                </value>
+                <value name="z">
+                    <shadow type="math_number">
+                        <field name="NUM">100</field>
+                    </shadow>
+                </value>
+            </block>
+            <block type="ros2_message_BraccioMove">
+                <value name="x">
+                    <shadow type="math_number">
+                        <field name="NUM">0</field>
+                    </shadow>
+                </value>
+                <value name="y">
+                    <shadow type="math_number">
+                        <field name="NUM">100</field>
+                    </shadow>
+                </value>
+                <value name="z">
+                    <shadow type="math_number">
+                        <field name="NUM">100</field>
+                    </shadow>
+                </value>
+            </block>
+            <block type="ros2_message_BraccioWrist"></block>
+            <block type="ros2_message_BraccioGripper"></block>
+            <block type="ros2_message_BraccioHome"></block>
+            <block type="ros2_message_BraccioOn"></block>
+            <block type="ros2_message_BraccioOff"></block>
+        </category>
         <category name="Camera" colour="#5b6da5">
             <block type="get_marker_id">
                 <value name="PAYLOAD_IN">
@@ -808,15 +825,6 @@
                         </shadow>
                     </value>
                 </block>
-                <!--commentati i blocchi in sviluppo-->
-                {#
-                </block>
-                <block type="mqtt_register">
-                </block>
-                <block type="mqtt_unregister">
-                </block>
-                #}
-
             </category>
         {% endif %}
         <sep></sep>
@@ -957,6 +965,7 @@
 
     function getRos2Publishers(workspace){
         const functions = workspace.getBlocksByType("ros2_publish");
+        const seen = new Set();
 
         return functions.map(block => {
             const topic = block.getInputTargetBlock("topic").getFieldValue("TEXT");
@@ -972,6 +981,13 @@
             }
 
             return {"topic": topic, "message_type": message_type};
+        }).filter(pub => {
+            const key = `${pub.topic}|${pub.message_type}`;
+            if (seen.has(key)) {
+                return false;
+            }
+            seen.add(key);
+            return true;
         });
     }
 
@@ -1024,7 +1040,7 @@
         $('#subscriptions').val(JSON.stringify(subscriptions));
     }
 
-    const reservedWords = ["tactigon_shape_function","zion","code","logging_queue","debug","data", "main","tskin","tspeech","gesture","ironboy","touch","braccio"];
+    const reservedWords = ["tactigon_shape_function","zion","code","logging_queue","debug","data", "main","tskin","tspeech","gesture","ironboy","touch"];
     const functionBlockNames = ["tactigon_shape_function", "tactigon_shape_setup", "tactigon_shape_close", "procedures_defnoreturn", "procedures_defreturn", "mqtt_subscribe", "ros2_subscribe"];
 
     $(document).ready(async function () {

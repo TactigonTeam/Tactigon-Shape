@@ -20,6 +20,7 @@ setup(
     entry_points={
         'console_scripts': [
             'test_node = test_node.test_node:main',
+            'braccio_tester = test_node.braccio_tester:main',
         ],
     },
 )

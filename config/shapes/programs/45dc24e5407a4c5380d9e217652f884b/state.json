@@ -233,219 +233,507 @@
                                     },
                                     "next": {
                                       "block": {
-                                        "type": "braccio_gripper",
+                                        "type": "ros2_publish",
                                         "id": "F^(;`3{+oFe-NCQd3Pdi",
-                                        "fields": {
-                                          "gripper": "OPEN"
+                                        "inputs": {
+                                          "message_type": {
+                                            "shadow": {
+                                              "type": "ros2_message_String",
+                                              "id": ";i?Tk+_?.{x@cJc(w[cy",
+                                              "inputs": {
+                                                "data": {
+                                                  "shadow": {
+                                                    "type": "text",
+                                                    "id": "pr3.j^c~gzPTkhBu+#2b",
+                                                    "fields": {
+                                                      "TEXT": ""
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            },
+                                            "block": {
+                                              "type": "ros2_message_BraccioGripper",
+                                              "id": "(+F.c48|gApha)dfA`fA",
+                                              "fields": {
+                                                "gripper_state": "OPEN"
+                                              }
+                                            }
+                                          },
+                                          "topic": {
+                                            "shadow": {
+                                              "type": "text",
+                                              "id": "W8fJ@Pa*I+8l0v-u0+A8",
+                                              "fields": {
+                                                "TEXT": "/braccio/gripper"
+                                              }
+                                            }
+                                          }
                                         },
                                         "next": {
                                           "block": {
-                                            "type": "braccio_move",
+                                            "type": "ros2_publish",
                                             "id": "6x{sduHEj`d^:keooEJJ",
                                             "inputs": {
-                                              "x": {
+                                              "message_type": {
                                                 "shadow": {
-                                                  "type": "math_number",
-                                                  "id": "*3}t$h.[NQ.=).cM0mW3",
-                                                  "fields": {
-                                                    "NUM": -100
+                                                  "type": "ros2_message_String",
+                                                  "id": "?an-~waClw4JB1RhvFBY",
+                                                  "inputs": {
+                                                    "data": {
+                                                      "shadow": {
+                                                        "type": "text",
+                                                        "id": "9USwtD}OvY^-25.;GJK|",
+                                                        "fields": {
+                                                          "TEXT": ""
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                },
+                                                "block": {
+                                                  "type": "ros2_message_BraccioMove",
+                                                  "id": "GxwdkN*02ycLeqEsLF+a",
+                                                  "inputs": {
+                                                    "x": {
+                                                      "shadow": {
+                                                        "type": "math_number",
+                                                        "id": "*3}t$h.[NQ.=).cM0mW3",
+                                                        "fields": {
+                                                          "NUM": -100
+                                                        }
+                                                      }
+                                                    },
+                                                    "y": {
+                                                      "shadow": {
+                                                        "type": "math_number",
+                                                        "id": "1H.=!:s-E@^b,FCH;A_N",
+                                                        "fields": {
+                                                          "NUM": 100
+                                                        }
+                                                      }
+                                                    },
+                                                    "z": {
+                                                      "shadow": {
+                                                        "type": "math_number",
+                                                        "id": "I.9bFxY#M~SRh,wJCcwy",
+                                                        "fields": {
+                                                          "NUM": 100
+                                                        }
+                                                      }
+                                                    }
                                                   }
                                                 }
                                               },
-                                              "y": {
+                                              "topic": {
                                                 "shadow": {
-                                                  "type": "math_number",
-                                                  "id": "1H.=!:s-E@^b,FCH;A_N",
+                                                  "type": "text",
+                                                  "id": "-I0;=0;c/xv/4IG%@xR4",
                                                   "fields": {
-                                                    "NUM": 100
-                                                  }
-                                                }
-                                              },
-                                              "z": {
-                                                "shadow": {
-                                                  "type": "math_number",
-                                                  "id": "I.9bFxY#M~SRh,wJCcwy",
-                                                  "fields": {
-                                                    "NUM": 100
+                                                    "TEXT": "/braccio/move"
                                                   }
                                                 }
                                               }
                                             },
                                             "next": {
                                               "block": {
-                                                "type": "braccio_move",
+                                                "type": "ros2_publish",
                                                 "id": "/JzHIxO^LMg_}Y/^M/QU",
                                                 "inputs": {
-                                                  "x": {
+                                                  "message_type": {
                                                     "shadow": {
-                                                      "type": "math_number",
-                                                      "id": "^(bfr+K#[NJMxa0y6gGJ",
-                                                      "fields": {
-                                                        "NUM": -100
+                                                      "type": "ros2_message_String",
+                                                      "id": "Ww|%Ag~Khv,~z`!?]!jv",
+                                                      "inputs": {
+                                                        "data": {
+                                                          "shadow": {
+                                                            "type": "text",
+                                                            "id": "L(hu}MTOV#Sv*vwFbF|o",
+                                                            "fields": {
+                                                              "TEXT": ""
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    },
+                                                    "block": {
+                                                      "type": "ros2_message_BraccioMove",
+                                                      "id": "8/e!nrSFPKuzFvS|W.8f",
+                                                      "inputs": {
+                                                        "x": {
+                                                          "shadow": {
+                                                            "type": "math_number",
+                                                            "id": "^(bfr+K#[NJMxa0y6gGJ",
+                                                            "fields": {
+                                                              "NUM": -100
+                                                            }
+                                                          }
+                                                        },
+                                                        "y": {
+                                                          "shadow": {
+                                                            "type": "math_number",
+                                                            "id": "WdTeBfKz=qmi3r,Ej6iG",
+                                                            "fields": {
+                                                              "NUM": 100
+                                                            }
+                                                          }
+                                                        },
+                                                        "z": {
+                                                          "shadow": {
+                                                            "type": "math_number",
+                                                            "id": "V$wvtA{(#=7qit$|ATYS",
+                                                            "fields": {
+                                                              "NUM": -20
+                                                            }
+                                                          }
+                                                        }
                                                       }
                                                     }
                                                   },
-                                                  "y": {
+                                                  "topic": {
                                                     "shadow": {
-                                                      "type": "math_number",
-                                                      "id": "WdTeBfKz=qmi3r,Ej6iG",
+                                                      "type": "text",
+                                                      "id": "irm`90_f#TcyB@x:}.~-",
                                                       "fields": {
-                                                        "NUM": 100
-                                                      }
-                                                    }
-                                                  },
-                                                  "z": {
-                                                    "shadow": {
-                                                      "type": "math_number",
-                                                      "id": "V$wvtA{(#=7qit$|ATYS",
-                                                      "fields": {
-                                                        "NUM": -20
+                                                        "TEXT": "/braccio/move"
                                                       }
                                                     }
                                                   }
                                                 },
                                                 "next": {
                                                   "block": {
-                                                    "type": "braccio_gripper",
+                                                    "type": "ros2_publish",
                                                     "id": "-I+xcsja{]V*)[obYrd`",
-                                                    "fields": {
-                                                      "gripper": "CLOSE"
+                                                    "inputs": {
+                                                      "message_type": {
+                                                        "shadow": {
+                                                          "type": "ros2_message_String",
+                                                          "id": "D{{a!(`[drBxUp[kADP$",
+                                                          "inputs": {
+                                                            "data": {
+                                                              "shadow": {
+                                                                "type": "text",
+                                                                "id": "nz|~!.l2Z?+Z:G{I[fb(",
+                                                                "fields": {
+                                                                  "TEXT": ""
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        },
+                                                        "block": {
+                                                          "type": "ros2_message_BraccioGripper",
+                                                          "id": "3xz}.iz}Qhp4]ZO/xU)L",
+                                                          "fields": {
+                                                            "gripper_state": "CLOSE"
+                                                          }
+                                                        }
+                                                      },
+                                                      "topic": {
+                                                        "shadow": {
+                                                          "type": "text",
+                                                          "id": "@#NhjIA:#aTU%~m,sw91",
+                                                          "fields": {
+                                                            "TEXT": "/braccio/gripper"
+                                                          }
+                                                        }
+                                                      }
                                                     },
                                                     "next": {
                                                       "block": {
-                                                        "type": "braccio_move",
+                                                        "type": "ros2_publish",
                                                         "id": "cY.a=RB34.V2kPr*-vVX",
                                                         "inputs": {
-                                                          "x": {
+                                                          "message_type": {
                                                             "shadow": {
-                                                              "type": "math_number",
-                                                              "id": "_;RsfWdpy}^[/u(r@bm!",
-                                                              "fields": {
-                                                                "NUM": -100
+                                                              "type": "ros2_message_String",
+                                                              "id": "*6L:XTG=8xbp:$1orJ3p",
+                                                              "inputs": {
+                                                                "data": {
+                                                                  "shadow": {
+                                                                    "type": "text",
+                                                                    "id": "5(|+#+/xnZ%g;RQuRL?F",
+                                                                    "fields": {
+                                                                      "TEXT": ""
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            },
+                                                            "block": {
+                                                              "type": "ros2_message_BraccioMove",
+                                                              "id": "4P`K+8Vp1]@WzV3ypPJ,",
+                                                              "inputs": {
+                                                                "x": {
+                                                                  "shadow": {
+                                                                    "type": "math_number",
+                                                                    "id": "_;RsfWdpy}^[/u(r@bm!",
+                                                                    "fields": {
+                                                                      "NUM": -100
+                                                                    }
+                                                                  }
+                                                                },
+                                                                "y": {
+                                                                  "shadow": {
+                                                                    "type": "math_number",
+                                                                    "id": "AigMF0u)37PnhjA{y+FJ",
+                                                                    "fields": {
+                                                                      "NUM": 100
+                                                                    }
+                                                                  }
+                                                                },
+                                                                "z": {
+                                                                  "shadow": {
+                                                                    "type": "math_number",
+                                                                    "id": "kMX!-Y99U:6%=E+ebNUf",
+                                                                    "fields": {
+                                                                      "NUM": 100
+                                                                    }
+                                                                  }
+                                                                }
                                                               }
                                                             }
                                                           },
-                                                          "y": {
+                                                          "topic": {
                                                             "shadow": {
-                                                              "type": "math_number",
-                                                              "id": "AigMF0u)37PnhjA{y+FJ",
+                                                              "type": "text",
+                                                              "id": "#M51[,XDB$;ASXnkSsF6",
                                                               "fields": {
-                                                                "NUM": 100
-                                                              }
-                                                            }
-                                                          },
-                                                          "z": {
-                                                            "shadow": {
-                                                              "type": "math_number",
-                                                              "id": "kMX!-Y99U:6%=E+ebNUf",
-                                                              "fields": {
-                                                                "NUM": 100
+                                                                "TEXT": "/braccio/move"
                                                               }
                                                             }
                                                           }
                                                         },
                                                         "next": {
                                                           "block": {
-                                                            "type": "braccio_move",
+                                                            "type": "ros2_publish",
                                                             "id": "Sm*kbh]TJChPM^+y~Biy",
                                                             "inputs": {
-                                                              "x": {
+                                                              "message_type": {
                                                                 "shadow": {
-                                                                  "type": "math_number",
-                                                                  "id": "7Mn?_$b[ODA!|qzT5)#w",
-                                                                  "fields": {
-                                                                    "NUM": 0
+                                                                  "type": "ros2_message_String",
+                                                                  "id": "g`3rezce)IyK?x?S,0en",
+                                                                  "inputs": {
+                                                                    "data": {
+                                                                      "shadow": {
+                                                                        "type": "text",
+                                                                        "id": "rR!fY7wxnC:kdN/Oy,Qf",
+                                                                        "fields": {
+                                                                          "TEXT": ""
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                },
+                                                                "block": {
+                                                                  "type": "ros2_message_BraccioMove",
+                                                                  "id": "VVqYHdL!3.F+@s/jHa=x",
+                                                                  "inputs": {
+                                                                    "x": {
+                                                                      "shadow": {
+                                                                        "type": "math_number",
+                                                                        "id": "7Mn?_$b[ODA!|qzT5)#w",
+                                                                        "fields": {
+                                                                          "NUM": 0
+                                                                        }
+                                                                      }
+                                                                    },
+                                                                    "y": {
+                                                                      "shadow": {
+                                                                        "type": "math_number",
+                                                                        "id": "F@g:-mV|1%IE#^+xdhKE",
+                                                                        "fields": {
+                                                                          "NUM": 100
+                                                                        }
+                                                                      }
+                                                                    },
+                                                                    "z": {
+                                                                      "shadow": {
+                                                                        "type": "math_number",
+                                                                        "id": "Lq%4WLibn}VkO1B}d|Wz",
+                                                                        "fields": {
+                                                                          "NUM": 100
+                                                                        }
+                                                                      }
+                                                                    }
                                                                   }
                                                                 }
                                                               },
-                                                              "y": {
+                                                              "topic": {
                                                                 "shadow": {
-                                                                  "type": "math_number",
-                                                                  "id": "F@g:-mV|1%IE#^+xdhKE",
+                                                                  "type": "text",
+                                                                  "id": "LdS?W~mol)zgUO:8_KxH",
                                                                   "fields": {
-                                                                    "NUM": 100
-                                                                  }
-                                                                }
-                                                              },
-                                                              "z": {
-                                                                "shadow": {
-                                                                  "type": "math_number",
-                                                                  "id": "Lq%4WLibn}VkO1B}d|Wz",
-                                                                  "fields": {
-                                                                    "NUM": 100
+                                                                    "TEXT": "/braccio/move"
                                                                   }
                                                                 }
                                                               }
                                                             },
                                                             "next": {
                                                               "block": {
-                                                                "type": "braccio_move",
+                                                                "type": "ros2_publish",
                                                                 "id": "2J29si-oFs9n#HvMvhU=",
                                                                 "inputs": {
-                                                                  "x": {
+                                                                  "message_type": {
                                                                     "shadow": {
-                                                                      "type": "math_number",
-                                                                      "id": "Cf5f@EyQ*,HkPj$#S:-1",
-                                                                      "fields": {
-                                                                        "NUM": 0
+                                                                      "type": "ros2_message_String",
+                                                                      "id": "c6JnL$w+yR,K[}SRy*7D",
+                                                                      "inputs": {
+                                                                        "data": {
+                                                                          "shadow": {
+                                                                            "type": "text",
+                                                                            "id": "Jy@Sp%PK?vr;-Y.x0I{t",
+                                                                            "fields": {
+                                                                              "TEXT": ""
+                                                                            }
+                                                                          }
+                                                                        }
+                                                                      }
+                                                                    },
+                                                                    "block": {
+                                                                      "type": "ros2_message_BraccioMove",
+                                                                      "id": "lW/a~|zKbI?de-3dW.]w",
+                                                                      "inputs": {
+                                                                        "x": {
+                                                                          "shadow": {
+                                                                            "type": "math_number",
+                                                                            "id": "Cf5f@EyQ*,HkPj$#S:-1",
+                                                                            "fields": {
+                                                                              "NUM": 0
+                                                                            }
+                                                                          }
+                                                                        },
+                                                                        "y": {
+                                                                          "shadow": {
+                                                                            "type": "math_number",
+                                                                            "id": "czt3q():+8Vl*iGt0rmi",
+                                                                            "fields": {
+                                                                              "NUM": 100
+                                                                            }
+                                                                          }
+                                                                        },
+                                                                        "z": {
+                                                                          "shadow": {
+                                                                            "type": "math_number",
+                                                                            "id": "WeRAu!h;!WpZX7Wb1j{3",
+                                                                            "fields": {
+                                                                              "NUM": -20
+                                                                            }
+                                                                          }
+                                                                        }
                                                                       }
                                                                     }
                                                                   },
-                                                                  "y": {
+                                                                  "topic": {
                                                                     "shadow": {
-                                                                      "type": "math_number",
-                                                                      "id": "czt3q():+8Vl*iGt0rmi",
+                                                                      "type": "text",
+                                                                      "id": "_Oi:BcICA+P{.@11+Zg9",
                                                                       "fields": {
-                                                                        "NUM": 100
-                                                                      }
-                                                                    }
-                                                                  },
-                                                                  "z": {
-                                                                    "shadow": {
-                                                                      "type": "math_number",
-                                                                      "id": "WeRAu!h;!WpZX7Wb1j{3",
-                                                                      "fields": {
-                                                                        "NUM": -20
+                                                                        "TEXT": "/braccio/move"
                                                                       }
                                                                     }
                                                                   }
                                                                 },
                                                                 "next": {
                                                                   "block": {
-                                                                    "type": "braccio_gripper",
+                                                                    "type": "ros2_publish",
                                                                     "id": "PHnan]NgDl|S[{H/jOnB",
-                                                                    "fields": {
-                                                                      "gripper": "OPEN"
+                                                                    "inputs": {
+                                                                      "message_type": {
+                                                                        "shadow": {
+                                                                          "type": "ros2_message_String",
+                                                                          "id": "x4.uTGaowpe*p74Ps}1(",
+                                                                          "inputs": {
+                                                                            "data": {
+                                                                              "shadow": {
+                                                                                "type": "text",
+                                                                                "id": "KQ:z@bo8|^H$YR}t,R=x",
+                                                                                "fields": {
+                                                                                  "TEXT": ""
+                                                                                }
+                                                                              }
+                                                                            }
+                                                                          }
+                                                                        },
+                                                                        "block": {
+                                                                          "type": "ros2_message_BraccioGripper",
+                                                                          "id": "2JMnvPjj1fHPhQ$x,h1z",
+                                                                          "fields": {
+                                                                            "gripper_state": "OPEN"
+                                                                          }
+                                                                        }
+                                                                      },
+                                                                      "topic": {
+                                                                        "shadow": {
+                                                                          "type": "text",
+                                                                          "id": "urNuJ!lI{H8k0et`zp^]",
+                                                                          "fields": {
+                                                                            "TEXT": "/braccio/gripper"
+                                                                          }
+                                                                        }
+                                                                      }
                                                                     },
                                                                     "next": {
                                                                       "block": {
-                                                                        "type": "braccio_move",
+                                                                        "type": "ros2_publish",
                                                                         "id": "]Or%l^2y|@!T{uB6)Muy",
                                                                         "inputs": {
-                                                                          "x": {
+                                                                          "message_type": {
                                                                             "shadow": {
-                                                                              "type": "math_number",
-                                                                              "id": "?g5(w/]b,fR]J@9q-oF:",
-                                                                              "fields": {
-                                                                                "NUM": 0
+                                                                              "type": "ros2_message_String",
+                                                                              "id": "w|yid{m=YJ?HgSVzr$`u",
+                                                                              "inputs": {
+                                                                                "data": {
+                                                                                  "shadow": {
+                                                                                    "type": "text",
+                                                                                    "id": "XjoGp5y=*pk?LTd,Q%QM",
+                                                                                    "fields": {
+                                                                                      "TEXT": ""
+                                                                                    }
+                                                                                  }
+                                                                                }
+                                                                              }
+                                                                            },
+                                                                            "block": {
+                                                                              "type": "ros2_message_BraccioMove",
+                                                                              "id": "d;8({2SSUkIhwfYHYu+V",
+                                                                              "inputs": {
+                                                                                "x": {
+                                                                                  "shadow": {
+                                                                                    "type": "math_number",
+                                                                                    "id": "?g5(w/]b,fR]J@9q-oF:",
+                                                                                    "fields": {
+                                                                                      "NUM": 0
+                                                                                    }
+                                                                                  }
+                                                                                },
+                                                                                "y": {
+                                                                                  "shadow": {
+                                                                                    "type": "math_number",
+                                                                                    "id": "B=*Kp:`_B(X`Y=7WG9{d",
+                                                                                    "fields": {
+                                                                                      "NUM": 100
+                                                                                    }
+                                                                                  }
+                                                                                },
+                                                                                "z": {
+                                                                                  "shadow": {
+                                                                                    "type": "math_number",
+                                                                                    "id": "8hr/xv?,?2vYn^Kfe75v",
+                                                                                    "fields": {
+                                                                                      "NUM": 100
+                                                                                    }
+                                                                                  }
+                                                                                }
                                                                               }
                                                                             }
                                                                           },
-                                                                          "y": {
+                                                                          "topic": {
                                                                             "shadow": {
-                                                                              "type": "math_number",
-                                                                              "id": "B=*Kp:`_B(X`Y=7WG9{d",
+                                                                              "type": "text",
+                                                                              "id": "Gb;[.N9kwMS0C%~5Bpe]",
                                                                               "fields": {
-                                                                                "NUM": 100
-                                                                              }
-                                                                            }
-                                                                          },
-                                                                          "z": {
-                                                                            "shadow": {
-                                                                              "type": "math_number",
-                                                                              "id": "8hr/xv?,?2vYn^Kfe75v",
-                                                                              "fields": {
-                                                                                "NUM": 100
+                                                                                "TEXT": "/braccio/move"
                                                                               }
                                                                             }
                                                                           }
@@ -537,219 +825,507 @@
                                     },
                                     "next": {
                                       "block": {
-                                        "type": "braccio_gripper",
+                                        "type": "ros2_publish",
                                         "id": "QoG}*H]~?52~ZtF#5}d.",
-                                        "fields": {
-                                          "gripper": "OPEN"
+                                        "inputs": {
+                                          "message_type": {
+                                            "shadow": {
+                                              "type": "ros2_message_String",
+                                              "id": "16X[cBwQpH7O_8ANsLzW",
+                                              "inputs": {
+                                                "data": {
+                                                  "shadow": {
+                                                    "type": "text",
+                                                    "id": "fe^h|DK4,2LnCF}i{pE0",
+                                                    "fields": {
+                                                      "TEXT": ""
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            },
+                                            "block": {
+                                              "type": "ros2_message_BraccioGripper",
+                                              "id": "z(~Rg)F@V$*-o-cY)ABQ",
+                                              "fields": {
+                                                "gripper_state": "OPEN"
+                                              }
+                                            }
+                                          },
+                                          "topic": {
+                                            "shadow": {
+                                              "type": "text",
+                                              "id": "MFk(.QY)sJ4;!ce`]qRR",
+                                              "fields": {
+                                                "TEXT": "/braccio/gripper"
+                                              }
+                                            }
+                                          }
                                         },
                                         "next": {
                                           "block": {
-                                            "type": "braccio_move",
+                                            "type": "ros2_publish",
                                             "id": "+n1K]uS!X_lju4WJ|C.y",
                                             "inputs": {
-                                              "x": {
+                                              "message_type": {
                                                 "shadow": {
-                                                  "type": "math_number",
-                                                  "id": "|vxvO$jyy~e4QAU?ihgL",
-                                                  "fields": {
-                                                    "NUM": 100
+                                                  "type": "ros2_message_String",
+                                                  "id": "4;[2_i(@HrkLopr?!2u(",
+                                                  "inputs": {
+                                                    "data": {
+                                                      "shadow": {
+                                                        "type": "text",
+                                                        "id": "kg%j6VZ}VKsz@d{6qXc_",
+                                                        "fields": {
+                                                          "TEXT": ""
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                },
+                                                "block": {
+                                                  "type": "ros2_message_BraccioMove",
+                                                  "id": "Y.1ogkUGkuA$6u;)PUCI",
+                                                  "inputs": {
+                                                    "x": {
+                                                      "shadow": {
+                                                        "type": "math_number",
+                                                        "id": "|vxvO$jyy~e4QAU?ihgL",
+                                                        "fields": {
+                                                          "NUM": 100
+                                                        }
+                                                      }
+                                                    },
+                                                    "y": {
+                                                      "shadow": {
+                                                        "type": "math_number",
+                                                        "id": "iV(S_~,sF=S%:3q=_Z7s",
+                                                        "fields": {
+                                                          "NUM": 100
+                                                        }
+                                                      }
+                                                    },
+                                                    "z": {
+                                                      "shadow": {
+                                                        "type": "math_number",
+                                                        "id": "T!pse}C.]n_^7m|04{J-",
+                                                        "fields": {
+                                                          "NUM": 100
+                                                        }
+                                                      }
+                                                    }
                                                   }
                                                 }
                                               },
-                                              "y": {
+                                              "topic": {
                                                 "shadow": {
-                                                  "type": "math_number",
-                                                  "id": "iV(S_~,sF=S%:3q=_Z7s",
+                                                  "type": "text",
+                                                  "id": "oYml(WP_DV_7%J--+tXJ",
                                                   "fields": {
-                                                    "NUM": 100
-                                                  }
-                                                }
-                                              },
-                                              "z": {
-                                                "shadow": {
-                                                  "type": "math_number",
-                                                  "id": "T!pse}C.]n_^7m|04{J-",
-                                                  "fields": {
-                                                    "NUM": 100
+                                                    "TEXT": "/braccio/move"
                                                   }
                                                 }
                                               }
                                             },
                                             "next": {
                                               "block": {
-                                                "type": "braccio_move",
+                                                "type": "ros2_publish",
                                                 "id": "R]msA/[Z+B@fuFSX).lp",
                                                 "inputs": {
-                                                  "x": {
+                                                  "message_type": {
                                                     "shadow": {
-                                                      "type": "math_number",
-                                                      "id": "V]Qi*!O+oe%.)0j]b^.e",
-                                                      "fields": {
-                                                        "NUM": 100
+                                                      "type": "ros2_message_String",
+                                                      "id": "%/8pg;lo.5=Np/Hu8V-Y",
+                                                      "inputs": {
+                                                        "data": {
+                                                          "shadow": {
+                                                            "type": "text",
+                                                            "id": "!B,hoGq#akLkd)$e|v~S",
+                                                            "fields": {
+                                                              "TEXT": ""
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    },
+                                                    "block": {
+                                                      "type": "ros2_message_BraccioMove",
+                                                      "id": "KVA/YcMA^iW},ZH*DI!}",
+                                                      "inputs": {
+                                                        "x": {
+                                                          "shadow": {
+                                                            "type": "math_number",
+                                                            "id": "V]Qi*!O+oe%.)0j]b^.e",
+                                                            "fields": {
+                                                              "NUM": 100
+                                                            }
+                                                          }
+                                                        },
+                                                        "y": {
+                                                          "shadow": {
+                                                            "type": "math_number",
+                                                            "id": "5`3Ip!]inKdC(mX2ue,_",
+                                                            "fields": {
+                                                              "NUM": 100
+                                                            }
+                                                          }
+                                                        },
+                                                        "z": {
+                                                          "shadow": {
+                                                            "type": "math_number",
+                                                            "id": "7+G`H/oMn)qM$]EPJ{(T",
+                                                            "fields": {
+                                                              "NUM": -20
+                                                            }
+                                                          }
+                                                        }
                                                       }
                                                     }
                                                   },
-                                                  "y": {
+                                                  "topic": {
                                                     "shadow": {
-                                                      "type": "math_number",
-                                                      "id": "5`3Ip!]inKdC(mX2ue,_",
+                                                      "type": "text",
+                                                      "id": "gwTc(.*JPv*pG]!Qbny:",
                                                       "fields": {
-                                                        "NUM": 100
-                                                      }
-                                                    }
-                                                  },
-                                                  "z": {
-                                                    "shadow": {
-                                                      "type": "math_number",
-                                                      "id": "7+G`H/oMn)qM$]EPJ{(T",
-                                                      "fields": {
-                                                        "NUM": -20
+                                                        "TEXT": "/braccio/move"
                                                       }
                                                     }
                                                   }
                                                 },
                                                 "next": {
                                                   "block": {
-                                                    "type": "braccio_gripper",
+                                                    "type": "ros2_publish",
                                                     "id": "cg49|3Jrk?.X8m`5`Svd",
-                                                    "fields": {
-                                                      "gripper": "CLOSE"
+                                                    "inputs": {
+                                                      "message_type": {
+                                                        "shadow": {
+                                                          "type": "ros2_message_String",
+                                                          "id": "|_|}.Kz+F=I?aG+@v/^[",
+                                                          "inputs": {
+                                                            "data": {
+                                                              "shadow": {
+                                                                "type": "text",
+                                                                "id": "{Gn/K^}qV%CeAGCOhS!g",
+                                                                "fields": {
+                                                                  "TEXT": ""
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        },
+                                                        "block": {
+                                                          "type": "ros2_message_BraccioGripper",
+                                                          "id": "kKh1J*~*gJpE/D(0_VmK",
+                                                          "fields": {
+                                                            "gripper_state": "CLOSE"
+                                                          }
+                                                        }
+                                                      },
+                                                      "topic": {
+                                                        "shadow": {
+                                                          "type": "text",
+                                                          "id": "+Mv0/o?|i!-%X|mW]~b1",
+                                                          "fields": {
+                                                            "TEXT": "/braccio/gripper"
+                                                          }
+                                                        }
+                                                      }
                                                     },
                                                     "next": {
                                                       "block": {
-                                                        "type": "braccio_move",
+                                                        "type": "ros2_publish",
                                                         "id": "$~Z#^?B2bt2+Ze9QLPEb",
                                                         "inputs": {
-                                                          "x": {
+                                                          "message_type": {
                                                             "shadow": {
-                                                              "type": "math_number",
-                                                              "id": "wcVBViV8jl$*2{,9x4R%",
-                                                              "fields": {
-                                                                "NUM": 100
+                                                              "type": "ros2_message_String",
+                                                              "id": "gRf}a00^VZzuk-VU[9s`",
+                                                              "inputs": {
+                                                                "data": {
+                                                                  "shadow": {
+                                                                    "type": "text",
+                                                                    "id": "28f-A~;{:mbfT`WZO1Q6",
+                                                                    "fields": {
+                                                                      "TEXT": ""
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            },
+                                                            "block": {
+                                                              "type": "ros2_message_BraccioMove",
+                                                              "id": "l^d^ZZQa6I3Bn5F[z9mi",
+                                                              "inputs": {
+                                                                "x": {
+                                                                  "shadow": {
+                                                                    "type": "math_number",
+                                                                    "id": "wcVBViV8jl$*2{,9x4R%",
+                                                                    "fields": {
+                                                                      "NUM": 100
+                                                                    }
+                                                                  }
+                                                                },
+                                                                "y": {
+                                                                  "shadow": {
+                                                                    "type": "math_number",
+                                                                    "id": "T93a+F1WpeTv5=iGum+1",
+                                                                    "fields": {
+                                                                      "NUM": 100
+                                                                    }
+                                                                  }
+                                                                },
+                                                                "z": {
+                                                                  "shadow": {
+                                                                    "type": "math_number",
+                                                                    "id": "y4j.BXo~@_J:?J/$Fe|D",
+                                                                    "fields": {
+                                                                      "NUM": 100
+                                                                    }
+                                                                  }
+                                                                }
                                                               }
                                                             }
                                                           },
-                                                          "y": {
+                                                          "topic": {
                                                             "shadow": {
-                                                              "type": "math_number",
-                                                              "id": "T93a+F1WpeTv5=iGum+1",
+                                                              "type": "text",
+                                                              "id": "NE{C-h5nn;M^:yoUTiB]",
                                                               "fields": {
-                                                                "NUM": 100
-                                                              }
-                                                            }
-                                                          },
-                                                          "z": {
-                                                            "shadow": {
-                                                              "type": "math_number",
-                                                              "id": "y4j.BXo~@_J:?J/$Fe|D",
-                                                              "fields": {
-                                                                "NUM": 100
+                                                                "TEXT": "/braccio/move"
                                                               }
                                                             }
                                                           }
                                                         },
                                                         "next": {
                                                           "block": {
-                                                            "type": "braccio_move",
+                                                            "type": "ros2_publish",
                                                             "id": "x(?0@:$*?7|oi*CxyYwk",
                                                             "inputs": {
-                                                              "x": {
+                                                              "message_type": {
                                                                 "shadow": {
-                                                                  "type": "math_number",
-                                                                  "id": "RK}+b*.u;mk*3P+ZxwWt",
-                                                                  "fields": {
-                                                                    "NUM": 0
+                                                                  "type": "ros2_message_String",
+                                                                  "id": "arJgSR.1|Vu5MW*|+ByX",
+                                                                  "inputs": {
+                                                                    "data": {
+                                                                      "shadow": {
+                                                                        "type": "text",
+                                                                        "id": "3UIE+)8Ij?I8`A@F2eBI",
+                                                                        "fields": {
+                                                                          "TEXT": ""
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                },
+                                                                "block": {
+                                                                  "type": "ros2_message_BraccioMove",
+                                                                  "id": "#EA3Ri8j#Ap!)ad/HL3:",
+                                                                  "inputs": {
+                                                                    "x": {
+                                                                      "shadow": {
+                                                                        "type": "math_number",
+                                                                        "id": "RK}+b*.u;mk*3P+ZxwWt",
+                                                                        "fields": {
+                                                                          "NUM": 0
+                                                                        }
+                                                                      }
+                                                                    },
+                                                                    "y": {
+                                                                      "shadow": {
+                                                                        "type": "math_number",
+                                                                        "id": "?HL)So+Nygnuvl$AXJ@_",
+                                                                        "fields": {
+                                                                          "NUM": 100
+                                                                        }
+                                                                      }
+                                                                    },
+                                                                    "z": {
+                                                                      "shadow": {
+                                                                        "type": "math_number",
+                                                                        "id": "P,n|$ZxsA.WFEw{XuQw1",
+                                                                        "fields": {
+                                                                          "NUM": 100
+                                                                        }
+                                                                      }
+                                                                    }
                                                                   }
                                                                 }
                                                               },
-                                                              "y": {
+                                                              "topic": {
                                                                 "shadow": {
-                                                                  "type": "math_number",
-                                                                  "id": "?HL)So+Nygnuvl$AXJ@_",
+                                                                  "type": "text",
+                                                                  "id": "hN@?yz:6uUaMM/Q9e]e1",
                                                                   "fields": {
-                                                                    "NUM": 100
-                                                                  }
-                                                                }
-                                                              },
-                                                              "z": {
-                                                                "shadow": {
-                                                                  "type": "math_number",
-                                                                  "id": "P,n|$ZxsA.WFEw{XuQw1",
-                                                                  "fields": {
-                                                                    "NUM": 100
+                                                                    "TEXT": "/braccio/move"
                                                                   }
                                                                 }
                                                               }
                                                             },
                                                             "next": {
                                                               "block": {
-                                                                "type": "braccio_move",
+                                                                "type": "ros2_publish",
                                                                 "id": "aTH(Ldwh$(eBR.j^tZdh",
                                                                 "inputs": {
-                                                                  "x": {
+                                                                  "message_type": {
                                                                     "shadow": {
-                                                                      "type": "math_number",
-                                                                      "id": "^3Aex-*kk1pE0Kf!F%uX",
-                                                                      "fields": {
-                                                                        "NUM": 0
+                                                                      "type": "ros2_message_String",
+                                                                      "id": "R{^i{6L4lQYhtn;DB29f",
+                                                                      "inputs": {
+                                                                        "data": {
+                                                                          "shadow": {
+                                                                            "type": "text",
+                                                                            "id": "f]qI;;5,pmegY-]hEFrd",
+                                                                            "fields": {
+                                                                              "TEXT": ""
+                                                                            }
+                                                                          }
+                                                                        }
+                                                                      }
+                                                                    },
+                                                                    "block": {
+                                                                      "type": "ros2_message_BraccioMove",
+                                                                      "id": "=t|o%Gv%A(:`Oo:Qk[CH",
+                                                                      "inputs": {
+                                                                        "x": {
+                                                                          "shadow": {
+                                                                            "type": "math_number",
+                                                                            "id": "^3Aex-*kk1pE0Kf!F%uX",
+                                                                            "fields": {
+                                                                              "NUM": 0
+                                                                            }
+                                                                          }
+                                                                        },
+                                                                        "y": {
+                                                                          "shadow": {
+                                                                            "type": "math_number",
+                                                                            "id": "{V3_~[{rfaToYe;;tJ.0",
+                                                                            "fields": {
+                                                                              "NUM": 100
+                                                                            }
+                                                                          }
+                                                                        },
+                                                                        "z": {
+                                                                          "shadow": {
+                                                                            "type": "math_number",
+                                                                            "id": "JBl%mZB0eMThlLMCp}9F",
+                                                                            "fields": {
+                                                                              "NUM": -20
+                                                                            }
+                                                                          }
+                                                                        }
                                                                       }
                                                                     }
                                                                   },
-                                                                  "y": {
+                                                                  "topic": {
                                                                     "shadow": {
-                                                                      "type": "math_number",
-                                                                      "id": "{V3_~[{rfaToYe;;tJ.0",
+                                                                      "type": "text",
+                                                                      "id": "U=jJQ!t=sC)pdLam4+;0",
                                                                       "fields": {
-                                                                        "NUM": 100
-                                                                      }
-                                                                    }
-                                                                  },
-                                                                  "z": {
-                                                                    "shadow": {
-                                                                      "type": "math_number",
-                                                                      "id": "JBl%mZB0eMThlLMCp}9F",
-                                                                      "fields": {
-                                                                        "NUM": -20
+                                                                        "TEXT": "/braccio/move"
                                                                       }
                                                                     }
                                                                   }
                                                                 },
                                                                 "next": {
                                                                   "block": {
-                                                                    "type": "braccio_gripper",
+                                                                    "type": "ros2_publish",
                                                                     "id": "Qj[6v1j1k*K/KZqsz+V#",
-                                                                    "fields": {
-                                                                      "gripper": "OPEN"
+                                                                    "inputs": {
+                                                                      "message_type": {
+                                                                        "shadow": {
+                                                                          "type": "ros2_message_String",
+                                                                          "id": "C$!hicSdj3)4,$9rKJc.",
+                                                                          "inputs": {
+                                                                            "data": {
+                                                                              "shadow": {
+                                                                                "type": "text",
+                                                                                "id": "}JmuW;{poiuE)#[d5Adp",
+                                                                                "fields": {
+                                                                                  "TEXT": ""
+                                                                                }
+                                                                              }
+                                                                            }
+                                                                          }
+                                                                        },
+                                                                        "block": {
+                                                                          "type": "ros2_message_BraccioGripper",
+                                                                          "id": "!x-1cehHvc=nbGl6PZuf",
+                                                                          "fields": {
+                                                                            "gripper_state": "OPEN"
+                                                                          }
+                                                                        }
+                                                                      },
+                                                                      "topic": {
+                                                                        "shadow": {
+                                                                          "type": "text",
+                                                                          "id": "G]IfwA#G;*Y}y{vUDdi4",
+                                                                          "fields": {
+                                                                            "TEXT": "/braccio/gripper"
+                                                                          }
+                                                                        }
+                                                                      }
                                                                     },
                                                                     "next": {
                                                                       "block": {
-                                                                        "type": "braccio_move",
+                                                                        "type": "ros2_publish",
                                                                         "id": "$,..:v.GdC4@2_~n1an3",
                                                                         "inputs": {
-                                                                          "x": {
+                                                                          "message_type": {
                                                                             "shadow": {
-                                                                              "type": "math_number",
-                                                                              "id": "bRFe47a}C;1-_m?OJ0Mk",
-                                                                              "fields": {
-                                                                                "NUM": 0
+                                                                              "type": "ros2_message_String",
+                                                                              "id": "D+.gb-[6ob3b/VTz,Y^6",
+                                                                              "inputs": {
+                                                                                "data": {
+                                                                                  "shadow": {
+                                                                                    "type": "text",
+                                                                                    "id": "`KdytG4_O)Y5@nO#KO$i",
+                                                                                    "fields": {
+                                                                                      "TEXT": ""
+                                                                                    }
+                                                                                  }
+                                                                                }
+                                                                              }
+                                                                            },
+                                                                            "block": {
+                                                                              "type": "ros2_message_BraccioMove",
+                                                                              "id": "(K#G46]+.-MfQ`iGdtO|",
+                                                                              "inputs": {
+                                                                                "x": {
+                                                                                  "shadow": {
+                                                                                    "type": "math_number",
+                                                                                    "id": "bRFe47a}C;1-_m?OJ0Mk",
+                                                                                    "fields": {
+                                                                                      "NUM": 0
+                                                                                    }
+                                                                                  }
+                                                                                },
+                                                                                "y": {
+                                                                                  "shadow": {
+                                                                                    "type": "math_number",
+                                                                                    "id": "4gWd1=-]]i6|Kmd+wT_t",
+                                                                                    "fields": {
+                                                                                      "NUM": 100
+                                                                                    }
+                                                                                  }
+                                                                                },
+                                                                                "z": {
+                                                                                  "shadow": {
+                                                                                    "type": "math_number",
+                                                                                    "id": "64Flx{mgrDL~pqS+Gh7C",
+                                                                                    "fields": {
+                                                                                      "NUM": 100
+                                                                                    }
+                                                                                  }
+                                                                                }
                                                                               }
                                                                             }
                                                                           },
-                                                                          "y": {
+                                                                          "topic": {
                                                                             "shadow": {
-                                                                              "type": "math_number",
-                                                                              "id": "4gWd1=-]]i6|Kmd+wT_t",
+                                                                              "type": "text",
+                                                                              "id": "d/)5`JK#0(Tz[O.jfin~",
                                                                               "fields": {
-                                                                                "NUM": 100
-                                                                              }
-                                                                            }
-                                                                          },
-                                                                          "z": {
-                                                                            "shadow": {
-                                                                              "type": "math_number",
-                                                                              "id": "64Flx{mgrDL~pqS+Gh7C",
-                                                                              "fields": {
-                                                                                "NUM": 100
+                                                                                "TEXT": "/braccio/move"
                                                                               }
                                                                             }
                                                                           }
@@ -770,112 +1346,6 @@
                                             }
                                           }
                                         }
-                                      }
-                                    }
-                                  }
-                                }
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              "next": {
-                "block": {
-                  "type": "controls_if",
-                  "id": "[U8%^H2H?O5;VOm`6^)N",
-                  "inputs": {
-                    "IF0": {
-                      "block": {
-                        "type": "tskin_gesture_list",
-                        "id": "w?i),i9Ub3p:v?71q-3-",
-                        "fields": {
-                          "gesture": "up"
-                        }
-                      }
-                    },
-                    "DO0": {
-                      "block": {
-                        "type": "tactigon_shape_debug",
-                        "id": "i|L)hDX3lxQm8wJr9,ve",
-                        "inputs": {
-                          "TEXT": {
-                            "shadow": {
-                              "type": "text",
-                              "id": "qBR#19,!i=u=sL{#$-Sk",
-                              "fields": {
-                                "TEXT": "Rotate wrist"
-                              }
-                            }
-                          }
-                        },
-                        "next": {
-                          "block": {
-                            "type": "variables_set",
-                            "id": "4ksU|P@yW{z7?/smiEpr",
-                            "fields": {
-                              "VAR": {
-                                "id": "sg0ix]#cpVtn~abQ:sIY"
-                              }
-                            },
-                            "inputs": {
-                              "VALUE": {
-                                "block": {
-                                  "type": "logic_negate",
-                                  "id": "ad#2L*8KNGDI19d|YfQQ",
-                                  "inputs": {
-                                    "BOOL": {
-                                      "block": {
-                                        "type": "variables_get",
-                                        "id": "CSL;JrTHDeH;X}8oKOFc",
-                                        "fields": {
-                                          "VAR": {
-                                            "id": "sg0ix]#cpVtn~abQ:sIY"
-                                          }
-                                        }
-                                      }
-                                    }
-                                  }
-                                }
-                              }
-                            },
-                            "next": {
-                              "block": {
-                                "type": "controls_if",
-                                "id": "csJ]0H3H-`4a2j4?#G1~",
-                                "extraState": {
-                                  "hasElse": true
-                                },
-                                "inputs": {
-                                  "IF0": {
-                                    "block": {
-                                      "type": "variables_get",
-                                      "id": "sE*FOmq=nyIE)X2bN+HL",
-                                      "fields": {
-                                        "VAR": {
-                                          "id": "sg0ix]#cpVtn~abQ:sIY"
-                                        }
-                                      }
-                                    }
-                                  },
-                                  "DO0": {
-                                    "block": {
-                                      "type": "braccio_wrist",
-                                      "id": "Oq:Y]rEiM8`uAq*`|,RR",
-                                      "fields": {
-                                        "wrist": "HORIZONTAL"
-                                      }
-                                    }
-                                  },
-                                  "ELSE": {
-                                    "block": {
-                                      "type": "braccio_wrist",
-                                      "id": "91qGWO#}RtLYV+,pcOJH",
-                                      "fields": {
-                                        "wrist": "VERTICAL"
                                       }
                                     }
                                   }

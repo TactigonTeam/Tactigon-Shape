@@ -19,8 +19,6 @@
 
 import ast
 import time
-import datetime
-from enum import Enum
 import types
 
 from typing import Any, Callable, Union
@@ -31,16 +29,13 @@ from tactigon_shapes.modules.tskin.extension import TSkin
 from tactigon_shapes.modules.tskin.models import Gesture, Touch, OneFingerGesture, TwoFingerGesture, TSpeechObject, TSpeech, HotWord
 from tactigon_ironboy.models import IronBoyCommand
 
-from tactigon_shapes.modules.braccio.extension import Braccio
 from tactigon_shapes.modules.ironboy.extension import IronBoy
 from tactigon_shapes.modules.ollama.extension import Ollama
 from tactigon_shapes.modules.mqtt.extension import MQTT
 from tactigon_shapes.modules.ros2.extension import ROS2
 from tactigon_shapes.modules.zion.extension import Zion
 from tactigon_shapes.modules.chords.extension import ChordLLM, ChordML
-from tactigon_shapes.modules.braccio.models import Gripper, Wrist
 from tactigon_shapes.modules.shape.context import ShapeContext, USES_ATTR
-from tactigon_shapes.modules.shape.models import TimeFormat # Added TimeFormat
 from tactigon_shapes.extensions.extension import Extension
 from tactigon_shapes.modules.tskin.models import Gesture
 from tactigon_shapes.modules.chords.models import ChordLLMAgentStateEnum
@@ -74,6 +69,9 @@ class ShapeModule:
     setup: ShapeFunction | None = None
     function: ShapeFunction | None = None
     close: ShapeFunction | None = None
+
+    gesture: Gesture | None = None
+    touch: Touch | None = None
 
     @staticmethod
     def reset():
@@ -118,42 +116,6 @@ class ShapeModule:
         for k in commands[::-1]:
             _k = k.char if isinstance(k, KeyCode) and k.char else k
             ShapeContext.keyboard.release(_k)
-
-    @staticmethod
-    @ShapeContext.uses(Braccio)
-    def braccio_move(braccio: Braccio, x: float, y: float, z: float):
-        res = braccio.move(x, y, z)
-        if res:
-            if res[0]:
-                ShapeModule.debug(f"Braccio command executed in {round(res[2], 2)}s.")
-            else:
-                ShapeModule.debug(f"Braccio command error: {res[1].name}")
-        else:
-            ShapeModule.debug("Braccio not connected")
-
-    @staticmethod
-    @ShapeContext.uses(Braccio)
-    def braccio_wrist(braccio: Braccio, wrist: Wrist):
-        res = braccio.wrist(wrist)
-        if res:
-            if res[0]:
-                ShapeModule.debug(f"Braccio command executed in {round(res[2], 2)}s.")
-            else:
-                ShapeModule.debug(f"Braccio command error: {res[1].name}")
-        else:
-            ShapeModule.debug("Braccio not connected")
-
-    @staticmethod
-    @ShapeContext.uses(Braccio)
-    def braccio_gripper(braccio: Braccio, gripper: Gripper):
-        res = braccio.gripper(gripper)
-        if res:
-            if res[0]:
-                ShapeModule.debug(f"Braccio command executed in {round(res[2], 2)}s.")
-            else:
-                ShapeModule.debug(f"Braccio command error: {res[1].name}")
-        else:
-            ShapeModule.debug("Braccio not connected")
 
     @staticmethod
     @ShapeContext.uses(TSkin)
@@ -368,32 +330,28 @@ class ShapeModule:
         return getattr(data, gyro, 0) if data else 0
 
     @staticmethod
-    @ShapeContext.uses(TSkin)
-    def check_gesture(tskin_interface: TSkin, gesture: str) -> bool:
-        tskin = tskin_interface.tskin
-        data = tskin.gesture if tskin else None
-        if not data:
-            return False
-        return data.gesture == gesture
+    def check_gesture(gesture: str) -> bool:
+        if ShapeModule.gesture and ShapeModule.gesture.gesture == gesture:
+            return True
+
+        return False
 
     @staticmethod
-    @ShapeContext.uses(TSkin)
-    def check_touch(tskin_interface: TSkin, touch: str) -> bool:
-        tskin = tskin_interface.tskin
-        data = tskin.touch if tskin else None
-        if not data:
+    def check_touch(touch: str) -> bool:
+        if not ShapeModule.touch:
             return False
+        
         _g_one = None
         try:
             _g_one = OneFingerGesture[touch]
-            if data.one_finger == _g_one:
+            if ShapeModule.touch.one_finger == _g_one:
                 return True
         except:
             pass
         _g_two = None
         try:
             _g_two = TwoFingerGesture[touch]
-            if data.two_finger == _g_two:
+            if ShapeModule.touch.two_finger == _g_two:
                 return True
         except:
             pass
@@ -422,6 +380,7 @@ class ShapeModule:
             if r:
                 ShapeModule.debug("listening....")
                 t = None
+                _timeout = 0
                 while True:
                     t = tskin.transcription
 
@@ -433,6 +392,10 @@ class ShapeModule:
                         ShapeModule.debug(f"listening: {text_so_far}")
                         
                     time.sleep(tskin.TICK)
+                    _timeout += tskin.TICK
+                    if _timeout >= 10:  # 10 seconds timeout
+                        ShapeModule.debug("Listening timed out.")
+                        break
 
                 if t and t.path is not None:
                     ShapeModule.debug(f"Command found: {[hw.word for hw in t.path]}")

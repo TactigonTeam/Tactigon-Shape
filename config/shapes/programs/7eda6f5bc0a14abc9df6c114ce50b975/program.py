@@ -12,11 +12,11 @@ from numbers import Number
 from datetime import datetime
 from pynput.keyboard import HotKey
 from std_msgs.msg import String, Int16, Int32, UInt16, UInt32, Bool, Byte, Float32, Float64, Int8, UInt8, Int64, UInt64, ColorRGBA
+from braccio_ros_msgs.msg import BraccioCommand, BraccioMove, BraccioWrist, BraccioGripper, BraccioHome, BraccioOn, BraccioOff, BraccioResponse
 from tactigon_ironboy.models import IronBoyCommand
 from tactigon_shapes.modules.shape.module import ShapeModule
 from tactigon_shapes.modules.shape.queue import LoggingQueue
 from tactigon_shapes.modules.tskin.models import HotWord
-from tactigon_shapes.modules.braccio.models import Wrist, Gripper
 from tactigon_shapes.modules.zion.models import Scope, AlarmSeverity, AlarmSearchStatus
 from tactigon_shapes.modules.shape.extension import ShapesPostAction, LoggingQueue
 from tactigon_shapes.modules.braccio.extension import Braccio, CommandStatus, Wrist, Gripper
@@ -426,27 +426,27 @@ def tactigon_shape_function(
     global direction
     if ShapeModule.check_touch("SINGLE_TAP"):
         if direction:
-            ShapeModule.braccio_gripper(Gripper['OPEN'])
-            ShapeModule.braccio_move(0, 100, 100)
-            ShapeModule.braccio_move(0, 100, (-20))
-            ShapeModule.braccio_gripper(Gripper['CLOSE'])
-            ShapeModule.braccio_move(0, 100, 100)
-            ShapeModule.braccio_move(100, 0, 100)
-            ShapeModule.braccio_move(100, 0, (-20))
-            ShapeModule.braccio_gripper(Gripper['OPEN'])
-            ShapeModule.braccio_move(100, 0, 100)
-            ShapeModule.braccio_gripper(Gripper['CLOSE'])
+            ShapeModule.ros2_publish('/braccio/gripper', BraccioGripper(gripper_state='OPEN'))
+            ShapeModule.ros2_publish('/braccio/move', BraccioMove(x=int(0), y=int(100), z=int(100)))
+            ShapeModule.ros2_publish('/braccio/move', BraccioMove(x=int(0), y=int(100), z=int((-20))))
+            ShapeModule.ros2_publish('/braccio/gripper', BraccioGripper(gripper_state='CLOSE'))
+            ShapeModule.ros2_publish('/braccio/move', BraccioMove(x=int(0), y=int(100), z=int(100)))
+            ShapeModule.ros2_publish('/braccio/move', BraccioMove(x=int(100), y=int(0), z=int(100)))
+            ShapeModule.ros2_publish('/braccio/move', BraccioMove(x=int(100), y=int(0), z=int((-20))))
+            ShapeModule.ros2_publish('/braccio/gripper', BraccioGripper(gripper_state='OPEN'))
+            ShapeModule.ros2_publish('/braccio/move', BraccioMove(x=int(100), y=int(0), z=int(100)))
+            ShapeModule.ros2_publish('/braccio/gripper', BraccioGripper(gripper_state='CLOSE'))
         else:
-            ShapeModule.braccio_gripper(Gripper['OPEN'])
-            ShapeModule.braccio_move(100, 0, 100)
-            ShapeModule.braccio_move(100, 0, (-20))
-            ShapeModule.braccio_gripper(Gripper['CLOSE'])
-            ShapeModule.braccio_move(100, 0, 100)
-            ShapeModule.braccio_move(0, 100, 100)
-            ShapeModule.braccio_move(0, 100, (-20))
-            ShapeModule.braccio_gripper(Gripper['OPEN'])
-            ShapeModule.braccio_move(0, 100, 100)
-            ShapeModule.braccio_gripper(Gripper['CLOSE'])
+            ShapeModule.ros2_publish('/braccio/gripper', BraccioGripper(gripper_state='OPEN'))
+            ShapeModule.ros2_publish('/braccio/move', BraccioMove(x=int(100), y=int(0), z=int(100)))
+            ShapeModule.ros2_publish('/braccio/move', BraccioMove(x=int(100), y=int(0), z=int((-20))))
+            ShapeModule.ros2_publish('/braccio/gripper', BraccioGripper(gripper_state='CLOSE'))
+            ShapeModule.ros2_publish('/braccio/move', BraccioMove(x=int(100), y=int(0), z=int(100)))
+            ShapeModule.ros2_publish('/braccio/move', BraccioMove(x=int(0), y=int(100), z=int(100)))
+            ShapeModule.ros2_publish('/braccio/move', BraccioMove(x=int(0), y=int(100), z=int((-20))))
+            ShapeModule.ros2_publish('/braccio/gripper', BraccioGripper(gripper_state='OPEN'))
+            ShapeModule.ros2_publish('/braccio/move', BraccioMove(x=int(0), y=int(100), z=int(100)))
+            ShapeModule.ros2_publish('/braccio/gripper', BraccioGripper(gripper_state='CLOSE'))
         direction = not direction
 
     return True

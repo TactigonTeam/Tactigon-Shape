@@ -45,7 +45,6 @@ from tactigon_shapes.extensions.extension import Extension, get_interface
 
 from tactigon_shapes.modules.socketio import Socket, get_socket_app
 from tactigon_shapes.modules.tskin.extension import TSkin
-from tactigon_shapes.modules.braccio.extension import Braccio
 from tactigon_shapes.modules.shape.extension import Shape
 from tactigon_shapes.modules.zion.extension import Zion
 # from tactigon_shapes.modules.tskin.manager import load_tskin, start_tskin, stop_tskin, TSKIN_EXTENSION
@@ -80,7 +79,6 @@ class TactigonShapes:
         from tactigon_shapes import main
         from tactigon_shapes.modules.tskin.blueprint import bp as tskin_bp
         from tactigon_shapes.modules.shape.blueprint import bp as shapes_bp
-        from tactigon_shapes.modules.braccio.blueprint import bp as braccio_bp
         from tactigon_shapes.modules.zion.blueprint import bp as zion_bp
         from tactigon_shapes.modules.ros2.blueprint import bp as ros2_bp
         from tactigon_shapes.modules.ironboy.blueprint import bp as ironboy_bp
@@ -92,7 +90,6 @@ class TactigonShapes:
         flask_app.register_blueprint(keys_bp)
         flask_app.register_blueprint(tskin_bp)
         flask_app.register_blueprint(shapes_bp)
-        flask_app.register_blueprint(braccio_bp)
         flask_app.register_blueprint(zion_bp)
         flask_app.register_blueprint(ros2_bp)
         flask_app.register_blueprint(ironboy_bp)
@@ -109,7 +106,6 @@ class TactigonShapes:
         }
         
         tskin_interface = get_interface(TSkin)
-        braccio_interface = get_interface(Braccio)
         zion_interface = get_interface(Zion)
         ironboy_interface = get_interface(IronBoy)
         chord_llm_interface = get_interface(ChordLLM)
@@ -121,16 +117,7 @@ class TactigonShapes:
             tskin_config = None
             tskin_hand = None
 
-        if braccio_interface and not braccio_interface.disabled:
-            braccio_config = braccio_interface.config
-            braccio_status = braccio_interface.running
-            braccio_connected = braccio_interface.connected
-            has_braccio = True
-        else:
-            braccio_config = None
-            has_braccio = braccio_status = braccio_connected = False
-
-        if ironboy_interface and not ironboy_interface.disabled:
+        if ironboy_interface:
             ironboy_config = ironboy_interface.config
             ironboy_status = ironboy_interface.running
             ironboy_connected = ironboy_interface.connected
@@ -156,11 +143,7 @@ class TactigonShapes:
             tskin_config=tskin_config,
             hand=tskin_hand,
             request_path=request.path,
-            braccio_config=braccio_config,
-            braccio_status=braccio_status,
-            braccio_connected=braccio_connected,
             tactigon_gear=TACTIGON_GEAR,
-            has_braccio=has_braccio,
             zion_config=zion_config,
             ironboy_config=ironboy_config,
             has_ironboy=has_ironboy,
@@ -206,7 +189,6 @@ class TactigonShapes:
     def initialize_extensions(self, flask_app: Flask, autostart: bool = False):
         extensions = (
             (TSkin, "tskin"),
-            (Braccio, "braccio"),
             (Zion, "zion"),
             (ROS2, "ros2"),
             (IronBoy, "ironboy"),

@@ -43,8 +43,7 @@ from tactigon_shapes.modules.shape.queue import LoggingQueue
 from tactigon_shapes.extensions.extension import get_interface
 from tactigon_shapes.extensions.workers import ThreadWorker
 from tactigon_shapes.extensions.worker_extension import WorkerExtension
-from tactigon_shapes.modules.shape.models import ShapeConfig, DebugMessage, Program, ShapeConfigWrapper, TimeFormat # Added TimeFormat
-from tactigon_shapes.modules.braccio.extension import Braccio
+from tactigon_shapes.modules.shape.models import ShapeConfig, DebugMessage, Program, ShapeConfigWrapper
 from tactigon_shapes.modules.zion.extension import Zion
 from tactigon_shapes.modules.tskin.extension import TSkin
 from tactigon_shapes.modules.tskin.models import OneFingerGesture, TwoFingerGesture, TSpeechObject
@@ -120,6 +119,13 @@ class ShapeWorker(ThreadWorker):
 
     def main(self):
         try:
+            tskin = ShapeContext.tskin_safe()
+            if tskin and tskin.tskin:
+                ShapeModule.gesture = tskin.tskin.gesture
+                ShapeModule.touch = tskin.tskin.touch
+            else:
+                ShapeModule.gesture = None
+                ShapeModule.touch = None
             return ShapeModule.run_function()
         except Exception as e:
             self._logger.error(e)
@@ -182,7 +188,6 @@ class Shape(WorkerExtension[ShapeConfigWrapper, ShapeWorker]):
     def load_context(self, app: Flask):
         #ShapeContext.set_extension(ShapeAuth.__name__)
         ShapeContext.set_extension_safe(TSkin.__name__, get_interface(TSkin, app))
-        ShapeContext.set_extension_safe(Braccio.__name__, get_interface(Braccio, app))
         ShapeContext.set_extension_safe(Zion.__name__, get_interface(Zion, app))
         ShapeContext.set_extension_safe(ROS2.__name__, get_interface(ROS2, app))
         ShapeContext.set_extension_safe(IronBoy.__name__, get_interface(IronBoy, app))
@@ -372,7 +377,6 @@ class Shape(WorkerExtension[ShapeConfigWrapper, ShapeWorker]):
 
     def get_shape_blocks(self) -> dict:
         tskin_interface = ShapeContext().get_extension(TSkin)
-        braccio_interface = ShapeContext().get_extension(Braccio)
         zion_interface = ShapeContext().get_extension(Zion)
         ros2_interface = ShapeContext().get_extension(ROS2)
         ironboy_interface = ShapeContext().get_extension(IronBoy)
@@ -384,16 +388,12 @@ class Shape(WorkerExtension[ShapeConfigWrapper, ShapeWorker]):
             return ext.get_shape_blocks() if ext and not ext.disabled else None
 
         return {
-            "time_format": [
-                (format.value, format.name) for format in TimeFormat
-            ],
             "keyboard": {
                 "mod_keys": self.hotkey_list,
                 "func_keys": self.function_list,
             },
             "tskin": blocks_for(tskin_interface),
             "zion": blocks_for(zion_interface),
-            "braccio": blocks_for(braccio_interface),
             "ironboy": blocks_for(ironboy_interface),
             "ros2": blocks_for(ros2_interface),
             "file_manager": blocks_for(file_manager),

@@ -21,12 +21,14 @@ from typing import Any
 
 from tactigon_shapes.extensions.extension import ExtensionConfig
 from camera_tracking_msgs.msg import Point2D, Marker, MarkerList
+from braccio_ros_msgs.msg import BraccioCommand, BraccioMove, BraccioWrist, BraccioGripper, BraccioHome, BraccioOn, BraccioOff, BraccioResponse
 
 StrMessageTypes = String | Int64 | Bool | Float64
 InterfacesMessageTypes = Log
 CameraTrackingMessageTypes = Point2D | Marker | MarkerList
+BraccioMessageTypes = BraccioCommand | BraccioMove | BraccioWrist | BraccioGripper | BraccioHome | BraccioOn | BraccioOff | BraccioResponse
 
-RosMessageTypes = StrMessageTypes | InterfacesMessageTypes | CameraTrackingMessageTypes
+RosMessageTypes = StrMessageTypes | InterfacesMessageTypes | CameraTrackingMessageTypes | BraccioMessageTypes
 
 def get_message_type_by_name(name: str) -> RosMessageTypes:
     type_index = [t.__name__ for t in RosMessageTypes.__args__].index(name)    

@@ -125,7 +125,7 @@
         "type": "tactigon_shape_close",
         "id": ",{%/.lxbY}w)=i4kPAw{",
         "x": 150,
-        "y": 950,
+        "y": 990,
         "deletable": false
       },
       {
@@ -154,7 +154,7 @@
                     "type": "tskin_touch_list",
                     "id": "-t|ok*MvKiS)MOO#(~AW",
                     "fields": {
-                      "touch": "SINGLE_TAP"
+                      "touch": "TAP_AND_HOLD"
                     }
                   }
                 },
@@ -505,59 +505,108 @@
                                     },
                                     "next": {
                                       "block": {
-                                        "type": "braccio_move",
+                                        "type": "ros2_publish",
                                         "id": "0{cl=:|bJNQ+rtc8*X(+",
                                         "inputs": {
-                                          "x": {
+                                          "message_type": {
                                             "shadow": {
-                                              "type": "math_number",
-                                              "id": "S}*[`(t]Q@.3J$Z44Q-L",
-                                              "fields": {
-                                                "NUM": 0
+                                              "type": "ros2_message_String",
+                                              "id": "kd}XwSd!p9NC[9*V1:.Z",
+                                              "inputs": {
+                                                "data": {
+                                                  "shadow": {
+                                                    "type": "text",
+                                                    "id": "A~F2RUMf#mzbr|(/ev9D",
+                                                    "fields": {
+                                                      "TEXT": ""
+                                                    }
+                                                  }
+                                                }
                                               }
                                             },
                                             "block": {
-                                              "type": "variables_get",
-                                              "id": "xo.?RMXwCR=0uK!UNN`A",
-                                              "fields": {
-                                                "VAR": {
-                                                  "id": "aXr1p,2NisKDS=(Q^fq9"
+                                              "type": "ros2_message_BraccioMove",
+                                              "id": "Y-yV[fVeWAvsRfZ;~!@%",
+                                              "inputs": {
+                                                "x": {
+                                                  "shadow": {
+                                                    "type": "math_number",
+                                                    "id": "S}*[`(t]Q@.3J$Z44Q-L",
+                                                    "fields": {
+                                                      "NUM": 0
+                                                    }
+                                                  },
+                                                  "block": {
+                                                    "type": "variables_get",
+                                                    "id": "xo.?RMXwCR=0uK!UNN`A",
+                                                    "fields": {
+                                                      "VAR": {
+                                                        "id": "aXr1p,2NisKDS=(Q^fq9"
+                                                      }
+                                                    }
+                                                  }
+                                                },
+                                                "y": {
+                                                  "shadow": {
+                                                    "type": "math_number",
+                                                    "id": "XKjsjVWpmJDw1*H!+Xag",
+                                                    "fields": {
+                                                      "NUM": 10
+                                                    }
+                                                  },
+                                                  "block": {
+                                                    "type": "variables_get",
+                                                    "id": "xr^;R%gAGK($iNH@]Pln",
+                                                    "fields": {
+                                                      "VAR": {
+                                                        "id": ":~+!eMIY`tUS/V6aUxSB"
+                                                      }
+                                                    }
+                                                  }
+                                                },
+                                                "z": {
+                                                  "shadow": {
+                                                    "type": "math_number",
+                                                    "id": "XYWlrUjo4H{,b$U_x}f9",
+                                                    "fields": {
+                                                      "NUM": 5
+                                                    }
+                                                  },
+                                                  "block": {
+                                                    "type": "variables_get",
+                                                    "id": "hb($Kyu7NjZq+n^,3$PZ",
+                                                    "fields": {
+                                                      "VAR": {
+                                                        "id": "P(^?^j94K[)YrAdR,al0"
+                                                      }
+                                                    }
+                                                  }
                                                 }
                                               }
                                             }
                                           },
-                                          "y": {
+                                          "topic": {
                                             "shadow": {
-                                              "type": "math_number",
-                                              "id": "XKjsjVWpmJDw1*H!+Xag",
+                                              "type": "text",
+                                              "id": "nQFqL8~+ILQsX0-r8N3y",
                                               "fields": {
-                                                "NUM": 10
-                                              }
-                                            },
-                                            "block": {
-                                              "type": "variables_get",
-                                              "id": "xr^;R%gAGK($iNH@]Pln",
-                                              "fields": {
-                                                "VAR": {
-                                                  "id": ":~+!eMIY`tUS/V6aUxSB"
-                                                }
+                                                "TEXT": "/braccio/move"
                                               }
                                             }
-                                          },
-                                          "z": {
-                                            "shadow": {
-                                              "type": "math_number",
-                                              "id": "XYWlrUjo4H{,b$U_x}f9",
-                                              "fields": {
-                                                "NUM": 5
-                                              }
-                                            },
-                                            "block": {
-                                              "type": "variables_get",
-                                              "id": "hb($Kyu7NjZq+n^,3$PZ",
-                                              "fields": {
-                                                "VAR": {
-                                                  "id": "P(^?^j94K[)YrAdR,al0"
+                                          }
+                                        },
+                                        "next": {
+                                          "block": {
+                                            "type": "shapes_sleep",
+                                            "id": "t64ff!*]TRr{1N~k2$~!",
+                                            "inputs": {
+                                              "NUM": {
+                                                "shadow": {
+                                                  "type": "math_number",
+                                                  "id": "FHZ{g]Q`d78)8ugZ[0;a",
+                                                  "fields": {
+                                                    "NUM": 1
+                                                  }
                                                 }
                                               }
                                             }

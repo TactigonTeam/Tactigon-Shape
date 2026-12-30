@@ -16,7 +16,6 @@ from tactigon_ironboy.models import IronBoyCommand
 from tactigon_shapes.modules.shape.module import ShapeModule
 from tactigon_shapes.modules.shape.queue import LoggingQueue
 from tactigon_shapes.modules.tskin.models import HotWord
-from tactigon_shapes.modules.braccio.models import Wrist, Gripper
 from tactigon_shapes.modules.zion.models import Scope, AlarmSeverity, AlarmSearchStatus
 from tactigon_shapes.modules.chords.models import ChordLLMAgentStateEnum, ChordsMLModelStateEnum
 
