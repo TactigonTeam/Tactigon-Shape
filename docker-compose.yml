@@ -134,6 +134,7 @@ services:
         dockerfile: nodes/braccio_ros/Dockerfile
       container_name: ros-braccio
       restart: unless-stopped
+      stop_grace_period: 15s
       networks:
         - tactigon-net
       privileged: true
