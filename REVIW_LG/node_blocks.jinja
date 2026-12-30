@@ -1,0 +1,145 @@
+{# #********************************************************************************
+# Copyright (c) 2025 Next Industries s.r.l.
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache 2.0 which is available at http://www.apache.org/licenses/LICENSE-2.0
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Project Name:
+# Tactigon Soul - Shape
+# 
+# Release date: 30/09/2025
+# Release version: 1.0
+#
+# Contributors:
+# - Massimiliano Bellino
+# - Stefano Barbareschi
+#********************************************************************************/ #}
+
+
+{% extends "base.jinja" %}
+
+{% block body %}
+<div class="flex-grow-1 overflow-auto" style="min-height: 0;">
+<div class="container py-4" style="max-width: 860px;">
+    <h4>Crea i blocchi da un nodo ROS 2</h4>
+
+    {% if assistant %}
+    <form action="{{ url_for('node_blocks.ask') }}" method="POST" id="ask" class="mt-3">
+        <label class="form-label" for="ask_text">Scrivi che cosa ti serve</label>
+        <div class="input-group">
+            <input class="form-control" id="ask_text" name="text" maxlength="500" required autocomplete="off"
+                value="{{ chat.text if chat else '' }}" placeholder="Qui c'è un nodo ROS 2, example_node. Voglio i blocchi">
+            <button type="submit" class="btn btn-primary">Chiedi</button>
+        </div>
+    </form>
+    {% if chat %}
+    <div class="alert alert-light border mt-3 mb-0" id="answer">{{ chat.answer }}</div>
+    {% endif %}
+    {% endif %}
+
+    <h6 class="mt-4">1. {% if assistant %}Oppure scegli il nodo{% else %}Scegli il nodo{% endif %}</h6>
+    {% if nodes %}
+    <div class="d-flex flex-wrap gap-2" id="nodes">
+        {% for node in nodes %}
+        <a href="{{ url_for('node_blocks.index', node=node) }}"
+            class="btn {% if proposal and proposal.node == node %}btn-primary{% else %}btn-outline-primary{% endif %}">{{ node }}</a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p>Non ci sono nodi nella cartella <code>ros/nodes</code>.</p>
+    {% endif %}
+
+    {% if proposal %}
+    <h6 class="mt-4">2. Guarda i blocchi</h6>
+    {% if proposal.blocks %}
+    <p>Togli la spunta a quelli che non vuoi. Il testo si può cambiare.</p>
+    <form action="{{ url_for('node_blocks.install', node=proposal.node) }}" method="POST" id="install">
+        {% for block in proposal.blocks %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="blocks" value="{{ block.id }}" id="use_{{ block.id }}" checked>
+                    <label class="form-check-label" for="use_{{ block.id }}">
+                        {% if block.action == "send" %}Per mandare qualcosa al nodo{% else %}Per reagire quando il nodo manda qualcosa{% endif %}
+                    </label>
+                    {% if block.id in installed %}<span class="badge text-bg-success ms-2">già nel menu</span>{% endif %}
+                </div>
+                <div class="preview my-2" data-block="{{ block.id }}" style="height: {% if block.action == 'send' %}60px{% else %}110px{% endif %};"></div>
+                {% if proposal.meanings.get(block.topic) %}<p class="mb-2">Dal README: {{ proposal.meanings[block.topic] }}</p>{% endif %}
+                <input class="form-control" name="label_{{ block.id }}" value="{{ block.label }}" maxlength="80" pattern="[^%]+"
+                    title="Da 1 a 80 caratteri, senza %" aria-label="Testo del blocco" required>
+                <small class="text-secondary">{{ block.topic }} · {{ block.message_type }}</small>
+            </div>
+        </div>
+        {% endfor %}
+    </form>
+    {% else %}
+    <p>Per ora non so preparare blocchi per questo nodo.</p>
+    {% endif %}
+
+    {% if proposal.refused %}
+    <div class="alert alert-warning" id="refused">
+        Lasciati fuori:
+        <ul class="mb-0">{% for reason in proposal.refused %}<li>{{ reason }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+
+    {% if proposal.blocks %}
+    {% set ready = proposal.blocks | selectattr("id", "in", installed) | list %}
+    <h6 class="mt-4">3. Decidi</h6>
+    <div class="d-flex gap-2">
+        <button type="submit" form="install" class="btn {% if ready %}btn-outline-primary{% else %}btn-primary{% endif %}">
+            {% if ready %}Aggiorna il menu{% else %}Sì, mettili nel menu{% endif %}
+        </button>
+        {% if ready %}
+        <form action="{{ url_for('node_blocks.try_blocks', node=proposal.node) }}" method="POST">
+            <button type="submit" class="btn btn-primary">Provalo</button>
+        </form>
+        {% endif %}
+    </div>
+    {% if ready %}<p class="mt-2"><small>«Provalo» crea un piccolo programma con i blocchi di questo nodo che sono nel menu. Il nodo deve essere acceso.</small></p>{% endif %}
+    {% endif %}
+    {% endif %}
+</div>
+</div>
+{% endblock %}
+
+{% block script %}
+{% if proposal and proposal.blocks %}
+<script src="{{ url_for('shapes.static', filename='js/blockly_compressed.js') }}"></script>
+<script src="{{ url_for('shapes.static', filename='js/blocks_compressed.js') }}"></script>
+<script src="{{ url_for('shapes.static', filename='js/blockly_msg_en.js') }}"></script>
+<script src="{{ url_for('shapes.static', filename='js/python_compressed.js') }}"></script>
+<script src="{{ url_for('shapes.static', filename='js/custom_blocks.js') }}"></script>
+<script>
+    const blocks = {{ proposal.blocks | tojson }};
+    const workspaces = {};
+
+    // Same definitions as the editor: what is shown here is what will be in the menu
+    function preview() {
+        blocks.forEach((b) => {
+            const text = document.querySelector(`[name="label_${b.id}"]`).value.replaceAll("%", "").trim();
+            b.label = text || "…";
+        });
+        loadMyBlocks(blocks);
+        blocks.forEach((b) => {
+            const block = { ...myBlockExample(b), x: 5, y: 5 };
+            Blockly.serialization.workspaces.load({ blocks: { languageVersion: 0, blocks: [block] } }, workspaces[b.id]);
+            const el = document.querySelector(`.preview[data-block="${b.id}"]`);
+            el.style.height = `${workspaces[b.id].getTopBlocks()[0].getHeightWidth().height + 15}px`;
+            Blockly.svgResize(workspaces[b.id]);
+        });
+    }
+
+    $(document).ready(() => {
+        document.querySelectorAll(".preview").forEach((el) => {
+            workspaces[el.dataset.block] = Blockly.inject(el, { readOnly: true, sounds: false, move: { scrollbars: false } });
+        });
+        preview();
+        $('#install input[name^="label_"]').on("input", preview);
+    });
+</script>
+{% endif %}
+{% endblock %}
