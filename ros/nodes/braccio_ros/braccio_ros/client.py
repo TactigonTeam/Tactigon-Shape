@@ -38,8 +38,12 @@ class BraccioClient:
 
     def stop(self):
         self._stopping = True
-        if self._client:
-            asyncio.run_coroutine_threadsafe(self._client.disconnect(), self._loop).result(5)
+        client = self._client
+        if client:
+            try:
+                asyncio.run_coroutine_threadsafe(client.disconnect(), self._loop).result(5)
+            except Exception as e:
+                self._logger.error(f"Braccio {self._address} disconnect error: {e!r}")
         self._loop.call_soon_threadsafe(self._loop.stop)
         self._thread.join(5)
 

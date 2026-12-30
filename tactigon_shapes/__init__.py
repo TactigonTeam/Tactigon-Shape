@@ -24,7 +24,7 @@ from tactigon_shapes.modules.ollama.extension import Ollama
 from tactigon_shapes.modules.shape.context import ShapeContext
 
 platform_name = system()
-__version__ = f"5.5.0.3"
+__version__ = f"5.5.0.4"
 
 import sys
 import sys

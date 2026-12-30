@@ -11,6 +11,7 @@
 # Stefano Barbareschi
 #********************************************************************************
 
+import signal
 import sys
 import rclpy
 from rclpy.logging import get_logger
@@ -28,12 +29,13 @@ def main(args=None):
 
 def spin_node(config_path: str, args=None):
     rclpy.init(args=args)
+    signal.signal(signal.SIGTERM, signal.default_int_handler)  # docker stop -> KeyboardInterrupt
 
     node = BraccioRosNode(config_path)
     try:
         rclpy.spin(node)
     except KeyboardInterrupt:
         pass
-    node.destroy_node()
-
-    rclpy.try_shutdown()
+    finally:
+        node.destroy_node()
+        rclpy.try_shutdown()
